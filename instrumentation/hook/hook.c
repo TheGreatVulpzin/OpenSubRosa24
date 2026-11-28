@@ -14,7 +14,7 @@
 uintptr_t sr_base;
 
 static char g_dir[MAX_PATH];
-static SvHook *g_installed[1024];  /* installed hooks, for sv_unhook_rva */
+static SvHook *g_installed[4096];  /* installed hooks, for sv_unhook_rva (the client has more than 1200) */
 static int g_ninstalled, g_unhooked;  /* folder of the executable, with a trailing backslash */
 
 static const char *exe_dir(void)

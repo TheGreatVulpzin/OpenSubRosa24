@@ -34,7 +34,7 @@
 #include "verify.h"
 
 #define RECORD_MAX 24      /* calls of a tested function (and of a record-only hook) */
-#define RECORD_FUNCS 1024
+#define RECORD_FUNCS 4096      /* functions of a table (the client has more than 1200) */
 #define BLOB 256
 
 static int g_record = -1;
@@ -137,6 +137,7 @@ static int g_diff_max = 32, g_rot_sec = 180, g_rot_count = 15, g_rot_window = 3,
  * same two pointers) never reaches its limit of different calls. Its hook then stays and slows
  * the server. After g_hit_max calls of any kind the hook goes, as for a tested function. */
 static int g_hit_max = 20000;
+static int g_untested_max = 100;       /* distinct calls kept of a function with no recording yet */
 static int g_hits[RECORD_FUNCS];       /* calls that reached the recorder, per function */
 static long long g_total_max = 200ll << 20;
 static int g_extra[RECORD_FUNCS];       /* rotation calls recorded per function */
@@ -163,6 +164,7 @@ static void load_focus(void)
     g_rot_window = sv_config_int("record_rotate_window", 3);
     g_rot_extra = sv_config_int("record_rotate_extra", 8);
     g_hit_max = sv_config_int("record_hit_max", 20000);
+    g_untested_max = sv_config_int("record_untested_max", 100);
     g_total_max = (long long)sv_config_int("record_total_mb", 200) << 20;
     if (g_rot_count > 64)
         g_rot_count = 64;
@@ -258,8 +260,8 @@ void sv_record_args(uint32_t rva, int index, const uint32_t *args, int ndw)
      * removal (the verifier needs the hooks). */
     if (!sv_original_only())
         limit = RECORD_MAX;
-    else if (cls == CLS_UNTESTED && ++g_hits[index] <= g_hit_max)
-        limit = 1 << 30;
+    else if (cls == CLS_UNTESTED && g_count[index] < g_untested_max && ++g_hits[index] <= g_hit_max)
+        limit = g_untested_max;
     else if (cls == CLS_DIFF && g_count[index] < g_diff_max && ++g_hits[index] <= g_hit_max)
         limit = g_diff_max;
     else if (in_rotation(rva) && g_extra[index] < g_rot_extra)
@@ -279,8 +281,12 @@ void sv_record_args(uint32_t rva, int index, const uint32_t *args, int ndw)
             drop_hook(rva);
         return;
     }
-    if (g_count[index] >= limit || args_full())
+    if (g_count[index] >= limit || args_full()) {
+        /* Enough calls of this function: the hook goes, so the game runs it at full speed. */
+        if (sv_original_only() && g_count[index] >= limit && (g_snap_done || rotation_runs()))
+            drop_hook(rva);
         return;
+    }
     h = hash_args(args, ndw);
     for (k = 0; k < g_count[index]; k++)
         if (g_seen[index][k] == h)
