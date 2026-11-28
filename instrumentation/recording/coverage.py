@@ -247,7 +247,8 @@ def main():
     parser.add_argument("--dirs", nargs="*", default=["build/recordings"])
     parser.add_argument("--live")
     parser.add_argument("--focus")
-    parser.add_argument("--focus-max", type=int, default=150)
+    parser.add_argument("--focus-max", type=int, default=None,
+                        help="functions that stay hooked all the time (default: 150 for the server, 1000 for the client)")
     parser.add_argument("--watch", action="store_true")
     args = parser.parse_args()
     if args.export:
@@ -255,6 +256,10 @@ def main():
         return 0
     if not args.side:
         parser.error("--side is needed")
+    if args.focus_max is None:
+        # The server hooks are heavier. The client has many more missing functions, and a hook is removed
+        # after record_hit_max calls, so a long list does not slow the game for long.
+        args.focus_max = 1000 if args.side == "client" else 150
     while True:
         items, nfiles = build(args.side, args)
         out = ROOT / ("build/recordings/CHECKLIST-%s.md" % args.side)
