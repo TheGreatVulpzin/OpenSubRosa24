@@ -94,6 +94,8 @@ Plan for one session of about 40 minutes with 2 or 3 people (the second person j
 
 ## Client (0.24b)
 
+**The small launcher of the client.** `tools\launcher\build_client.bat` builds `build\launcher\subvulpes-client-recorder.exe`. It has no server. Buttons: Play (normal) and Play (debug) start the original client with the recorder (debug sets `[client] debugit=1`: the main menu shows Editor and the debug keys work), Dump now asks the recorder for the memory snapshot (it writes `snapshot_now.txt` in the client folder), Refresh list reads the checklist again. The snapshot has no timer: set up each situation in the game, then press Dump now. The list shows the tasks (what to do in the game) and, for the task you pick, the functions that wait for it. When the game closes the recording goes to `build\recordings\client-play-<time>[-debug]`. Use a normal run for the recording of the gate. `tools\play_client.ps1 -Mode normal|debug` does the same from a command line, with the snapshot after 240 seconds.
+
 All three client recordings are lost, so the client gate has no data. A recording needs the proxy `wsock32.dll` of the target `cl_wsock32` and the fixed copy `subrosa_fixed.exe` (see `docs/client.md`, "Recorder" and "Harness for the client").
 
 | Lost recording | What it held |
