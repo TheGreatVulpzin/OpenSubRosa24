@@ -57,7 +57,7 @@ def main():
         filter_arg = ['@' + str(lst)]
     t0 = time.time()
     for r in t['recordings']:
-        d = t['recordings_dir'] / r['name']
+        d = gate.recording_dir(t, r)
         if a.only and a.only not in r['name']:
             continue
         args = d / 'sv_args.txt'

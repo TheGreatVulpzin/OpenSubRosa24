@@ -84,6 +84,11 @@ def load_target(name):
     return t
 
 
+def recording_dir(t, r):
+    """Folder of one recording. "dir" in the target file points to a versioned copy (instrumentation/recording/trim_snapshot.py)."""
+    return (ROOT / r['dir'] if r.get('dir') else t['recordings_dir']) / r['name']
+
+
 def git_show(ref, path):
     rel = path.relative_to(ROOT).as_posix()
     p = subprocess.run(['git', 'show', f'{ref}:{rel}'], cwd=ROOT, capture_output=True)
@@ -253,7 +258,7 @@ def main():
     runs = []  # (run name, recording folder, args file)
     tmp = tempfile.TemporaryDirectory()
     for r in t['recordings']:
-        d = t['recordings_dir'] / r['name']
+        d = recording_dir(t, r)
         if a.only and a.only not in r['name']:
             continue
         if not (d / 'sv_snapshot.bin').exists() or not (d / 'sv_args.txt').exists():

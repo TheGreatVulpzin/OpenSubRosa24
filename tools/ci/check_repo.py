@@ -15,7 +15,10 @@ import sys
 
 ALLOWED_ORIGINAL = {'original/README.md', 'original/MANIFEST.sha256'}
 BINARY = re.compile(r'\.(exe|dll|so|dylib|bin|srk|sbl|sbb|sbc|csm|pak|ogg|wav|gbf|gpr)$', re.I)
-ALLOWED_BINARY = re.compile(r'^third_party/server-manager/plugins/native/[^/]+\.dll$')
+# The short recordings of the gate: only the memory pages the calls read, with names, addresses and
+# paths replaced (instrumentation/recording/trim_snapshot.py). One folder for each recording.
+ALLOWED_BINARY = re.compile(r'^(third_party/server-manager/plugins/native/[^/]+\.dll'
+                            r'|data/gate/[^/]+/[^/]+/sv_snapshot\.bin)$')
 LEGACY_INSTRUMENTATION = ('hook/', 'src/tests/', 'tools/ghidra/', 'tools/recording/')
 
 

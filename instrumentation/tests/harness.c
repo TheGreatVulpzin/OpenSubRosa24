@@ -1060,6 +1060,102 @@ static int safe_invoke(void *fn, const uint32_t *args, int n, int kind, uint32_t
     return 1;
 }
 
+/* HARNESS_TOUCH=<file>: no comparison. The harness runs one version of each call (the original,
+ * or the C version with HARNESS_TOUCH_LIFTED=1) with every page of the snapshot set to no access.
+ * The first access to a page gives the page back and marks it. At the end the file lists the
+ * pages that the calls touched: "D <page of .data> <kind>" and "H <address of a heap page> <kind>".
+ * Kind is a bit set: 1 = an access read the page, 2 = an access wrote it (first access of a call).
+ * instrumentation/recording/trim_snapshot.py keeps only these pages. */
+static const char *g_touch_path;
+static int g_touch_lifted, g_touch_armed;
+static uint8_t *g_touch_data;    /* one byte for each page of .data */
+static uint8_t **g_touch_heap;   /* one array of bytes for each heap region */
+
+static void touch_protect(DWORD prot)
+{
+    DWORD old;
+    int i;
+    VirtualProtect((void *)(sr_base + g_snap.data_rva), g_snap.size, prot, &old);
+    for (i = 0; i < g_nregions; i++) {
+        uint64_t block, end = (uint64_t)g_regions[i].base + g_regions[i].size;
+        if (!g_regions[i].mapped)
+            continue;
+        for (block = g_regions[i].base & ~(BLOCK - 1); block < end; block += BLOCK) {
+            uint64_t from = block > g_regions[i].base ? block : g_regions[i].base;
+            uint64_t to = block + BLOCK < end ? block + BLOCK : end;
+            VirtualProtect((void *)(uintptr_t)from, (SIZE_T)(to - from), prot, &old);
+        }
+    }
+}
+
+static LONG CALLBACK touch_handler(EXCEPTION_POINTERS *ep)
+{
+    const EXCEPTION_RECORD *er = ep->ExceptionRecord;
+    uintptr_t a, data = sr_base + g_snap.data_rva;
+    DWORD old;
+    int i, kind;
+    if (!g_touch_armed || er->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || er->NumberParameters < 2)
+        return EXCEPTION_CONTINUE_SEARCH;
+    a = (uintptr_t)er->ExceptionInformation[1];
+    kind = er->ExceptionInformation[0] == 0 ? 1 : 2;  /* 1: the access reads, 2: it writes */
+    if (a >= data && a < data + g_snap.size) {
+        size_t p = (a - data) / 4096;
+        g_touch_data[p] |= kind;
+        VirtualProtect((void *)(data + p * 4096), 4096, PAGE_READWRITE, &old);
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    for (i = 0; i < g_nregions; i++) {
+        uintptr_t base = g_regions[i].base;
+        if (g_regions[i].mapped && a >= base && a < base + g_regions[i].size) {
+            size_t p = (a - base) / 4096;
+            g_touch_heap[i][p] |= kind;
+            VirtualProtect((void *)(base + p * 4096), 4096, PAGE_READWRITE, &old);
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+static void touch_init(const char *path)
+{
+    int i;
+    g_touch_path = path;
+    g_touch_lifted = getenv("HARNESS_TOUCH_LIFTED") && atoi(getenv("HARNESS_TOUCH_LIFTED")) != 0;
+    g_touch_data = calloc(g_snap.size / 4096 + 1, 1);
+    g_touch_heap = calloc(g_nregions ? g_nregions : 1, sizeof(uint8_t *));
+    for (i = 0; i < g_nregions; i++)
+        g_touch_heap[i] = calloc(g_regions[i].size / 4096 + 1, 1);
+    AddVectoredExceptionHandler(1, touch_handler);
+}
+
+static void touch_arm(int on)
+{
+    if (on) {
+        touch_protect(PAGE_NOACCESS);
+        g_touch_armed = 1;
+    } else {
+        g_touch_armed = 0;
+        touch_protect(PAGE_READWRITE);
+    }
+}
+
+static void touch_write(void)
+{
+    FILE *f = fopen(g_touch_path, "w");
+    uint32_t i, n = g_snap.size / 4096;
+    int r;
+    if (!f)
+        return;
+    for (i = 0; i < n; i++)
+        if (g_touch_data[i])
+            fprintf(f, "D %u %d\n", (unsigned)i, g_touch_data[i]);
+    for (r = 0; r < g_nregions; r++)
+        for (i = 0; i < g_regions[r].size / 4096 + 1; i++)
+            if (g_touch_heap[r][i])
+                fprintf(f, "H %08x %d\n", (unsigned)(g_regions[r].base + i * 4096), g_touch_heap[r][i]);
+    fclose(f);
+}
+
 /* Memory behind a pointer argument: the same, word by word, with the float tolerance of the
  * verifier (a float output can differ in the last bits, see docs/lift.md "Float precision"). */
 static int same_memory(const uint8_t *a, const uint8_t *b)
@@ -1358,6 +1454,8 @@ int main(int argc, char **argv)
         }
         cover_init();
     }
+    if (getenv("HARNESS_TOUCH"))
+        touch_init(getenv("HARNESS_TOUCH"));
     if (!sv_verify_init()) {
         fprintf(stderr, "verifier: no .data section\n");
         return 1;
@@ -1498,6 +1596,22 @@ int main(int argc, char **argv)
                 if (run_ok) {
                     time_n++;
                 } else {
+                    apply_snapshot();
+                    resolve_imports();
+                }
+                continue;
+            }
+            if (g_touch_path) {  /* touch mode: one version only, no comparison */
+                int run_ok, side = g_touch_lifted ? 0 : 1;
+                build_args(c, e->args, a);
+                plat_test_set_packets(c->packets, c->npackets);
+                plat_test_begin(side);
+                touch_arm(1);
+                run_ok = safe_invoke(g_touch_lifted ? e->lifted : (void *)(sr_base + e->rva), a, c->n, e->ret, &no,
+                                     &dorig, &fo);
+                touch_arm(0);
+                plat_test_end(side);
+                if (!run_ok) {
                     apply_snapshot();
                     resolve_imports();
                 }
@@ -1658,6 +1772,8 @@ int main(int argc, char **argv)
         total_crash += crash;
         ui_function(index, total_funcs, e->name, ok, diff, crash, skip, diff && known_difference(e->name), first);
     }
+    if (g_touch_path)
+        touch_write();
     QueryPerformanceCounter(&t_end);
     QueryPerformanceFrequency(&freq);
     ui_summary(tested, total_ok, total_diff, total_known, total_crash, total_skip,
