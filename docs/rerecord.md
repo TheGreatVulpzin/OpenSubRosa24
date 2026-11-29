@@ -20,6 +20,8 @@ The server snapshot needs 600 seconds of play, the client snapshot 240 seconds (
 
 The snapshot copy needs one block of memory as large as the snapshot. The 32 bit client can fail to find 350 MB. Then the recorder writes the file from the game thread with a 4 MB buffer, and the game waits a few seconds. `snapshot_direct=1` in `subvulpes.ini` forces this way (for a test).
 
+The recorder keeps at most `record_untested_max` (default 100) distinct calls of a function that has no recording yet, and then removes its hook. The client list of always hooked functions has up to 1000 entries (`coverage.py --focus-max`), the server list 150. The hook code tracks 4096 hooks and 4096 functions; the limit was 1024, and the client has 1238 hooks. 297 functions of the client have no hook (the loops of the editors, `joinmenu`, `clientrecv`, `sendpacket` and others that the lifter did not lift): no recording reaches them.
+
 A hook that is called very often is removed after `record_hit_max` calls (default 20000), even when its calls have the same arguments. Without this limit the always-hooked functions of the checklist slowed the server to about 8 ticks per second in a round with traffic.
 
 ## Server scenarios (the forcer)
