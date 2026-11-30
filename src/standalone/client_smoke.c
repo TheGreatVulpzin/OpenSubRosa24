@@ -58,6 +58,11 @@ typedef struct SmokeFrame {
     LONG sound_calls;
     vec3 position;
     float yaw;
+    /* The window as SDL reports it, and the mouse clip of the system (the windowmodes scenario). */
+    unsigned window_flags;
+    int window_x, window_y, window_width, window_height, drawable_width, drawable_height;
+    int desktop_width, desktop_height, clip_valid;
+    RECT clip;
     SmokeItem items[MAX_ITEMS];
 } SmokeFrame;
 
@@ -177,6 +182,31 @@ static SmokeFrame snapshot(void)
 
 #include "client_smoke_capture.inc"
 
+/* Read the window state on the rendering thread, with the SDL functions of the DLL in the folder. */
+static void sample_window(void *window)
+{
+    static uint32_t (__cdecl *get_flags)(void *);
+    static void (__cdecl *get_size)(void *, int *, int *);
+    static void (__cdecl *get_position)(void *, int *, int *);
+
+    if (!get_flags) {
+        get_flags = (uint32_t (__cdecl *)(void *))real_function("SDL2.dll", "SDL_GetWindowFlags");
+        get_size = (void (__cdecl *)(void *, int *, int *))real_function("SDL2.dll", "SDL_GetWindowSize");
+        get_position = (void (__cdecl *)(void *, int *, int *))real_function("SDL2.dll", "SDL_GetWindowPosition");
+    }
+    if (!get_flags || !get_size || !get_position)
+        return;
+    frame.window_flags = get_flags(window);
+    get_size(window, &frame.window_width, &frame.window_height);
+    get_position(window, &frame.window_x, &frame.window_y);
+    frame.drawable_width = frame.drawable_height = 0;
+    if (drawable_size)
+        drawable_size(window, &frame.drawable_width, &frame.drawable_height);
+    frame.desktop_width = GetSystemMetrics(SM_CXSCREEN);
+    frame.desktop_height = GetSystemMetrics(SM_CYSCREEN);
+    frame.clip_valid = GetClipCursor(&frame.clip) != 0;
+}
+
 /* Copy the frame state before the buffer swap. */
 void __cdecl SDL_GL_SwapWindow(void *window)
 {
@@ -199,6 +229,7 @@ void __cdecl SDL_GL_SwapWindow(void *window)
     frame.width = cl_data_render_width;
     frame.height = cl_data_render_height;
     frame.loop = (int)InterlockedCompareExchange(&active_loop, 0, 0);
+    sample_window(window);
     count = cl_data_menu_item_count;
     frame.count = count >= 0 && count <= MAX_ITEMS ? count : 0;
     for (i = 0; i < frame.count; i++) {
@@ -489,6 +520,7 @@ static int key_hold(int scan, DWORD milliseconds)
 static int key_press(int scan) { return key_hold(scan, 0); }
 #include "client_smoke_scenarios.inc"
 #include "client_smoke_rejoin.inc"
+#include "client_smoke_window.inc"
 
 static int menus(void)
 {
@@ -592,6 +624,7 @@ static DWORD WINAPI smoke_worker(void *unused)
         else if (!strcmp(scenario, "menus")) ok = menus();
         else if (!strcmp(scenario, "buildings")) ok = buildings();
         else if (!strcmp(scenario, "level")) ok = level();
+        else if (!strcmp(scenario, "windowmodes")) ok = windowmodes();
         else if (!strcmp(scenario, "rejoin") || !strcmp(scenario, "rejoinbuy") || !strcmp(scenario, "rejoinworld")) ok = rejoin();
         else ok = model();
     }
@@ -612,7 +645,7 @@ int client_smoke_start(void)
 {
     scenario = getenv("SR_SMOKE");
     if (!scenario) return 1;
-    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld"))
+    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld") && strcmp(scenario, "windowmodes"))
         return fail("unknown scenario");
     {
         const char *directory = getenv("SR_SMOKE_OUTPUT");

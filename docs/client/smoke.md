@@ -138,6 +138,8 @@ The native executable has no entry hook in its functions. The smoke driver finds
 `SR_SAMPLE=1` prints the position of the main thread once a second. The smoke driver clears `SR_SAMPLE`:
 use `SR_NATIVE_SAMPLE=1` for a smoke run.
 
+- `windowmodes` changes the window mode in the options menu (Window 800x600, Borderless Window, Fullscreen at the desktop size, back to Window, 1280x720) and prints one `SMOKE WINDOW` line after each change: the SDL flags, position, window size, drawable size, render size, desktop size and the mouse clip of the system. Each step must give the expected flags and the chosen size. It needs a visible window (no `SR_SMOKE_HIDDEN`).
+  `SR_SMOKE_DESKTOP=1` also saves a capture of the whole primary monitor for each step (`desktop/<step>.bmp` in the output folder). The capture shows every window on the screen, so it is off by default, only this scenario uses it, and you must delete the files after you read them. In the two full screen modes the capture can show an old frame (the system does not compose the window), so trust the framebuffer shots and the `SMOKE WINDOW` lines there.
 - `rejoin`, `rejoinbuy` and `rejoinworld` start a dedicated server of this repository (`build/hook/opensubrosa_server.exe`, folder `build/smoke_server`, port 27584), join it with the Direct IP field, leave with Esc and E, and start the demo.
   `rejoinbuy` first picks a team, waits for the player, takes the debug money and buys a gun and a magazine (round game). `rejoinworld` runs the server with game type 4 (world game, no shop menu).
   The demo must show its own player with 50000 and a live body. A view that still names the player of the joined game shows the money of that game and no body. Set `SR_SMOKE_DEBUGIT=0` to run without the debug flag.
