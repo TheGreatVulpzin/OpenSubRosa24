@@ -12,13 +12,13 @@
 The Sub Rosa 0.24 game (server and, in the future, client), decompiled with Ghidra and rewritten as readable C.
 It is bit-exact with the original and compatible with original clients and servers. It also adds security fixes and, in the future, QoL changes.
 
-> Status: the server is rewritten in C and almost fully documented. The client decomp is not started yet.
+> Status: the server is rewritten in C and almost fully documented. The client runs as native C code (`opensubrosa_client.exe`) and joins the same servers as the original client. Each release has a server zip and a client zip.
 
 **(PT-BR)**
 O jogo Sub Rosa 0.24 (servidor e, futuramente, client), decompilado com Ghidra e reescrito em C legível.
 É bit-exact com o original e compatível com clients e servidores originais. Também inclui fixes de segurança e, futuramente, QoL.
 
-> Status: o servidor está reescrito em C e praticamente documentado. O decomp do client ainda não foi iniciado.
+> Status: o servidor está reescrito em C e praticamente documentado. O client roda como código C nativo (`opensubrosa_client.exe`) e entra nos mesmos servidores do client original. Cada release tem um zip do servidor e um do client.
 
 ## AI Disclaimer / Aviso de IA
 **(PT-BR)**
@@ -61,7 +61,14 @@ The build is x86 (32 bit). The result is in `build\hook\`:
 | `opensubrosa_server.exe` | The standalone server. It runs with no `subrosadedicated024d.exe`. |
 | `opensubrosa_server_record.exe` | The same server with a recorder, to make test recordings. |
 | `wsock32.dll` | A hook DLL for the original server. Only for testing. |
+| `opensubrosa_client_native.exe` | The native client (`tools\build_native.bat subvulpes-client-native`). It needs the game data and DLL files of the client package. |
 | `harness.exe` | Compares each function with the original on recorded calls. |
+
+## Run the client
+
+Download `OpenSubRosa-client-<version>.zip` from the [releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases),
+extract it into a new folder and open `opensubrosa_client.exe`. The main menu and the window title show the version of the release.
+Your settings and accounts stay in the same folder as the original client. How a release is made: [docs/release.md](docs/release.md).
 
 ## Run the server
 

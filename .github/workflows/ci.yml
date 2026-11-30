@@ -47,3 +47,30 @@ jobs:
         run: build\hook\test_verify.exe
       - name: Lint of the lifted C
         run: python -I instrumentation/lift/lint.py
+
+  native:
+    # The normal server and the native client. They need no game file to build.
+    # The smoke test of the client needs the game data and a window, so it runs on a local PC.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+      - name: Build the normal server (no verification tools)
+        shell: cmd
+        run: tools\build_server.bat
+      - name: Build the native client
+        shell: cmd
+        run: tools\build_native.bat subvulpes-client-native subvulpes-client-native-smoke
+      - name: The executables exist and show the version
+        shell: pwsh
+        run: |
+          foreach ($exe in 'build\native\opensubrosa_server.exe', 'build\hook\opensubrosa_client_native.exe') {
+            if (-not (Test-Path -LiteralPath $exe)) { throw "Missing build output: $exe" }
+          }
+          $bytes = [IO.File]::ReadAllBytes('build\hook\opensubrosa_client_native.exe')
+          if ([Text.Encoding]::ASCII.GetString($bytes) -notmatch 'OpenSubRosa Server') { throw 'The client has no OpenSubRosa text.' }

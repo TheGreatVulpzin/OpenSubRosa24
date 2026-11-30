@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Checksum,
     [Parameter(Mandatory = $true)][string]$ChangelogFile,
     [string]$Summary,
+    [string]$ClientChecksum,
     [string]$Output
 )
 
@@ -34,12 +35,24 @@ if ([string]::IsNullOrWhiteSpace($Summary)) {
 $changelog = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ChangelogFile)).Trim()
 # Keep generated changes inside the template section.
 $changelog = [regex]::Replace($changelog, '(?m)^#{1,6}\s+.*(?:\r?\n|$)', '').Trim()
-$values = @{ version = $Version; summary = $Summary.Trim(); sha256 = $hash; changelog = $changelog }
+# The client package is optional: the release has it only when the client data release exists.
+$client = ''
+if ($ClientChecksum) {
+    $clientLine = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ClientChecksum)).Trim()
+    if ($clientLine -cnotmatch "^([0-9a-fA-F]{64})  OpenSubRosa-client-$([regex]::Escape($Version))\.zip$") {
+        throw 'The client checksum does not match the version tag.'
+    }
+    $client = "**Client download:** ``OpenSubRosa-client-$Version.zip``" + "`n" + "SHA-256: ``$($Matches[1].ToLowerInvariant())``" + "`n`n" +
+        '**Client quick start:** Extract the zip into a new folder and open `opensubrosa_client.exe`.'
+}
+$values = @{ version = $Version; summary = $Summary.Trim(); sha256 = $hash; changelog = $changelog; client = $client }
 $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'release-notes.md'))
-$body = [regex]::Replace($template, '\{(version|summary|sha256|changelog)\}', {
+$body = [regex]::Replace($template, '\{(version|summary|sha256|changelog|client)\}', {
     param($match)
     $values[$match.Groups[1].Value]
 })
+# No client: remove the empty line of the template.
+if (-not $client) { $body = [regex]::Replace($body, '(\r?\n){3,}', "`n`n") }
 if (-not $Output) { $Output = Join-Path $repo 'build\package\release-notes.md' }
 New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Output))) -Force | Out-Null
 [IO.File]::WriteAllText([IO.Path]::GetFullPath($Output), $body, [Text.UTF8Encoding]::new($false))

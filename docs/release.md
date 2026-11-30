@@ -76,6 +76,39 @@ The launcher and the package files use the names `opensubrosa_server.exe`, `open
 The zip is `OpenSubRosa-server-<tag>.zip`. An older launcher looks for `OpenSubRosa24-server-<tag>.zip` and does not find the new release:
 copy the new executables by hand once. The new launcher updates itself from then on.
 
+## Client package
+
+One tag `vX.Y.Z` makes one GitHub release with two zips: `OpenSubRosa-server-<tag>.zip` and `OpenSubRosa-client-<tag>.zip`
+(each with its `.sha256` file). The release title is `OpenSubRosa <tag>` and the notes list both downloads.
+The client zip holds `opensubrosa_client.exe` (the native client), `LEIA-ME.txt`, `version.txt`, the folders `data`, `shader`, `sound`
+and `texture`, and the DLL files that the client loads (`SDL2.dll`, `OpenAL32.dll`, `wrap_oal.dll`, `libspeex.dll`, `libspeexdsp.dll`).
+
+The game data and the DLL files are not in git. They come from the data release `client-data-0.24`, in the same way as the server data:
+
+```powershell
+.\tools\release\make_client_data_zip.ps1 -Source original\client
+gh release create client-data-0.24 build\package\data-release\client-data-0.24.zip build\package\data-release\client-data-0.24.zip.sha256 `
+    --title "Client data 0.24" --notes "Game data and DLL files of the client. The release workflow uses them."
+```
+
+The script refuses any file outside the list of `tools\release\client_data.ps1` (executables, `config.txt`, user files).
+A data release has no version tag, so the launcher does not offer it as an update.
+Without the `client-data-0.24` release the workflow warns and publishes only the server zip.
+
+Local test of the client package (needs `build\hook\opensubrosa_client_native.exe`, from `tools\build_native.bat subvulpes-client-native`):
+
+```powershell
+.\instrumentation\tests\test_client_package.ps1
+$data = .\tools\release\make_client_data_zip.ps1 -Source original\client
+.\tools\release\make_client_package.ps1 -Version v0.0.3-test -DataZip $data.Zip -DataChecksum $data.Checksum
+```
+
+`make_client_package.ps1` checks the data zip against its checksum, refuses any entry outside the list, checks that the executable is x86
+and that each DLL it needs is in the package or in the system folder (with `dumpbin`, when it is in the PATH).
+
+The CI (`ci.yml`) builds the normal server and the native client on each push and pull request. It does not run the client:
+the smoke test needs the game data and a window (`tools/native_test.sh`).
+
 ## Launcher operation
 
 The launcher stores the last server folder as `server_folder` in `launcher.ini` beside the launcher.
