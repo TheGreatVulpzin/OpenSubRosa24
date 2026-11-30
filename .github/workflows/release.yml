@@ -29,6 +29,8 @@ jobs:
         shell: pwsh
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      # CMake puts this text into the game (src/include/sr_version.h): the menu and the window title show the release.
+      OPENSUBROSA_VERSION: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -127,7 +129,7 @@ jobs:
           PACKAGE_CHECKSUM: ${{ steps.package.outputs.checksum }}
         run: |
           $arguments = @('release', 'create', $env:RELEASE_TAG, '--verify-tag',
-            '--title', "OpenSubRosa24 Server $env:RELEASE_TAG", '--notes-file', 'build/package/release-notes.md',
+            '--title', "OpenSubRosa Server $env:RELEASE_TAG", '--notes-file', 'build/package/release-notes.md',
             $env:PACKAGE_ZIP, $env:PACKAGE_CHECKSUM)
           if ($env:RELEASE_TAG.Contains('-')) { $arguments += @('--prerelease', '--latest=false') }
           & gh @arguments

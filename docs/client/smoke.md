@@ -4,7 +4,7 @@ Run this test on Windows with a display and the real OpenGL driver. Run one clie
 The driver sends SDL events. Polling wrappers supply keyboard, mouse button and relative motion states.
 
 ```powershell
-python -I instrumentation/client/smoke.py build/client_test/opensubrosa24_client_smoke2.exe
+python -I instrumentation/client/smoke.py build/client_test/opensubrosa_client_smoke2.exe
 python -I instrumentation/client/test_smoke.py
 ```
 
@@ -51,7 +51,7 @@ The default, `--shots '*'`, selects all points. `play` requires both fire captur
 Use `--output <folder>` to change the root folder.
 
 ```powershell
-python -I instrumentation/client/smoke.py build/client_test/opensubrosa24_client_smoke2.exe menus --compare build/client_test/other.exe
+python -I instrumentation/client/smoke.py build/client_test/opensubrosa_client_smoke2.exe menus --compare build/client_test/other.exe
 ```
 
 Comparison runs the same scenarios in sequence, once per executable.
@@ -121,7 +121,7 @@ original executable fills past its end into idle data. Give the real size, or ad
 Compare the native executable with the first one on the same scenarios:
 
 ```powershell
-python -I instrumentation/client/smoke.py build/hook/opensubrosa24_client_native_smoke.exe menus level --compare <other smoke exe>
+python -I instrumentation/client/smoke.py build/hook/opensubrosa_client_native_smoke.exe menus level --compare <other smoke exe>
 ```
 
 `menus` and the level editor give 0.0 percent of different pixels. The 3D scene of the demo differs a little:

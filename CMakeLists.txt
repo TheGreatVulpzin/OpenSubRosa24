@@ -8,6 +8,19 @@ endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# The version text that the game shows (src/include/sr_version.h): the release tag of the workflow
+# (environment OPENSUBROSA_VERSION), else the output of git describe, else "dev".
+if(NOT "$ENV{OPENSUBROSA_VERSION}" STREQUAL "")
+    set(SR_VERSION "$ENV{OPENSUBROSA_VERSION}")
+else()
+    execute_process(COMMAND git describe --tags --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE SR_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(NOT SR_VERSION)
+        set(SR_VERSION "dev")
+    endif()
+endif()
+add_compile_definitions(SR_VERSION_TEXT="${SR_VERSION}")
 option(SV_BUILD_INSTRUMENTATION "Build differential verification and recording tools" ON)
 
 # The normal server and verification targets share the game C sources.
@@ -80,7 +93,7 @@ target_compile_definitions(subvulpes-client-native PRIVATE _CRT_SECURE_NO_WARNIN
 set_source_files_properties(third_party/glee/GLee.c PROPERTIES COMPILE_OPTIONS "/W0")
 target_link_libraries(subvulpes-client-native PRIVATE opengl32 user32 gdi32 ws2_32 shell32 ${CL_SYSLIBS})
 target_link_options(subvulpes-client-native PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
-set_target_properties(subvulpes-client-native PROPERTIES OUTPUT_NAME opensubrosa24_client_native)
+set_target_properties(subvulpes-client-native PROPERTIES OUTPUT_NAME opensubrosa_client_native)
 set_property(TARGET subvulpes-client-native PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # The same executable with the automatic input and frame checks of the smoke test.
@@ -91,7 +104,7 @@ target_compile_options(subvulpes-client-native-smoke PRIVATE /arch:IA32 /W3 /utf
 target_compile_definitions(subvulpes-client-native-smoke PRIVATE _CRT_SECURE_NO_WARNINGS SR_CLIENT_NATIVE SR_SMOKE)
 target_link_libraries(subvulpes-client-native-smoke PRIVATE opengl32 user32 gdi32 ws2_32 shell32 ${CL_SYSLIBS})
 target_link_options(subvulpes-client-native-smoke PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
-set_target_properties(subvulpes-client-native-smoke PROPERTIES OUTPUT_NAME opensubrosa24_client_native_smoke)
+set_target_properties(subvulpes-client-native-smoke PROPERTIES OUTPUT_NAME opensubrosa_client_native_smoke)
 set_property(TARGET subvulpes-client-native-smoke PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # The native client with a guard after each datum (SR_STORAGE_GUARDS). A write past the end of a datum
@@ -129,7 +142,7 @@ foreach(variant "" "-smoke")
     target_compile_definitions(${target} PRIVATE ${definitions})
     target_link_libraries(${target} PRIVATE opengl32 user32 gdi32 ws2_32 shell32 ${CL_SYSLIBS})
     target_link_options(${target} PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
-    set_target_properties(${target} PROPERTIES OUTPUT_NAME opensubrosa24_client_native_guard${variant})
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME opensubrosa_client_native_guard${variant})
     set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endforeach()
 endif()
@@ -143,7 +156,7 @@ target_compile_options(subvulpes-server PRIVATE /W4 /WX /utf-8 /arch:IA32)
 target_compile_definitions(subvulpes-server PRIVATE _CRT_SECURE_NO_WARNINGS SR_STANDALONE SR_OS_DIRECT)
 target_link_libraries(subvulpes-server PRIVATE ws2_32)
 target_link_options(subvulpes-server PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
-set_target_properties(subvulpes-server PROPERTIES OUTPUT_NAME opensubrosa24_server)
+set_target_properties(subvulpes-server PROPERTIES OUTPUT_NAME opensubrosa_server)
 set_property(TARGET subvulpes-server PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # The verification tools (image of the original, harness, recorder, hook libraries).

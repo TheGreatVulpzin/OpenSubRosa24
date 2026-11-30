@@ -46,7 +46,7 @@ void __cdecl loadsaveoptions(int save)
         option->maxnumofplayers = SERVER_PLAYERS;
         os_srand((uint32_t)os_time64(NULL));
         sprintf(option->name, "Agent %d", os_rand() & AGENT_MASK);
-        strcpy(option->servername, "Sub Rosa Server");
+        strcpy(option->servername, "OpenSubRosa Server");
         os_srand((uint32_t)os_time64(NULL));
         sprintf(option->password, "%d", os_rand());
         option->unused_d0 = NETWORK_MODE;

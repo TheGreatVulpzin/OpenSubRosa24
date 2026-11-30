@@ -40,13 +40,13 @@ done
 if [ $guard -eq 1 ]; then
     kind=guard
     targets="subvulpes-client-native-guard-smoke subvulpes-client-native-guard"
-    exes="opensubrosa24_client_native_guard-smoke opensubrosa24_client_native_guard"
-    smoke=opensubrosa24_client_native_guard-smoke
+    exes="opensubrosa_client_native_guard-smoke opensubrosa_client_native_guard"
+    smoke=opensubrosa_client_native_guard-smoke
 else
     kind=plain
     targets="subvulpes-client-native-smoke subvulpes-client-native"
-    exes="opensubrosa24_client_native_smoke opensubrosa24_client_native"
-    smoke=opensubrosa24_client_native_smoke
+    exes="opensubrosa_client_native_smoke opensubrosa_client_native"
+    smoke=opensubrosa_client_native_smoke
 fi
 
 fail() { echo "FAIL: $*"; exit 1; }

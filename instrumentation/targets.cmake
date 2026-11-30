@@ -122,7 +122,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/lifted/client/lifted_client.c
         target_compile_options(subvulpes-client PRIVATE /W4 /utf-8)
         target_compile_definitions(subvulpes-client PRIVATE _CRT_SECURE_NO_WARNINGS SR_STANDALONE)
         target_link_options(subvulpes-client PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
-        set_target_properties(subvulpes-client PROPERTIES OUTPUT_NAME opensubrosa24_client)
+        set_target_properties(subvulpes-client PROPERTIES OUTPUT_NAME opensubrosa_client)
         set_property(TARGET subvulpes-client PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
         set_source_files_properties(src/lifted/client/lifted_table.c PROPERTIES COMPILE_OPTIONS "/W0")
         set_source_files_properties(build/client_image/image_client.c build/client_image/client_gl.c PROPERTIES COMPILE_OPTIONS "/W0")
@@ -182,7 +182,7 @@ target_include_directories(subvulpes-server-record PRIVATE src/include src/lifte
 target_compile_options(subvulpes-server-record PRIVATE /W4 /WX /utf-8)
 target_compile_definitions(subvulpes-server-record PRIVATE _CRT_SECURE_NO_WARNINGS SR_STANDALONE SR_RECORD SR_TEST_MEMORY)
 target_link_options(subvulpes-server-record PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG /INCREMENTAL:NO)
-set_target_properties(subvulpes-server-record PROPERTIES OUTPUT_NAME opensubrosa24_server_record)
+set_target_properties(subvulpes-server-record PROPERTIES OUTPUT_NAME opensubrosa_server_record)
 set_property(TARGET subvulpes-server-record PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Identical deterministic cases run with owned storage and the recording memory adapter.

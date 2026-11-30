@@ -330,10 +330,10 @@ Build and run:
 
 ```bash
 cmd //c "tools\\build_client.bat"
-cd build/client_test && PATH="$PWD/../client_deps:$PATH" ../hook/opensubrosa24_client.exe --run
+cd build/client_test && PATH="$PWD/../client_deps:$PATH" ../hook/opensubrosa_client.exe --run
 ```
 
-`build_client.bat` makes `build/client_image/image_client.c` (`gen_image.py --client`: `.rdata`, the initial `.data` and the relocations, not versioned) and `client_gl.c`. It builds `build/hook/opensubrosa24_client.exe`. Run `instrumentation/client/pipeline.sh --no-gate` first: it makes the lifted C.
+`build_client.bat` makes `build/client_image/image_client.c` (`gen_image.py --client`: `.rdata`, the initial `.data` and the relocations, not versioned) and `client_gl.c`. It builds `build/hook/opensubrosa_client.exe`. Run `instrumentation/client/pipeline.sh --no-gate` first: it makes the lifted C.
 
 `src/standalone/client_main.c` reserves the image region (`0x2a7ff000` bytes), copies the tables, sets the x87 precision to 53 bits and calls `main` (RVA `0x10ae00`) through `sr_fn`. `sr_fn` finds the C function of an image address in `lf_table`. `sr_import` loads the DLL of the game with `LoadLibrary`. The CRT of the game (`MSVCR100.dll`) still comes from the DLL. A later step links it statically, as the server does.
 
@@ -350,7 +350,7 @@ Changes to the lifter, all only for the target `client_win` (`lift_loops`):
 
 OpenGL: the game calls 32 extension functions through pointer slots (`PTR_GLee_Lazy_glXxx`). Without a type, the decompiler drops the arguments. `analysis/client_win/gl_slots.csv` gives the prototype of each slot. `ApplyGlSlots.java` types the slots in Ghidra (no `-readOnly`), then `LiftExport.java` runs again. `gen_gl_slots.py` writes the function types for the lifted C (`src/lifted/lift_gl_client.h`) and the fallback functions that fill the slots (`client_gl.c`). `GLeeInit` is lifted, so it fills the slots with the real functions at run time.
 
-Result on 2026-11-06: **the client starts and stays in its main loop.** The process opens the window "Sub Rosa", answers messages and uses about 800 MB. Nobody checked the picture, the mouse, the keyboard or the sound yet. The gate stays green (menu 85, play 285, play2 280 calls same). Debug aids of `client_main.c`: a crash prints the exception, the address and the return addresses (resolve them with `build/hook/opensubrosa24_client.map`), and `SR_TRACE=1` prints every call that goes through `sr_fn`.
+Result on 2026-11-06: **the client starts and stays in its main loop.** The process opens the window "Sub Rosa", answers messages and uses about 800 MB. Nobody checked the picture, the mouse, the keyboard or the sound yet. The gate stays green (menu 85, play 285, play2 280 calls same). Debug aids of `client_main.c`: a crash prints the exception, the address and the return addresses (resolve them with `build/hook/opensubrosa_client.map`), and `SR_TRACE=1` prints every call that goes through `sr_fn`.
 
 Still without C: `joinmenu`, `getinputs`, `playermenu_building_buy`, `debug_rendercylinder`, `pbitreadnego` (register input), `load_jpeg_image` (stack array), `clamp` (odd concat), `launchwebpage` and `landscape_buildsectorlods` (compile errors). The client calls them only in menus that the first start does not open, so each one shows up as "no C function for RVA" when a test reaches it. Update 2026-11-09: `launchwebpage` is now handled by `sr_open_url` of the platform layer, and `landscape_buildsectorlods` has C (status `harness_only`). `dedicatedserverloop` has no caller in the client code, and the standalone start-up replaces the two CRT functions.
 

@@ -10,7 +10,7 @@ The copies in `data/gate/` replace the lost recordings for the gate: the full re
 
 ## The launcher and the checklist
 
-The launcher (`build\launcher\opensubrosa24_launcher.exe`, build it with `tools\launcher\build.bat`) records the server and the client together. Turn on Debug Mode, choose the preset Harness Recording and open the tab Recording.
+The launcher (`build\launcher\opensubrosa_launcher.exe`, build it with `tools\launcher\build.bat`) records the server and the client together. Turn on Debug Mode, choose the preset Harness Recording and open the tab Recording.
 
 1. Client folder: the folder of the client with `subrosa_fixed.exe` (`build\hook\subrosa_fixed.exe`, made by `tools/re/fixed_base.py`). The launcher puts the recording `wsock32.dll` (`client_wsock32.dll` next to the launcher, or `build\hook\client\wsock32.dll`) and a `subvulpes.ini` there. Only the original client code runs.
 2. Tick "Start the client with the server" and click Start. The server starts on the port of its settings, the client 6 seconds later. In the client join `127.0.0.1`.

@@ -34,18 +34,18 @@ try {
     $list = [regex]::Match($launcher, '(?s)string\[\] UpdateFiles\s*=\s*\{(.*?)\}').Groups[1].Value
     $names = @([regex]::Matches($list, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
     Assert ($archive.Entries.Count -eq 14) 'Expected nine root files and five data files.'
-    Assert ($null -eq $archive.GetEntry("OpenSubRosa24-server-$version/config.txt")) 'The package must not include config.txt.'
+    Assert ($null -eq $archive.GetEntry("OpenSubRosa-server-$version/config.txt")) 'The package must not include config.txt.'
     $executables = @($archive.Entries | Where-Object { $_.Name.EndsWith('.exe') } | ForEach-Object Name | Sort-Object)
-    $expectedExecutables = @('opensubrosa24_server.exe', 'opensubrosa24_server_record.exe', 'opensubrosa24_launcher.exe') | Sort-Object
-    Assert (($executables -join ',') -ceq ($expectedExecutables -join ',')) 'The package executable names must use opensubrosa24.'
+    $expectedExecutables = @('opensubrosa_server.exe', 'opensubrosa_server_record.exe', 'opensubrosa_launcher.exe') | Sort-Object
+    Assert (($executables -join ',') -ceq ($expectedExecutables -join ',')) 'The package executable names must use opensubrosa.'
     foreach ($entry in $archive.Entries) {
-        $relative = $entry.FullName.Substring("OpenSubRosa24-server-$version/".Length)
+        $relative = $entry.FullName.Substring("OpenSubRosa-server-$version/".Length)
         Assert ($entry.Name -cin $names -or $relative -ceq 'readme.txt' -or
             $relative.StartsWith('data/')) "Unexpected zip entry: $relative"
         Write-Host "ZIP: $($entry.FullName) ($($entry.Length) bytes)"
     }
     foreach ($name in $names) {
-        Assert ($null -ne $archive.GetEntry("OpenSubRosa24-server-$version/$name")) "Missing launcher update file: $name"
+        Assert ($null -ne $archive.GetEntry("OpenSubRosa-server-$version/$name")) "Missing launcher update file: $name"
     }
     $entry = $archive.Entries | Where-Object Name -eq 'version.txt'
     $reader = [IO.StreamReader]::new($entry.Open())

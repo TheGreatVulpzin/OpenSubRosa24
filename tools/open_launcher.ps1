@@ -14,14 +14,14 @@ param(
 
 $root = Split-Path -Parent $PSScriptRoot
 $dir = Join-Path $root 'build\launcher'
-$exe = Join-Path $dir 'opensubrosa24_launcher.exe'
+$exe = Join-Path $dir 'opensubrosa_launcher.exe'
 $ini = Join-Path $dir 'launcher.ini'
 
 if (-not (Test-Path $exe)) {
     Write-Host "The launcher is not built. Run tools\launcher\build.bat first."
     exit 1
 }
-if ((-not $DryRun) -and (Get-Process -Name 'opensubrosa24_launcher' -ErrorAction SilentlyContinue)) {
+if ((-not $DryRun) -and (Get-Process -Name 'opensubrosa_launcher' -ErrorAction SilentlyContinue)) {
     Write-Host "The launcher is open. Close it and run this again, so that it keeps the new settings."
     exit 1
 }

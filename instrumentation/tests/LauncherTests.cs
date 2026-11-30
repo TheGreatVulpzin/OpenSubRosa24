@@ -188,8 +188,8 @@ namespace SubVulpes
             var pages = Field<Dictionary<string, TabPage>>(form, "pages");
             Check(mainTabs.TabPages.Cast<TabPage>().Select(t => t.Text).SequenceEqual(new[] { "Server", "Server settings", "Launcher settings" }), "top tabs match the requested layout with Debug hidden");
             Check(!Controls(form).OfType<StatusStrip>().Any(), "server state has no duplicate status bar");
-            string packageVersion = File.ReadLines(Path.Combine(repo, "build", "package", "OpenSubRosa24-server-v0.0.2-test", "version.txt")).First();
-            Check(form.Text == "OpenSubRosa24 Server - " + packageVersion, "window title uses the version from the real package");
+            string packageVersion = File.ReadLines(Path.Combine(repo, "build", "package", "OpenSubRosa-server-v0.0.2-test", "version.txt")).First();
+            Check(form.Text == "OpenSubRosa Server - " + packageVersion, "window title uses the version from the real package");
             Check(Field<Label>(form, "missingText").Text == "Missing: data/, config.txt (created)", "first run names both missing files on one line");
             string firstConfig = File.ReadAllText(Path.Combine(root, "config.txt"), Encoding.Default);
             Match generated = Regex.Match(firstConfig, @"^serverpassword=([A-Za-z0-9]{16})\r?$", RegexOptions.Multiline);
@@ -215,9 +215,9 @@ namespace SubVulpes
             Call(form, "OpenServerFolder", root);
             Click(form, "startStop");
             Check(Field<Process>(form, "server") == null, "Start refuses missing data");
-            CopyDirectory(Path.Combine(repo, "build", "package", "OpenSubRosa24-server-v0.0.2-test", "data"), Path.Combine(root, "data"));
-            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa24_server.exe"), Path.Combine(root, "opensubrosa24_server.exe"));
-            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa24_server_record.exe"), Path.Combine(root, "opensubrosa24_server_record.exe"));
+            CopyDirectory(Path.Combine(repo, "build", "package", "OpenSubRosa-server-v0.0.2-test", "data"), Path.Combine(root, "data"));
+            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa_server.exe"), Path.Combine(root, "opensubrosa_server.exe"));
+            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa_server_record.exe"), Path.Combine(root, "opensubrosa_server_record.exe"));
             Field<CheckBox>(form, "recordBox").Enabled = true;
             Call(form, "ShowMissing", false);
             mainTabs.SelectedTab = pages["Server"];
@@ -255,7 +255,7 @@ namespace SubVulpes
             Click(form, "startStop");
             await Wait(() => Field<TextBox>(form, "console").Text.Contains("Server started on port " + port + "."), 90000, "Start reaches the live server loop through SV_LOG");
             var process = Field<Process>(form, "server");
-            Check(Path.GetFileName(process.StartInfo.FileName) == "opensubrosa24_server.exe", "Start uses the renamed server executable");
+            Check(Path.GetFileName(process.StartInfo.FileName) == "opensubrosa_server.exe", "Start uses the renamed server executable");
             Check(process.StartInfo.EnvironmentVariables["SV_SAMPLE"] == null &&
                   process.StartInfo.EnvironmentVariables["SV_PACKETS"] == null &&
                   process.StartInfo.EnvironmentVariables["SV_RECORD_DIR"] == null, "normal sessions disable developer captures");
@@ -366,7 +366,7 @@ namespace SubVulpes
             Field<ComboBox>(form, "presetBox").SelectedIndex = 1;
             Click(form, "startStop");
             await Wait(() => Field<TextBox>(form, "console").Text.Contains("Server started on port "), 90000, "recording server reaches the live loop");
-            Check(Path.GetFileName(Field<Process>(form, "server").StartInfo.FileName) == "opensubrosa24_server_record.exe" &&
+            Check(Path.GetFileName(Field<Process>(form, "server").StartInfo.FileName) == "opensubrosa_server_record.exe" &&
                   Field<TextBox>(form, "console").Text.Contains("harness recording:"), "Harness Recording uses the renamed recording executable");
             Click(form, "stopButton");
             await Wait(() => Field<Process>(form, "server") == null, 20000, "recording server stops safely");
@@ -455,7 +455,7 @@ namespace SubVulpes
                     "client_snapshot_after=20\r\n");
             } else if (!serverScreens) {
                 foreach (string screenshot in Directory.GetFiles(screens, "*.png")) File.Delete(screenshot);
-                File.Copy(Path.Combine(repo, "build", "package", "OpenSubRosa24-server-v0.0.2-test", "version.txt"), Path.Combine(root, "version.txt"));
+                File.Copy(Path.Combine(repo, "build", "package", "OpenSubRosa-server-v0.0.2-test", "version.txt"), Path.Combine(root, "version.txt"));
             }
             Console.WriteLine("FIXTURE: " + root);
             if (!serverScreens && !original) {

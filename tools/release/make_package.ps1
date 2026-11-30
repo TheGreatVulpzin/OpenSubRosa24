@@ -27,15 +27,15 @@ if ($Version -notmatch '^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$
 if (-not $Version.StartsWith('v')) { $Version = 'v' + $Version }
 $commit = Read-Git -Arguments @('rev-parse', '--short=12', 'HEAD')
 $date = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
-$name = "OpenSubRosa24-server-$Version"
+$name = "OpenSubRosa-server-$Version"
 $output = Join-Path $repo 'build\package'
 $package = Join-Path $output $name
 $zip = Join-Path $output "$name.zip"
 $checksum = "$zip.sha256"
 $sources = [ordered]@{
-    'opensubrosa24_server.exe' = 'build\hook\opensubrosa24_server.exe'
-    'opensubrosa24_server_record.exe' = 'build\hook\opensubrosa24_server_record.exe'
-    'opensubrosa24_launcher.exe' = 'build\launcher\opensubrosa24_launcher.exe'
+    'opensubrosa_server.exe' = 'build\hook\opensubrosa_server.exe'
+    'opensubrosa_server_record.exe' = 'build\hook\opensubrosa_server_record.exe'
+    'opensubrosa_launcher.exe' = 'build\launcher\opensubrosa_launcher.exe'
     'LEIA-ME.txt' = 'tools\release\LEIA-ME.txt'
     'record_focus.txt' = 'instrumentation\recording\record_focus.txt'
     'recording_functions.csv' = 'instrumentation\recording\functions.csv'

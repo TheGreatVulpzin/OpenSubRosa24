@@ -29,7 +29,7 @@ A change that alters a result is rare. Its commit says what changed and why, and
 
 ## Build and test
 
-The client (Windows, x86). The result is `build\hook\opensubrosa24_client_native.exe`:
+The client (Windows, x86). The result is `build\hook\opensubrosa_client_native.exe`:
 
 ```bat
 tools\build_native.bat subvulpes-client-native

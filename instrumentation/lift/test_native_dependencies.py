@@ -38,7 +38,7 @@ class NativeDependencies(unittest.TestCase):
         for path in files:
             code = re.sub(r'/\*.*?\*/|//[^\n]*', '', path.read_text(encoding='utf-8'), flags=re.S)
             self.assertIsNone(old_access.search(code), str(path.relative_to(ROOT)))
-        symbols = (build / 'opensubrosa24_server.map').read_text(encoding='utf-8', errors='replace')
+        symbols = (build / 'opensubrosa_server.map').read_text(encoding='utf-8', errors='replace')
         self.assertIsNone(re.search(r'\b_(?:sr_base|sr_fn(?:_init)?|sr_image_\w+|lf_table(?:_count)?|_penter)\b', symbols))
 
 

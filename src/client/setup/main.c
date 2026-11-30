@@ -10,6 +10,7 @@
 #include "client.h"
 #include "image/fonts.h"
 #include "sr_runtime.h"
+#include "sr_version.h"
 #include "audio/setup.h"
 #include "menu/draw.h"
 #include "menu/front.h"
@@ -95,7 +96,7 @@ static void main_window(void)
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, cl_data_render_stencil_bits);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     fullscreen = cl_data_screen_fullscreen != 0;
-    cl_data_audio_window = SDL_CreateWindow("Sub Rosa", WINDOW_PLACE, WINDOW_PLACE, cl_data_render_width,
+    cl_data_audio_window = SDL_CreateWindow("OpenSubRosa " SR_VERSION_TEXT, WINDOW_PLACE, WINDOW_PLACE, cl_data_render_width,
                                                     cl_data_render_height,
                                                     fullscreen ? SDL_WINDOW_FULLSCREEN_OPENGL : SDL_WINDOW_OPENGL);
     cl_data_gl_context = SDL_GL_CreateContext(cl_data_audio_window);

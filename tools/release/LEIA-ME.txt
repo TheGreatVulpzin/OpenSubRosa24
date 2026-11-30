@@ -1,15 +1,15 @@
-OpenSubRosa24 server / Servidor OpenSubRosa24
+OpenSubRosa server / Servidor OpenSubRosa
 
 ENGLISH
 
 This package contains the Windows x86 server, its launcher and data/. The launcher
 creates config.txt on first use. readme.txt supplies neutral text for the newspaper in the game.
-opensubrosa24_server.exe runs normal sessions. opensubrosa24_server_record.exe records
+opensubrosa_server.exe runs normal sessions. opensubrosa_server_record.exe records
 calls for tests. record_focus.txt selects functions for the recorder.
 
 First use:
 1. Extract this zip. Keep all files inside its package folder together.
-2. Open opensubrosa24_launcher.exe. It uses its own folder by default.
+2. Open opensubrosa_launcher.exe. It uses its own folder by default.
    To select another server folder, use Browse in Launcher settings. It creates the default config.txt if missing.
    One line lists missing data/ or config.txt.
 3. Open Server settings. Set the server name, player limit, round time, UDP port and admin
@@ -35,7 +35,7 @@ Update:
    backup/ and restarts itself. It keeps data/, config.txt, readme.txt and user/.
 
 For Update from a zip, download the zip and .sha256 file yourself. Check first:
-   Get-FileHash .\OpenSubRosa24-server-vVERSION.zip -Algorithm SHA256
+   Get-FileHash .\OpenSubRosa-server-vVERSION.zip -Algorithm SHA256
 Compare the hash with .sha256, then choose the zip in the launcher.
 
 For a manual update, close the launcher and server. Copy only the three
@@ -54,12 +54,12 @@ PORTUGUÊS (BR)
 
 Este pacote contém o servidor Windows x86, o launcher e data/. O launcher
 cria o config.txt no primeiro uso. readme.txt fornece texto neutro para o jornal dentro do jogo.
-opensubrosa24_server.exe executa sessões normais. opensubrosa24_server_record.exe grava
+opensubrosa_server.exe executa sessões normais. opensubrosa_server_record.exe grava
 chamadas para testes. record_focus.txt seleciona funções para o recorder.
 
 Primeiro uso:
 1. Extraia este zip. Mantenha juntos todos os arquivos da pasta do pacote.
-2. Abra opensubrosa24_launcher.exe. Ele usa a própria pasta por padrão.
+2. Abra opensubrosa_launcher.exe. Ele usa a própria pasta por padrão.
    Para escolher outra pasta, use Browse em Launcher settings. O launcher lembra a pasta. Se config.txt faltar, ele cria o padrão do pacote.
    Uma linha mostra se falta data/ ou config.txt.
 3. Abra Server settings. Defina nome do servidor, limite de jogadores, tempo de rodada,
@@ -86,7 +86,7 @@ Atualização:
    em backup/ e reinicia. Ele preserva data/, config.txt, readme.txt e user/.
 
 Para Update from a zip, baixe o zip e o .sha256. Confira primeiro:
-   Get-FileHash .\OpenSubRosa24-server-vVERSION.zip -Algorithm SHA256
+   Get-FileHash .\OpenSubRosa-server-vVERSION.zip -Algorithm SHA256
 Compare o hash com o .sha256. Depois escolha o zip no launcher.
 
 Para atualizar manualmente, feche o launcher e o servidor. Copie somente os três

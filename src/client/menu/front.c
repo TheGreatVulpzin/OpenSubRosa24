@@ -15,6 +15,7 @@
 #include "client.h"
 #include "account_actions.h"
 #include "packet.h"
+#include "sr_version.h"
 #include "player.h"
 #include "server.h"
 #include "input/key_events.h"
@@ -1240,8 +1241,9 @@ void __cdecl mainmenu(void)
         soundsimulation(&cl_data_audio_camera.pos, cl_data_audio_camera.rot, &cl_data_audio_camera.vel);
         getaudioinput(0);
         setuptextdisplay();
-        drawtext("Sub Rosa", 512.0f, 160.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
+        drawtext("OpenSubRosa", 512.0f, 160.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
         drawtext("ALPHA /i", 512.0f, 184.0f, 12.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, sr_data_currentversion);
+        drawtext("/s", 512.0f, 616.0f, 10.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, SR_VERSION_TEXT);
         if (sr_data_debugit != 0)
             drawtext("DEBUG", 512.0f, 196.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
         menu_show(24);

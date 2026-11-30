@@ -1466,8 +1466,12 @@ int main(int argc, char **argv)
      * texture numbers, and frame_addmodel copies four. textures[2] and textures[3] (+0x14, 8 bytes)
      * get stack bytes of the caller. No code reads them. See docs/client/render.md. */
     sv_verify_ignore_field(0x19c110b8 + 0x14, 8, 100, 4096);
+    /* Option.servername (+0x48, 64 bytes): the default name is OpenSubRosa Server, the original writes Sub Rosa Server. */
+    sv_verify_ignore(0x90630e0 + 0x48, 64);
 #else
     sv_verify_ignore(0x14043e0, 0x5800);  /* profiler timers (RDTSC), see hooks_024d.c */
+    /* Option.servername (+0x48, 64 bytes): the default name is OpenSubRosa Server, the original writes Sub Rosa Server. */
+    sv_verify_ignore(0x90dc340 + 0x48, 64);
 #endif
     if (invalid) {
         /* The receive bytes and cursor differ when the input policy changes a packet. */

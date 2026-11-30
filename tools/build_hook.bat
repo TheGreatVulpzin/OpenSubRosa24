@@ -15,5 +15,5 @@ type nul > build\hook\.cmake\api\v1\query\codemodel-v2
 cmake -S . -B build\hook -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DSV_BUILD_INSTRUMENTATION=ON || exit /b 1
 cmake --build build\hook || exit /b 1
 echo.
-echo OK: build\hook\opensubrosa24_server.exe
+echo OK: build\hook\opensubrosa_server.exe
 echo OK: build\hook\wsock32.dll

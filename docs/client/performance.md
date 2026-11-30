@@ -6,8 +6,8 @@ Run the client with a sampler. It stops the main thread each 10 ms and prints wh
 
 ```powershell
 $env:SR_SAMPLE = "1"; $env:SR_SAMPLE_MS = "10"; $env:SR_NATIVE_SAMPLE = "1"; $env:SR_SMOKE_HIDDEN = "1"
-python -I instrumentation/client/smoke.py build/hook/opensubrosa24_client_native_smoke.exe play --output C:\svnt\prof
-python -I tools/re/profile_samples.py build/hook/opensubrosa24_client_native_smoke.map C:\svnt\prof\opensubrosa24_client_native_smoke\play\run.log 25
+python -I instrumentation/client/smoke.py build/hook/opensubrosa_client_native_smoke.exe play --output C:\svnt\prof
+python -I tools/re/profile_samples.py build/hook/opensubrosa_client_native_smoke.map C:\svnt\prof\opensubrosa_client_native_smoke\play\run.log 25
 ```
 
 The tool lists the functions where the thread was (self time) and the functions on the stack (inclusive time). A sample outside the executable is a system library or the graphics driver. A function that is `static` has no name in the map: its time shows under the closest public function before it.

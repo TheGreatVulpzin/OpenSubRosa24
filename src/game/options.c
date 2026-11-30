@@ -82,7 +82,7 @@ void loadsaveoptions(int save)
     o->maxnumofplayers = 0x10;
     os_srand((uint32_t)os_time64(NULL));
     sprintf(o->name, "Agent %d", os_rand() & 0x1ff);
-    memcpy(o->servername, "Sub Rosa Server", 16);
+    memcpy(o->servername, "OpenSubRosa Server", 19);
     sr_option_gametype(o) = 3;
     os_srand((uint32_t)os_time64(NULL));
     sprintf(o->password, "%d", os_rand());
