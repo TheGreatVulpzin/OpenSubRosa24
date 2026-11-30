@@ -104,7 +104,7 @@ Traps:
 
 ## Git and releases
 
-- The product is OpenSubRosa (the GitHub repository keeps the name OpenSubRosa24). `main` is the working base. `patchless` is a frozen branch (the code of `v0.2.0`, the same behavior as the original 0.24): it gets a fix only for a very critical security problem, never a change of behavior.
+- The product is OpenSubRosa (the GitHub repository keeps the name OpenSubRosa24). `main` is the working base. `patchless` is a frozen branch (the code of `v0.2.0`: the behavior of the original 0.24, with the OpenSubRosa name texts and the version text): it gets a fix only for a very critical security problem, never a change of behavior.
 - Work on a branch, open a pull request, wait for a green CI (`ci.yml`: `repo`, `windows`, `native`), merge with a merge commit, delete the branch. Keep only `main` and `patchless`. Delete a branch or a folder only after you list it and check that it is merged or can be made again (`git cherry`, `git branch --merged`, `dir /AL`).
 - A change of behavior after the rewrite (QoL) must keep the path that the gate checks: put it under `SR_CLIENT_NATIVE` or in a new file. If it must change a gated function, tell the owner and update the baseline only with the owner's yes.
 - One tag `vX.Y.Z` makes one release with a server zip and a client zip (`docs/release.md`). The text of the tag is the summary of the release: the owner writes it. The game shows the tag in the menu and the window title (`SR_VERSION_TEXT`). The data releases `server-data-0.24` and `client-data-0.24` are not versions. The client data comes from the official 0.24b folder (`original/vanilla/0.24b`), never from `original/client` (the group copy has other textures, among them real money notes).

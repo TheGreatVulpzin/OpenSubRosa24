@@ -31,8 +31,8 @@ This repository was created with the help of OpenAI Codex and Claude Code for wr
 
 **(EN-US)**
 
-- **Done.** The server and the client are clean C code: about 56,000 lines in `src/`, with no address in a call, no hook macro and no image of the original executable.
-  The normal server and the native client build with one command (`tools\build_server.bat`, `tools\build_native.bat`) and CI builds both on each push and pull request.
+- **Done.** The server and the client are clean C code: about 56,000 lines in `src/client`, `src/game`, `src/net`, `src/common` and `src/server`, with no address in a call, no hook macro and no image of the original executable.
+  The normal server and the native client build with one command each (`tools\build_server.bat` and `tools\build_native.bat subvulpes-client-native`). CI builds both on each push to `main` and on each pull request.
   The Ghidra output (`src/lifted/`, about 30,000 lines) stays as a frozen reference for the checks. The normal builds do not use it.
 - **How it was checked.** The gate runs each recorded call on the clean code and on the original executable, with the same memory, and compares the result bit by bit.
   The counts are in `data/gate/*.baseline.json`, and a count must never drop. The recordings are short copies without personal data (`docs/gate_data.md`).
@@ -45,8 +45,8 @@ This repository was created with the help of OpenAI Codex and Claude Code for wr
 
 **(PT-BR)**
 
-- **Pronto.** O servidor e o client são código C limpo: cerca de 56 mil linhas em `src/`, sem endereço em chamada, sem macro de hook e sem imagem do executável original.
-  O servidor normal e o client nativo compilam com um comando (`tools\build_server.bat`, `tools\build_native.bat`) e o CI compila os dois a cada push e pull request.
+- **Pronto.** O servidor e o client são código C limpo: cerca de 56 mil linhas em `src/client`, `src/game`, `src/net`, `src/common` e `src/server`, sem endereço em chamada, sem macro de hook e sem imagem do executável original.
+  O servidor normal e o client nativo compilam com um comando cada (`tools\build_server.bat` e `tools\build_native.bat subvulpes-client-native`). O CI compila os dois a cada push na `main` e a cada pull request.
   A saída do Ghidra (`src/lifted/`, cerca de 30 mil linhas) fica como referência congelada para as verificações. Os builds normais não a usam.
 - **Como foi verificado.** O gate roda cada chamada gravada no código limpo e no executável original, com a mesma memória, e compara o resultado bit a bit.
   As contagens estão em `data/gate/*.baseline.json`, e uma contagem nunca pode cair. As gravações são cópias curtas sem dados pessoais (`docs/gate_data.md`).
