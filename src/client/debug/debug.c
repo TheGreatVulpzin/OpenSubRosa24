@@ -2,6 +2,7 @@
  * shows, and the debug log file. All of them do nothing when the debug flag is off, except
  * debug_addcross, which has no flag.
  */
+#include <stdio.h>
 #include "debug/debug.h"
 
 #include <string.h>
@@ -9,19 +10,32 @@
 #include "sr_os.h"
 #include "sr_runtime.h"
 
-void *sr_import(const char *dll, const char *name);
 
 #define g_debug sr_data_debug
 #define g_debugit sr_data_debugit
 
 /* A cross makes 3 lines. The array has room for 4096 lines. */
 #define MAX_CROSS_COUNT 0xffd
+#define MAX_LINE_COUNT 0x1000
 
 /* The list of named values. Integer and float values share it. */
 #define MAX_INT_VALUES 0x80
 #define MAX_FLOAT_VALUES 0x20
 
 #define SEEK_END_OF_FILE 2
+
+/* Add one line from one point to another. Nothing is added when the array is full. */
+void __cdecl debug_addline(const vec3 *from, const vec3 *to)
+{
+    Debug *d = &g_debug;
+    DebugLine *line;
+
+    if (d->num_lines >= MAX_LINE_COUNT)
+        return;
+    line = &d->lines[d->num_lines++];
+    line->from = *from;
+    line->to = *to;
+}
 
 /* Add a cross at center: one line along each axis, each size long on both sides. Nothing is
  * added when the array is nearly full. */
@@ -107,7 +121,6 @@ void __cdecl debug_addatafloat(const char *name, float value)
 /* Add a line of text at the end of the debug log file. The file must exist. */
 void __cdecl debug_writelogfile(const char *text)
 {
-    static int(__cdecl * seek)(void *, long, int);
     Debug *d = &g_debug;
 
     if (g_debugit == 0)
@@ -115,9 +128,7 @@ void __cdecl debug_writelogfile(const char *text)
     d->log_file = os_fopen(d->log_path, "rb+");
     if (d->log_file == 0)
         return;
-    if (!seek)
-        *(void **)&seek = sr_import("MSVCR100.DLL", "fseek");
-    seek(d->log_file, 0, SEEK_END_OF_FILE);
+    os_fseek(d->log_file, 0, SEEK_END_OF_FILE);
     os_fprintf(d->log_file, "%s\r\n", text);
     os_fclose(d->log_file);
 }

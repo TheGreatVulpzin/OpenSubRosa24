@@ -11,29 +11,28 @@
 
 #include "audio/sound_create.h"
 #include "client.h"
+#include "gl_slots.h"
 #include "debug/debug.h"
+#include "random.h"
 #include "sr_math.h"
 #include "sr_os.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
 #include "vectors.h"
+#include "collide.h"
 
 #define g_sprites cl_data_sprite_models
-#define g_count cl_data_sprite_model_count
-#define g_shell_count cl_data_shell_count
+#define g_count sr_data_numofsprite_models
+#define g_shell_count sr_data_sprite_quads
 #define g_shell_verts cl_data_shell_verts
-#define g_debris_count cl_data_debris_count
+#define g_debris_count sr_data_sprite_triangles
 #define g_debris_verts cl_data_debris_verts
-#define g_hit cl_data_level_hit
+#define g_hit (*(LevelHit *)&sr_data_intersect)
 #define g_models cl_data_model
 #define g_modellist sr_data_modellist
 #define g_textures cl_data_texture
 #define g_texturelist sr_data_texturelist
 #define g_light_position cl_data_light_position
-
-/* Game functions of other files. */
-#define getrandomfloat CL_FN(0x4c5670, double(__cdecl *)(void))
-#define lineintersectlevel CL_FN(0x4a0f40, int(__cdecl *)(float *from, float *to, int with_objects))
 
 enum {
     MAX_PIECES = 0x4000,
@@ -60,17 +59,8 @@ enum {
 #define BOUNCE_SOUND_MIN 0.01666666753590107
 #define FLAT_GROUND 0.7f
 #define REST_SPEED 0.008333333767950535
-#define SLOT_ACTIVE_TEXTURE 0x115874
 /* The up vector of the world: 3 floats. */
-#define UP_VECTOR 0x123590
 
-GL_IMPORT(glColor3f, (float red, float green, float blue), (red, green, blue))
-GL_IMPORT(glEnableClientState, (uint32_t array), (array))
-GL_IMPORT(glDisableClientState, (uint32_t array), (array))
-GL_IMPORT(glLightfv, (uint32_t light, uint32_t name, const float *value), (light, name, value))
-GL_IMPORT(glTexCoordPointer, (int size, uint32_t type, int stride, const void *pointer), (size, type, stride, pointer))
-GL_IMPORT(glNormalPointer, (uint32_t type, int stride, const void *pointer), (type, stride, pointer))
-GL_IMPORT(glDrawArrays, (uint32_t mode, int first, int count), (mode, first, count))
 
 static float float_from_bits(unsigned bits)
 {
@@ -214,7 +204,7 @@ void __cdecl sprite_model_simulation(void)
         scaleaddvectors(&piece->vel, &piece->vel, &side, -1.0f);
         scalevector(&piece->vel, &piece->vel, 0.9375f);
         if (piece->kind == KIND_SHELL) {
-            const vec3 *up = (const vec3 *)(sr_base + UP_VECTOR);
+            const vec3 *up = &sr_data_yaxis;
 
             crossproduct(&piece->rot[2], up, &piece->rot[0]);
             normalizevector(&piece->rot[2], &piece->rot[2]);
@@ -226,7 +216,7 @@ void __cdecl sprite_model_simulation(void)
             if (vectorlength(&piece->vel) < REST_SPEED) {
                 piece->active = 0;
                 if (piece->kind == KIND_SHELL && g_shell_count < SHELL_LIMIT)
-                    add_corners(piece, g_modellist.ammo_b[0], g_shell_verts, &g_shell_count);
+                    add_corners(piece, g_modellist.bullet_flat[0], g_shell_verts, &g_shell_count);
                 if (piece->kind == KIND_DEBRIS && g_debris_count < DEBRIS_LIMIT)
                     add_corners(piece, g_modellist.sprite[piece->kind], g_debris_verts, &g_debris_count);
             }
@@ -236,7 +226,7 @@ void __cdecl sprite_model_simulation(void)
 
 static void select_texture_unit(uint32_t unit)
 {
-    (*(void(__stdcall **)(uint32_t))(sr_base + SLOT_ACTIVE_TEXTURE))(unit);
+    cl_glActiveTextureARB(unit);
 }
 
 static void bind_texture(int texture)

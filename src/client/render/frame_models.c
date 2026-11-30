@@ -5,27 +5,19 @@
  */
 #include "render/lists.h"
 #include "client.h"
+#include "gl_slots.h"
 #include "math/small_vectors.h"
 #include "sr_runtime.h"
 #include "setup/timers.h"
 #include "textures/opengl.h"
 #include "vectors.h"
+#include "view.h"
 
 enum { ARRAY_POSITION = 0x8074, ARRAY_NORMAL = 0x8075, ARRAY_TEXCOORD = 0x8078,
        TEXTURE0 = 0x84c0, TEXTURE1 = 0x84c1, TEXTURE2 = 0x84c2,
-       LIGHT0 = 0x4000, LIGHT_POSITION = 0x1203, CULL_FACE = 0xb44,
-       SLOT_ACTIVE_TEXTURE = 0x115874, NORMAL_OFFSET = 0x14, TEXCOORD_OFFSET = 0xc,
+       LIGHT0 = 0x4000, LIGHT_POSITION = 0x1203, CULL_FACE = 0xb44, NORMAL_OFFSET = 0x14, TEXCOORD_OFFSET = 0xc,
        FIRST_PART_REFERENCE = 16, ENTRY_HIDDEN = 2, FRAME_MODELS = 4096 };
 
-GL_IMPORT(glEnableClientState, (uint32_t array), (array))
-GL_IMPORT(glDisableClientState, (uint32_t array), (array))
-GL_IMPORT(glPushMatrix, (void), ())
-GL_IMPORT(glPopMatrix, (void), ())
-GL_IMPORT(glColor3fv, (const float *color), (color))
-GL_IMPORT(glLightfv, (uint32_t light, uint32_t name, const float *value), (light, name, value))
-GL_IMPORT(glTexCoordPointer, (int size, uint32_t type, int stride, const void *pointer), (size, type, stride, pointer))
-GL_IMPORT(glNormalPointer, (uint32_t type, int stride, const void *pointer), (type, stride, pointer))
-GL_IMPORT(glDrawArrays, (uint32_t mode, int first, int count), (mode, first, count))
 
 /* Transform human corners, then fill the face and vertex normals. */
 void __cdecl buildhumanmodel(int human_index, int model_index)
@@ -71,7 +63,7 @@ void __cdecl buildhumanmodel(int human_index, int model_index)
 /* Select the texture unit through its extension slot. */
 static void texture_unit(uint32_t unit)
 {
-    (*(void(__stdcall **)(uint32_t))(sr_base + SLOT_ACTIVE_TEXTURE))(unit);
+    cl_glActiveTextureARB(unit);
 }
 
 /* Draw the sorted entries. The world debug view suppresses the whole pass. */
@@ -82,7 +74,7 @@ void __cdecl rendermodellist(int mode)
     int previous = -1, i;
     if (sr_data_debug.world_view)
         return;
-    starttimer(cl_data_timerlist.rendermodels);
+    starttimer(sr_data_timerlist.rendermodels);
     glEnableClientState(ARRAY_POSITION);
     if (mode == 0 || mode == 2) {
         glEnableClientState(ARRAY_TEXCOORD);
@@ -93,10 +85,10 @@ void __cdecl rendermodellist(int mode)
         glEnable(GL_TEXTURE_2D);
         texture_unit(TEXTURE2);
         glEnable(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, cl_data_texture[cl_data_texturelist.shadow_map].gl_name);
+        glBindTexture(GL_TEXTURE_2D, cl_data_texture[sr_data_texturelist.shadow_map].gl_name);
         glLightfv(LIGHT0, LIGHT_POSITION, cl_data_light_position);
     }
-    placement = CL_FN(0x5066b0, PlacementFn);
+    placement = setupobjectrender;
     for (i = 0; i < cl_data_frame_model_count; ++i) {
         const FrameEntry *entry = &cl_data_frame_models[cl_data_frame_model_order[i]];
         const Model *model;
@@ -138,7 +130,7 @@ void __cdecl rendermodellist(int mode)
         glDisableClientState(ARRAY_NORMAL);
     }
     glDisableClientState(ARRAY_POSITION);
-    stoptimer(cl_data_timerlist.rendermodels);
+    stoptimer(sr_data_timerlist.rendermodels);
 }
 
 /* Reset culling and depth testing around the message pass. */

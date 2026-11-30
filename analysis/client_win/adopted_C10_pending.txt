@@ -1,1 +1,0 @@
-setupframetextures src/client/render/frame_textures.c

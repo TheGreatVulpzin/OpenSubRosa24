@@ -8,6 +8,7 @@
 #include "sr_runtime.h"
 #include "textures/opengl.h"
 #include "vectors.h"
+#include "../../game/collide.h"
 
 /* Game functions of other files. */
 typedef int(__cdecl *LevelIntersectFn)(const vec3 *, const vec3 *, int);
@@ -15,17 +16,22 @@ typedef int(__cdecl *LevelIntersectFn)(const vec3 *, const vec3 *, int);
 enum { MAX_OBJECTS = 1024, MAX_ITEMS = 1024, TIREMARK_MASK = 0x3fff,
        DEPTH_LEQUAL = 0x203, CHECKPOINTS_OFFSET = 0x25978, FLASH_MESH = 0 };
 
-GL_IMPORT(glVertex3fv, (const float *position), (position))
-GL_IMPORT(glTexCoord2f, (float u, float v), (u, v))
-GL_IMPORT(glColor3f, (float red, float green, float blue), (red, green, blue))
-GL_IMPORT(glDepthFunc, (uint32_t function), (function))
+/* Test x and z against the inclusive low edges and exclusive high edges. */
+int pointinsidecheckpoint(const vec3 *position, int checkpoint)
+{
+    const RenderCheckpoint *boxes = (const RenderCheckpoint *)((const char *)&sr_data_game + CHECKPOINTS_OFFSET);
+    const RenderCheckpoint *box = &boxes[checkpoint];
+    return box->low.x <= position->x && !(box->high.x <= position->x) &&
+           box->low.z <= position->z && !(box->high.z <= position->z);
+}
+
 
 /* Add a tire strip when slip exceeds 1/32. Save the wheel state for the next tick. */
 void __cdecl tiremark_simulation(void)
 {
     int object;
     int wheel;
-    LevelIntersectFn intersect = CL_FN(0x4a0f40, LevelIntersectFn);
+    LevelIntersectFn intersect = lineintersectlevel;
 
     for (object = 0; object < MAX_OBJECTS; ++object) {
         Object *body = &sr_data_object[object];
@@ -36,7 +42,7 @@ void __cdecl tiremark_simulation(void)
             Wheel *tire = &body->wheels[wheel];
 
             if (0.03125f < tire->slip) {
-                Tiremark *mark = &cl_data_tiremarks[cl_data_tiremark_head];
+                Tiremark *mark = &cl_data_tiremarks[sr_data_tiremarkend];
                 vec3 direction;
                 vec3 side;
                 int corner;
@@ -55,12 +61,12 @@ void __cdecl tiremark_simulation(void)
                     scaleaddvectors(&vertex->pos, center, &side, offset);
                     scaleaddvectors(&below, &vertex->pos, &sr_data_yaxis, -1.0f);
                     if (intersect(&vertex->pos, &below, 0))
-                        vertex->pos.y = (float)(cl_data_level_hit.pos.y + 0.03125);
+                        vertex->pos.y = (float)((*(LevelHit *)&sr_data_intersect).pos.y + 0.03125);
                     vertex->alpha = (float)((corner < 2 ? tire->slip : tire->mark_slip) * 8.0);
                 }
-                cl_data_tiremark_head = (cl_data_tiremark_head + 1) & TIREMARK_MASK;
-                if (cl_data_tiremark_tail == cl_data_tiremark_head)
-                    cl_data_tiremark_tail = (cl_data_tiremark_tail + 1) & TIREMARK_MASK;
+                sr_data_tiremarkend = (sr_data_tiremarkend + 1) & TIREMARK_MASK;
+                if (sr_data_tiremarkstart == sr_data_tiremarkend)
+                    sr_data_tiremarkstart = (sr_data_tiremarkstart + 1) & TIREMARK_MASK;
             }
             tire->mark_pos = tire->pos;
             tire->mark_slip = tire->slip;
@@ -80,7 +86,7 @@ void __cdecl tiremark_render(void)
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(DEPTH_LEQUAL);
     glBegin(GL_QUADS);
-    for (strip = cl_data_tiremark_tail; strip != cl_data_tiremark_head; strip = (strip + 1) & TIREMARK_MASK)
+    for (strip = sr_data_tiremarkstart; strip != sr_data_tiremarkend; strip = (strip + 1) & TIREMARK_MASK)
         for (corner = 0; corner < 4; ++corner) {
             const TiremarkVertex *vertex = &cl_data_tiremarks[strip].corners[corner];
 
@@ -135,22 +141,22 @@ void __cdecl rendermuzzleflashes(void)
 void __cdecl rendercheckpoints(void)
 {
     const RenderCheckpoint *checkpoints = (const RenderCheckpoint *)((const char *)&sr_data_game + CHECKPOINTS_OFFSET);
-    int player = cl_data_view_player == -1 ? 0 : cl_data_view_player;
+    int player = cl_data_audio_camera.player == -1 ? 0 : cl_data_audio_camera.player;
     int index;
     vec3 first;
     vec3 second;
 
     glDisable(GL_TEXTURE_2D);
     glBegin(GL_QUADS);
-    for (index = 0; index < cl_data_round_goal; ++index) {
+    for (index = 0; index < sr_data_game.round_goal; ++index) {
         const RenderCheckpoint *checkpoint = &checkpoints[index];
         vec3 bottom_first;
         vec3 bottom_second;
         float width;
 
-        if (cl_data_round_ticks <= 0 && index != 0)
+        if (sr_data_game.round_ticks <= 0 && index != 0)
             continue;
-        if (cl_data_round_ticks < 1)
+        if (sr_data_game.round_ticks < 1)
             glColor3f(0.5f, 0, 0);
         else if (index < sr_data_player[player].round_points)
             glColor3f(0, 0.5f, 0);

@@ -3,6 +3,7 @@
  * The decoder writes the file into the shared image: width, height and one 32 bit word for each pixel.
  * A texture takes the pixels of the shared image. The path of the last image stays in image_name.
  */
+#include <stdio.h>
 #include "textures/loaders.h"
 
 #include <string.h>
@@ -12,6 +13,7 @@
 #include "sr_runtime.h"
 #include "textures/textures.h"
 #include "textures/upload.h"
+#include "image/load.h"
 
 #define g_image cl_data_image
 #define g_bigendian cl_data_bigendian
@@ -20,10 +22,17 @@
 
 enum { GL_RGBA = 0x1908, GL_CLAMP_TO_EDGE = 0x812f, GL_LINEAR = 0x2601 };
 
+/* Select the file transfers for a machine with the low byte first. */
+void checkbigendian(void)
+{
+    cl_data_bigendian = 0;
+    sr_data_file_write = (SrFileTransfer)fwrite;
+    sr_data_file_read = (SrFileTransfer)fread;
+}
+
 /* Game functions of other files. */
 #define image_file_load \
-    CL_FN(0x4010a0, unsigned char *(__cdecl *)(const char *, int *, int *, int *, int))
-#define image_file_free CL_FN(0x401010, void(__cdecl *)(void *))
+    stbi_load
 
 /* Return 1 when the value is a power of two. Zero counts as one. */
 static int is_power_of_two(int value)
@@ -61,7 +70,7 @@ int __cdecl loadimage(const char *path)
                 *out = blue * 0x100 + red * 0x1000000 + green * 0x10000 + alpha;
         }
     }
-    image_file_free(data);
+    stbi_image_free(data);
     return 1;
 }
 
@@ -73,6 +82,20 @@ int __cdecl loadtexture(int texture, const char *path, int mipmap, int wrap_s, i
     if (!loadimage(path))
         return 0;
     if (!is_power_of_two(g_image.width) || !is_power_of_two(g_image.height))
+        return 0;
+    strcpy(g_image_name, path);
+    texture_from_image(texture, wrap_s, wrap_t, mag_filter, min_filter);
+    if (mipmap != 0)
+        generatemipmap(texture);
+    setuptexture(texture);
+    return 1;
+}
+
+/* As loadtexture, and the size of the image can be any size. The texture gets the image as it is. */
+int __cdecl loadtexture2(int texture, const char *path, int mipmap, int wrap_s, int wrap_t, int mag_filter,
+                         int min_filter)
+{
+    if (!loadimage(path))
         return 0;
     strcpy(g_image_name, path);
     texture_from_image(texture, wrap_s, wrap_t, mag_filter, min_filter);

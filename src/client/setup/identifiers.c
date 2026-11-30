@@ -11,22 +11,18 @@
 #include "asset_ids.h"
 #include "client.h"
 #include "files.h"
+#include "object_types.h"
 #include "sr_os.h"
 #include "sr_runtime.h"
+#include "block_mesh.h"
+#include "buildings.h"
+#include "bullets.h"
+#include "humans.h"
+#include "items.h"
 
 #define g_materiallist sr_data_materiallist
-#define g_materials cl_data_material_records
+#define g_materials sr_data_materials.records
 #define g_filelist sr_data_filelist
-
-/* Game functions of other files. */
-#define removeflieextentions CL_FN(0x4fe200, void(__cdecl *)(int list))
-#define area_createsblocks CL_FN(0x4395a0, void(__cdecl *)(void))
-#define setupbuildingtypes CL_FN(0x455bc0, void(__cdecl *)(void))
-#define setupbullettypes CL_FN(0x464110, void(__cdecl *)(void))
-#define setupcityobjecttypes CL_FN(0x466810, void(__cdecl *)(void))
-#define setupbody CL_FN(0x48e8d0, void(__cdecl *)(void))
-#define setupitemtypes CL_FN(0x4951c0, void(__cdecl *)(void))
-#define setupobjecttypes CL_FN(0x4eb730, void(__cdecl *)(void))
 
 enum { NUM_MATERIALS = 256, NUM_PRESETS = 4, FIRST_PRESET_MATERIAL = 21 };
 

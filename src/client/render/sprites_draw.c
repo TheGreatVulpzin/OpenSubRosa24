@@ -5,6 +5,7 @@
 #include "render/sprites.h"
 
 #include "client.h"
+#include "gl_slots.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
 #include "util.h"
@@ -12,18 +13,8 @@
 
 enum { ARRAY_POSITION = 0x8074, ARRAY_NORMAL = 0x8075, ARRAY_TEXCOORD = 0x8078,
        CULL_FACE = 0xb44, LINE_SMOOTH = 0xb20, LINES = 1,
-       PROGRAM_REFLECT = 2, UNIFORM_CAMERA = 1, UNIFORM_WORLD = 4, UNIFORM_LIGHT = 5,
-       SLOT_USE_PROGRAM = 0x115b18, SLOT_UNIFORM = 0x115b48 };
+       PROGRAM_REFLECT = 2, UNIFORM_CAMERA = 1, UNIFORM_WORLD = 4, UNIFORM_LIGHT = 5 };
 
-GL_IMPORT(glVertex3fv, (const float *position), (position))
-GL_IMPORT(glNormal3fv, (const float *normal), (normal))
-GL_IMPORT(glTexCoord2f, (float u, float v), (u, v))
-GL_IMPORT(glColor3f, (float red, float green, float blue), (red, green, blue))
-GL_IMPORT(glEnableClientState, (uint32_t array), (array))
-GL_IMPORT(glDisableClientState, (uint32_t array), (array))
-GL_IMPORT(glTexCoordPointer, (int count, uint32_t type, int stride, const void *pointer), (count, type, stride, pointer))
-GL_IMPORT(glNormalPointer, (uint32_t type, int stride, const void *pointer), (type, stride, pointer))
-GL_IMPORT(glDrawArrays, (uint32_t mode, int first, int count), (mode, first, count))
 
 /* Fade alpha over the last 32 ticks. Negative life gives negative alpha. */
 static float sprite_alpha(int life)
@@ -60,7 +51,7 @@ static void glass_normal(vec3 *normal, const vec3 *position)
 {
     vec3 direction;
 
-    subtractvectors(&direction, position, &cl_data_camera_position);
+    subtractvectors(&direction, position, &cl_data_audio_camera.pos);
     if (dotproduct(normal, &direction) < 0.0f) {
         normal->x = -normal->x;
         normal->y = -normal->y;
@@ -78,9 +69,9 @@ void __cdecl rendersprites(void)
     float blue = (float)(cl_data_light_ambient[2] * 0.0);
     const ProgramObject *program = &cl_data_programs[PROGRAM_REFLECT];
 
-    for (index = 0; index < cl_data_sprite_count; ++index)
-        sr_data_radix.keys[index] = cl_ftoi((double)dotproduct(&cl_data_sprites[index].pos, &cl_data_camera_rotation[2]) * 1024.0 + 16777216.0);
-    sr_data_radix.count = cl_data_sprite_count;
+    for (index = 0; index < sr_data_numofsprites; ++index)
+        sr_data_radix.keys[index] = cl_ftoi((double)dotproduct(&cl_data_sprites[index].pos, &cl_data_audio_camera.rot[2]) * 1024.0 + 16777216.0);
+    sr_data_radix.count = sr_data_numofsprites;
     csradixsort();
     glDepthMask(0);
     glEnable(GL_BLEND);
@@ -92,18 +83,18 @@ void __cdecl rendersprites(void)
     glColor3f(red, green, blue);
     glVertexPointer(3, GL_FLOAT, sizeof(SpriteDecalVertex), &cl_data_sprite_decals[0].pos);
     glTexCoordPointer(2, GL_FLOAT, sizeof(SpriteDecalVertex), cl_data_sprite_decals[0].texcoord);
-    glDrawArrays(GL_QUADS, 0, cl_data_sprite_decal_count);
+    glDrawArrays(GL_QUADS, 0, sr_data_sprite_points);
     glDisableClientState(ARRAY_TEXCOORD);
     glDisableClientState(ARRAY_POSITION);
     glBindTexture(GL_TEXTURE_2D, cl_data_texture[sr_data_texturelist.rough_disc].gl_name);
     glBegin(GL_QUADS);
-    for (index = 0; index < cl_data_sprite_count; ++index) {
+    for (index = 0; index < sr_data_numofsprites; ++index) {
         const ClientSprite *sprite = &cl_data_sprites[sr_data_radix.order[index]];
         float alpha = sprite_alpha(sprite->life);
 
         if (sprite->kind == SPRITE_SPARK) {
             glColor4f(1, 1, 0.75f, alpha);
-            sprite_quad(sprite, cl_data_camera_rotation, 0);
+            sprite_quad(sprite, cl_data_audio_camera.rot, 0);
         }
         if (sprite->kind == SPRITE_STAIN || sprite->kind == SPRITE_MARK) {
             if (sprite->kind == SPRITE_STAIN)
@@ -115,10 +106,10 @@ void __cdecl rendersprites(void)
     }
     glEnd();
     glBlendFunc(1, GL_ONE_MINUS_SRC_ALPHA);
-    (*(void(__stdcall **)(uint32_t))(sr_base + SLOT_USE_PROGRAM))(program->program);
-    (*(void(__stdcall **)(int, int, const float *))(sr_base + SLOT_UNIFORM))(program->uniforms[UNIFORM_CAMERA], 1, &cl_data_camera_position.x);
-    (*(void(__stdcall **)(int, int, const float *))(sr_base + SLOT_UNIFORM))(program->uniforms[UNIFORM_WORLD], 1, &cl_data_world_position.x);
-    (*(void(__stdcall **)(int, int, const float *))(sr_base + SLOT_UNIFORM))(program->uniforms[UNIFORM_LIGHT], 1, cl_data_light_position);
+    cl_glUseProgramObjectARB(program->program);
+    cl_glUniform3fvARB(program->uniforms[UNIFORM_CAMERA], 1, &cl_data_audio_camera.pos.x);
+    cl_glUniform3fvARB(program->uniforms[UNIFORM_WORLD], 1, &cl_data_world_position.x);
+    cl_glUniform3fvARB(program->uniforms[UNIFORM_LIGHT], 1, cl_data_light_position);
     glBindTexture(GL_TEXTURE_2D, cl_data_texture[sr_data_texturelist.material[sr_data_materiallist.flagged_material]].gl_name);
     glEnableClientState(ARRAY_POSITION);
     glEnableClientState(ARRAY_NORMAL);
@@ -126,11 +117,11 @@ void __cdecl rendersprites(void)
     glTexCoord2f(0.5f, 0.5f);
     glVertexPointer(3, GL_FLOAT, sizeof(GlassVertex), &cl_data_glass_vertices[0].pos);
     glNormalPointer(GL_FLOAT, sizeof(GlassVertex), &cl_data_glass_vertices[0].normal);
-    glDrawArrays(GL_QUADS, 0, cl_data_glass_vertex_count);
+    glDrawArrays(GL_QUADS, 0, sr_data_sprite_lines);
     glDisableClientState(ARRAY_NORMAL);
     glDisableClientState(ARRAY_POSITION);
     glBegin(GL_TRIANGLES);
-    for (index = 0; index < cl_data_sprite_count; ++index) {
+    for (index = 0; index < sr_data_numofsprites; ++index) {
         const ClientSprite *sprite = &cl_data_sprites[sr_data_radix.order[index]];
         vec3 normal;
         int corner;
@@ -152,11 +143,11 @@ void __cdecl rendersprites(void)
         }
     }
     glEnd();
-    (*(void(__stdcall **)(uint32_t))(sr_base + SLOT_USE_PROGRAM))(0);
+    cl_glUseProgramObjectARB(0);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_TEXTURE_2D);
     glBegin(LINES);
-    for (index = 0; index < cl_data_sprite_count; ++index) {
+    for (index = 0; index < sr_data_numofsprites; ++index) {
         const ClientSprite *sprite = &cl_data_sprites[sr_data_radix.order[index]];
         int corner;
 
@@ -173,7 +164,7 @@ void __cdecl rendersprites(void)
     glDisable(GL_TEXTURE_2D);
     glEnable(LINE_SMOOTH);
     glBegin(LINES);
-    for (index = 0; index < cl_data_sprite_count; ++index) {
+    for (index = 0; index < sr_data_numofsprites; ++index) {
         const ClientSprite *sprite = &cl_data_sprites[sr_data_radix.order[index]];
         float alpha;
 

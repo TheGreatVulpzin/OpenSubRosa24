@@ -13,9 +13,12 @@
 #include "sr_runtime.h"
 #include "textures/models.h"
 #include "vectors.h"
+#include "../math/rotate.h"
+#include "../../common/random.h"
+#include "../../game/collide.h"
+#include "../../common/intersect.h"
 
 /* Game functions of other files. */
-#define setupmodel CL_FN(0x4ac190, void(__cdecl *)(int, int))
 typedef int(__cdecl *LevelIntersectFn)(const vec3 *, const vec3 *, int);
 typedef void(__cdecl *SpinFn)(vec3 *, const vec3 *, float);
 typedef void(__cdecl *RandomVectorFn)(vec3 *, float, float);
@@ -42,7 +45,7 @@ static void surface_rows(vec3 rows[3])
 /* Reduce speed across the surface and reflect speed into the surface. */
 static void bounce(vec3 *velocity, float drag)
 {
-    const vec3 *normal = &cl_data_level_hit.normal;
+    const vec3 *normal = &(*(LevelHit *)&sr_data_intersect).normal;
     vec3 side;
     float into = (float)dotproduct(velocity, normal);
     float length;
@@ -76,21 +79,21 @@ static void land_sprite(ClientSprite *sprite)
 
     sprite->life = 0;
     if (sprite->kind == SPRITE_GLASS) {
-        if (cl_data_glass_vertex_count >= DECAL_LIMIT)
+        if (sr_data_sprite_lines >= DECAL_LIMIT)
             return;
         rotateorientation(sprite->rot, &sprite->rot[2],
                           (float)(((float)((unsigned)os_rand() & 0xff) * 3.14159265359) / 256.0));
         for (corner = 0; corner < 4; ++corner) {
-            GlassVertex *vertex = &cl_data_glass_vertices[cl_data_glass_vertex_count++];
+            GlassVertex *vertex = &cl_data_glass_vertices[sr_data_sprite_lines++];
 
             vertex->pos = decal_corner(sprite, signs[corner][0] * size, signs[corner][1] * size);
             vertex->normal = sprite->rot[2];
         }
     } else {
-        if (cl_data_sprite_decal_count >= DECAL_LIMIT)
+        if (sr_data_sprite_points >= DECAL_LIMIT)
             return;
         for (corner = 0; corner < 4; ++corner) {
-            SpriteDecalVertex *vertex = &cl_data_sprite_decals[cl_data_sprite_decal_count++];
+            SpriteDecalVertex *vertex = &cl_data_sprite_decals[sr_data_sprite_points++];
 
             vertex->pos = decal_corner(sprite, signs[corner][0] * size, signs[corner][1] * size);
             memcpy(vertex->texcoord, uv[corner], sizeof(vertex->texcoord));
@@ -110,7 +113,7 @@ static void simulate_triangle(ClientSprite *sprite, LevelIntersectFn intersect)
         sprite->corner_vel[corner].y = (float)(sprite->corner_vel[corner].y - sprite->gravity);
         addvectors(&sprite->rot[corner], &sprite->rot[corner], &sprite->corner_vel[corner]);
         if (intersect(&before, &sprite->rot[corner], 0)) {
-            scaleaddvectors(&sprite->rot[corner], &cl_data_level_hit.pos, &cl_data_level_hit.normal, 0.001953125f);
+            scaleaddvectors(&sprite->rot[corner], &(*(LevelHit *)&sr_data_intersect).pos, &(*(LevelHit *)&sr_data_intersect).normal, 0.001953125f);
             bounce(&sprite->corner_vel[corner], 0.875f);
         }
     }
@@ -135,11 +138,11 @@ static void simulate_triangle(ClientSprite *sprite, LevelIntersectFn intersect)
 void __cdecl spritesimulation(void)
 {
     int index;
-    LevelIntersectFn intersect = CL_FN(0x4a0f40, LevelIntersectFn);
-    SpinFn spin = CL_FN(0x4e4f10, SpinFn);
+    LevelIntersectFn intersect = lineintersectlevel;
+    SpinFn spin = rotateorientationfast;
 
-    debug_addataint("sprites", cl_data_sprite_count);
-    for (index = 0; index < cl_data_sprite_count; ++index) {
+    debug_addataint("sprites", sr_data_numofsprites);
+    for (index = 0; index < sr_data_numofsprites; ++index) {
         ClientSprite *sprite = &cl_data_sprites[index];
         vec3 before;
 
@@ -149,7 +152,7 @@ void __cdecl spritesimulation(void)
             before = sprite->pos;
             addvectors(&sprite->pos, &sprite->pos, &sprite->vel);
             if (intersect(&before, &sprite->pos, 0)) {
-                scaleaddvectors(&sprite->pos, &cl_data_level_hit.pos, &cl_data_level_hit.normal, 0.015625f);
+                scaleaddvectors(&sprite->pos, &(*(LevelHit *)&sr_data_intersect).pos, &(*(LevelHit *)&sr_data_intersect).normal, 0.015625f);
                 bounce(&sprite->vel, 0.9375f);
             }
         }
@@ -165,11 +168,11 @@ void __cdecl spritesimulation(void)
             spin(sprite->rot, &sprite->spin, sprite->spin_rate);
         if (!intersect(&before, &sprite->pos, 0)) {
             if (sprite->kind != SPRITE_GLASS)
-                memcpy(sprite->rot, cl_data_camera_rotation, sizeof(sprite->rot));
+                memcpy(sprite->rot, cl_data_audio_camera.rot, sizeof(sprite->rot));
             continue;
         }
-        scaleaddvectors(&sprite->pos, &cl_data_level_hit.pos, &cl_data_level_hit.normal, 0.015625f);
-        if (sprite->kind == SPRITE_GLASS && !(0.0f < cl_data_level_hit.normal.y)) {
+        scaleaddvectors(&sprite->pos, &(*(LevelHit *)&sr_data_intersect).pos, &(*(LevelHit *)&sr_data_intersect).normal, 0.015625f);
+        if (sprite->kind == SPRITE_GLASS && !(0.0f < (*(LevelHit *)&sr_data_intersect).normal.y)) {
             bounce(&sprite->vel, 0.9375f);
             continue;
         }
@@ -179,7 +182,7 @@ void __cdecl spritesimulation(void)
             sprite->size = (float)((float)((unsigned)os_rand() & 0x3f) / 1024.0 + 0.0625);
             sprite->size = (float)(sprite->size * 0.5);
         }
-        sprite->rot[2] = cl_data_level_hit.normal;
+        sprite->rot[2] = (*(LevelHit *)&sr_data_intersect).normal;
         surface_rows(sprite->rot);
         land_sprite(sprite);
     }
@@ -189,7 +192,7 @@ void __cdecl spritesimulation(void)
 void __cdecl createwindowsprites(int object, int face, const vec3 *hit, const vec3 *impulse)
 {
     const Object *body = &sr_data_object[object];
-    const Model *model = &cl_data_model[sr_data_modellist.bullet[body->type]];
+    const Model *model = &cl_data_model[sr_data_modellist.vehicle[body->type]];
     int window = 0;
     int index;
     int row;
@@ -200,7 +203,7 @@ void __cdecl createwindowsprites(int object, int face, const vec3 *hit, const ve
     vec3 right;
     vec3 left_step;
     vec3 right_step;
-    RandomVectorFn random_vector = CL_FN(0x4c5700, RandomVectorFn);
+    RandomVectorFn random_vector = getrandomvector3d;
 
     for (index = 0; index < model->num_windows; ++index)
         if (model->windows[index].face == face)
@@ -224,8 +227,8 @@ void __cdecl createwindowsprites(int object, int face, const vec3 *hit, const ve
         subtractvectors(&step, &right, &left);
         scalevector(&step, &step, 0.125f);
         for (column = 0; column <= WINDOW_GRID; ++column) {
-            if (cl_data_sprite_count < SPRITE_LIMIT) {
-                ClientSprite *sprite = &cl_data_sprites[cl_data_sprite_count];
+            if (sr_data_numofsprites < SPRITE_LIMIT) {
+                ClientSprite *sprite = &cl_data_sprites[sr_data_numofsprites];
                 vec3 away;
                 float strength;
 
@@ -249,7 +252,7 @@ void __cdecl createwindowsprites(int object, int face, const vec3 *hit, const ve
                 sprite->spin.z = (float)((float)((unsigned)os_rand() & 0xff) / 512.0 - 0.25);
                 normalizevector(&sprite->spin, &sprite->spin);
                 sprite->spin_rate = (float)(((float)((unsigned)os_rand() & 0xff) / 512.0 - 0.25) * 0.5);
-                ++cl_data_sprite_count;
+                ++sr_data_numofsprites;
             }
             addvectors(&position, &position, &step);
         }
@@ -289,9 +292,9 @@ void __cdecl selectnearitem(void)
     float nearest = 0.5f;
     PointDistanceFn distance_to_line;
 
-    if (cl_data_view_player == -1)
+    if (cl_data_audio_camera.player == -1)
         return;
-    player = &sr_data_player[cl_data_view_player];
+    player = &sr_data_player[cl_data_audio_camera.player];
     if (player->human_id == -1)
         return;
     human = &sr_data_human[player->human_id];
@@ -301,7 +304,7 @@ void __cdecl selectnearitem(void)
         return;
     head = &human->bones[HEAD_BONE];
     scaleaddvectors(&end, &head->pos, &head->rot[2], -1.5f);
-    distance_to_line = CL_FN(0x4fd150, PointDistanceFn);
+    distance_to_line = pointdistanceline;
     for (item = 0; item < MAX_ITEMS; ++item) {
         const Item *candidate = &sr_data_item[item];
         float distance;

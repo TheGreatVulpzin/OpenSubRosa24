@@ -9,6 +9,7 @@
 #include "sr_os.h"
 #include "sr_runtime.h"
 #include "textures/loaders.h"
+#include "textures/textures.h"
 #include "textures/upload.h"
 
 enum { FONT_GLYPHS = 256, FONT_COLUMNS = 16, FONT_CELL = 8, FONT_ATLAS = 128,
@@ -26,7 +27,7 @@ static void font_upload(int texture)
 /* Set texture storage and sampling. Return the pixel buffer. */
 static uint32_t *font_texture(int index, int width, int height, int mag, int min)
 {
-    ImageTexture *texture = &cl_data_image_textures[index];
+    ImageTexture *texture = &((ImageTexture *)cl_data_texture)[index];
     texture->width = width;
     texture->height = height;
     texture->levels = 1;
@@ -113,13 +114,13 @@ static void font_fixed_metrics(Font *font, double inset)
 /* Build the large font, small font and cursor textures. */
 void createfont(void)
 {
-    uint32_t outline = cl_data_font_alpha_low ? 255 : 0xff000000u;
+    uint32_t outline = cl_data_bigendian ? 255 : 0xff000000u;
     int texture = cl_data_fontnum + FONT_TEXTURE_BASE, x, y;
     uint32_t *pixels;
     cl_data_fonts[cl_data_fontnum].texture = texture;
     pixels = font_texture(texture, FONT_LARGE_ATLAS, FONT_LARGE_ATLAS, IMAGE_LINEAR, IMAGE_MIPMAP_LINEAR);
     font_bitmap(pixels, FONT_LARGE_ATLAS, 8);
-    CL_FN(0x50a9a0, void(__cdecl *)(int))(texture);
+    generatemipmap(texture);
     font_upload(texture);
     font_fixed_metrics(&cl_data_fonts[cl_data_fontnum], 0.25);
     cl_data_fontnum = FONT_SMALL;
@@ -171,23 +172,23 @@ static float font_width(const ImageTexture *texture, int cell, int glyph, int st
 void loadfont(int texture_index, char *path, float size)
 {
     Font *font = &cl_data_fonts[cl_data_fontnum];
-    ImageTexture *texture = &cl_data_image_textures[texture_index];
+    ImageTexture *texture = &((ImageTexture *)cl_data_texture)[texture_index];
     int cell, glyph, coordinate, x, y;
     uint32_t *pixels, alpha;
     font->texture = texture_index;
     if (!loadimage(path) ||
-        ((cl_data_image_width - 1) & cl_data_image_width) ||
-        ((cl_data_image_height - 1) & cl_data_image_height))
+        ((cl_data_image.width - 1) & cl_data_image.width) ||
+        ((cl_data_image.height - 1) & cl_data_image.height))
         return;
-    pixels = font_texture(texture_index, cl_data_image_width, cl_data_image_height, IMAGE_LINEAR, IMAGE_LINEAR);
-    memcpy(pixels, cl_data_image_pixels, texture->width * texture->height * sizeof *pixels);
+    pixels = font_texture(texture_index, cl_data_image.width, cl_data_image.height, IMAGE_LINEAR, IMAGE_LINEAR);
+    memcpy(pixels, cl_data_image.pixels, texture->width * texture->height * sizeof *pixels);
     if (!texture->width)
         return;
     cell = texture->width >> 4;
     for (y = texture->height - cell; y < texture->height; y++)
         for (x = 0; x < cell; x++)
             pixels[y * texture->width + x] = UINT32_MAX;
-    alpha = cl_data_font_alpha_low ? 255 : 0xff000000u;
+    alpha = cl_data_bigendian ? 255 : 0xff000000u;
     for (glyph = 0; glyph < FONT_GLYPHS; glyph++) {
         float *coordinates = font->coordinates + glyph * 8;
         font->width[glyph] = font_width(texture, cell, glyph, size > 32.0 ? 4 : 2, alpha);

@@ -4,23 +4,26 @@
 #include "render/sectorlist.h"
 
 #include "client.h"
+#include "gl_slots.h"
 #include "render/frustum.h"
+#include "render/interior_model.h"
 #include "setup/timers.h"
 #include "sr_runtime.h"
 #include "util.h"
 #include "textures/opengl.h"
 #include "vectors.h"
+#include "render/raycast.h"
 
-#define g_timerlist cl_data_timerlist
-#define g_texturelist cl_data_texturelist
+#define g_timerlist sr_data_timerlist
+#define g_texturelist sr_data_texturelist
 #define g_textures cl_data_texture
-#define g_materials cl_data_material_records
+#define g_materials sr_data_materials.records
 #define g_materiallist sr_data_materiallist
 #define g_programs cl_data_programs
-#define g_block_sectors cl_data_block_sectors
+#define g_block_sectors sr_data_area_sector.records
 #define g_glext cl_data_glext
 #define g_vbo cl_data_vbo
-#define g_camera cl_data_camera_position
+#define g_camera cl_data_audio_camera.pos
 #define g_light_position cl_data_light_position
 #define g_world_position cl_data_world_position
 #define g_part_count cl_data_sector_part_count
@@ -34,23 +37,8 @@
 #define g_sort_order sr_data_radix.order
 #define g_sort_keys sr_data_radix.keys
 
-/* Game functions of other files. */
-#define markinteriors CL_FN(0x4d9fa0, void(__cdecl *)(void))
-#define area_interior_buildsectormodel CL_FN(0x4442b0, int(__cdecl *)(int sector, int slot))
-
 /* The slots of the extension functions: the client holds a pointer to each one. */
-#define SLOT_ACTIVE_TEXTURE 0x115874
-#define SLOT_BIND_BUFFER 0x115aa8
-#define SLOT_USE_PROGRAM 0x115b18
-#define SLOT_UNIFORM_3FV 0x115b48
-#define SLOT_MULTI_DRAW 0x115ec0
 
-GL_IMPORT(glEnableClientState, (uint32_t array), (array))
-GL_IMPORT(glDisableClientState, (uint32_t array), (array))
-GL_IMPORT(glColorPointer, (int size, uint32_t type, int stride, const void *pointer), (size, type, stride, pointer))
-GL_IMPORT(glNormalPointer, (uint32_t type, int stride, const void *pointer), (type, stride, pointer))
-GL_IMPORT(glTexCoordPointer, (int size, uint32_t type, int stride, const void *pointer), (size, type, stride, pointer))
-GL_IMPORT(glLightfv, (uint32_t light, uint32_t name, const float *value), (light, name, value))
 
 enum {
     MAX_SECTORS = 0x2000,
@@ -86,22 +74,22 @@ enum {
 
 static void select_texture_unit(uint32_t unit)
 {
-    (*(void(__stdcall **)(uint32_t))(sr_base + SLOT_ACTIVE_TEXTURE))(unit);
+    cl_glActiveTextureARB(unit);
 }
 
 static void bind_buffer(uint32_t target, uint32_t buffer)
 {
-    (*(void(__stdcall **)(uint32_t, uint32_t))(sr_base + SLOT_BIND_BUFFER))(target, buffer);
+    cl_glBindBufferARB(target, buffer);
 }
 
 static void use_program(uint32_t program)
 {
-    (*(void(__stdcall **)(uint32_t))(sr_base + SLOT_USE_PROGRAM))(program);
+    cl_glUseProgramObjectARB(program);
 }
 
 static void set_uniform(int location, const float *value)
 {
-    (*(void(__stdcall **)(int, int, const float *))(sr_base + SLOT_UNIFORM_3FV))(location, 1, value);
+    cl_glUniform3fvARB(location, 1, value);
 }
 
 /* The middle of a sector. */
@@ -141,7 +129,7 @@ static void add_runs(const BlockSector *sector)
             continue;
         g_draw_counts[material * RUNS_PER_MATERIAL + run] = sector->parts[part].num_triangles * 3;
         g_draw_offsets[material * RUNS_PER_MATERIAL + run] =
-            (void *)((const char *)&cl_data_sector_indices + sector->parts[part].first_index * TRIANGLE_INDEX_SIZE);
+            (void *)((const char *)cl_data_sector_indices + sector->parts[part].first_index * TRIANGLE_INDEX_SIZE);
         g_part_count[material] = run + 1;
     }
 }
@@ -171,7 +159,7 @@ void __cdecl clearsectorlist(int mode)
         if ((float)vectordistance(&center, &g_camera) < NEAR_DISTANCE)
             block->near_camera = 1;
     }
-    markinteriors();
+    render_raycast2();
     for (sector = 0; sector < MAX_SECTORS; ++sector) {
         BlockSector *block = &g_block_sectors[sector];
         int found = 0;
@@ -253,7 +241,7 @@ static void draw_runs(int material)
         for (run = 0; run < g_part_count[material]; ++run)
             glDrawElements(GL_TRIANGLES, (int)counts[run], GL_UNSIGNED_INT, offsets[run]);
     } else {
-        (*(void(__stdcall **)(uint32_t, const int *, uint32_t, const void *const *, int))(sr_base + SLOT_MULTI_DRAW))(
+        cl_glMultiDrawElementsEXT(
             GL_TRIANGLES, (const int *)counts, GL_UNSIGNED_INT, offsets, g_part_count[material]);
     }
 }

@@ -67,10 +67,12 @@ namespace SubVulpes
         {
             var button = Field<Button>(form, name);
             Control parent = button.Parent;
-            var tabs = Field<TabControl>(form, "mainTabs");
+            // A page can sit in a tab control inside another page (the Recording page is in Debug).
+            // Each ancestor page is selected in its own tab control.
             while (parent != null) {
                 var page = parent as TabPage;
-                if (page != null && page.Parent == tabs) tabs.SelectedTab = page;
+                var owner = page == null ? null : page.Parent as TabControl;
+                if (owner != null) owner.SelectedTab = page;
                 parent = parent.Parent;
             }
             button.PerformClick();
@@ -186,8 +188,8 @@ namespace SubVulpes
             var pages = Field<Dictionary<string, TabPage>>(form, "pages");
             Check(mainTabs.TabPages.Cast<TabPage>().Select(t => t.Text).SequenceEqual(new[] { "Server", "Server settings", "Launcher settings" }), "top tabs match the requested layout with Debug hidden");
             Check(!Controls(form).OfType<StatusStrip>().Any(), "server state has no duplicate status bar");
-            string packageVersion = File.ReadLines(Path.Combine(repo, "build", "package", "OpenSubRosa24-server-v0.0.2-test", "version.txt")).First();
-            Check(form.Text == "OpenSubRosa24 Server - " + packageVersion, "window title uses the version from the real package");
+            string packageVersion = File.ReadLines(Path.Combine(repo, "build", "package", "OpenSubRosa-server-v0.0.2-test", "version.txt")).First();
+            Check(form.Text == "OpenSubRosa Server - " + packageVersion, "window title uses the version from the real package");
             Check(Field<Label>(form, "missingText").Text == "Missing: data/, config.txt (created)", "first run names both missing files on one line");
             string firstConfig = File.ReadAllText(Path.Combine(root, "config.txt"), Encoding.Default);
             Match generated = Regex.Match(firstConfig, @"^serverpassword=([A-Za-z0-9]{16})\r?$", RegexOptions.Multiline);
@@ -213,9 +215,9 @@ namespace SubVulpes
             Call(form, "OpenServerFolder", root);
             Click(form, "startStop");
             Check(Field<Process>(form, "server") == null, "Start refuses missing data");
-            CopyDirectory(Path.Combine(repo, "build", "package", "OpenSubRosa24-server-v0.0.2-test", "data"), Path.Combine(root, "data"));
-            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa24_server.exe"), Path.Combine(root, "opensubrosa24_server.exe"));
-            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa24_server_record.exe"), Path.Combine(root, "opensubrosa24_server_record.exe"));
+            CopyDirectory(Path.Combine(repo, "build", "package", "OpenSubRosa-server-v0.0.2-test", "data"), Path.Combine(root, "data"));
+            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa_server.exe"), Path.Combine(root, "opensubrosa_server.exe"));
+            File.Copy(Path.Combine(repo, "build", "hook", "opensubrosa_server_record.exe"), Path.Combine(root, "opensubrosa_server_record.exe"));
             Field<CheckBox>(form, "recordBox").Enabled = true;
             Call(form, "ShowMissing", false);
             mainTabs.SelectedTab = pages["Server"];
@@ -253,7 +255,7 @@ namespace SubVulpes
             Click(form, "startStop");
             await Wait(() => Field<TextBox>(form, "console").Text.Contains("Server started on port " + port + "."), 90000, "Start reaches the live server loop through SV_LOG");
             var process = Field<Process>(form, "server");
-            Check(Path.GetFileName(process.StartInfo.FileName) == "opensubrosa24_server.exe", "Start uses the renamed server executable");
+            Check(Path.GetFileName(process.StartInfo.FileName) == "opensubrosa_server.exe", "Start uses the renamed server executable");
             Check(process.StartInfo.EnvironmentVariables["SV_SAMPLE"] == null &&
                   process.StartInfo.EnvironmentVariables["SV_PACKETS"] == null &&
                   process.StartInfo.EnvironmentVariables["SV_RECORD_DIR"] == null, "normal sessions disable developer captures");
@@ -307,13 +309,37 @@ namespace SubVulpes
             Check(mainTabs.TabPages.Contains(pages["Debug"]) && new KeyFile(Path.Combine(root, "launcher.ini")).Get("developer", "") == "1", "Debug shortcut enables and persists Debug Mode");
             Field<CheckBox>(form, "debugModeBox").Checked = false;
             Check(!mainTabs.TabPages.Contains(pages["Debug"]), "Debug Mode hides the Debug tab");
+
+            // The focus list keeps the hand list and makes the missing functions "diff". "untested" has no limit of calls:
+            // a hot function in that class fills the recording in seconds.
+            File.Copy(Path.Combine(repo, @"instrumentation\recording\functions.csv"), Path.Combine(root, "recording_functions.csv"), true);
+            string focusFile = Path.Combine(root, "focus-test.txt");
+            // A package has the hand list next to the exe. The launcher adds its lines below a marker.
+            File.Copy(Path.Combine(repo, @"instrumentation\recording\record_focus.txt"), focusFile, true);
+            Call(form, "WriteFocus", "server", focusFile);
+            var focusLines = File.ReadAllLines(focusFile);
+            int marker = Array.FindIndex(focusLines, l => l.StartsWith("# Made by the launcher"));
+            Check(marker > 0, "Focus list: the lines of the launcher start at a marker");
+            int diffLines = focusLines.Skip(marker + 1).Count(l => l.Contains(" diff ")), untestedLines = focusLines.Count(l => l.Contains(" untested "));
+            int handLines = File.ReadAllLines(Path.Combine(repo, @"instrumentation\recording\record_focus.txt")).Count(l => l.Contains(" untested "));
+            Check(diffLines > 0 && diffLines <= 150, "Focus list: the missing functions are diff, at most 150 (" + diffLines + ")");
+            Check(untestedLines == handLines, "Focus list: only the hand list is untested (" + untestedLines + " of " + handLines + ")");
+            Call(form, "WriteFocus", "server", focusFile);
+            Check(File.ReadAllLines(focusFile).Length == focusLines.Length, "Focus list: a second run does not grow the file");
+            // The scenarios of the forcer: one file, one [name] section for each.
+            File.Copy(Path.Combine(repo, @"instrumentation\recording\scenarios.txt"), Path.Combine(root, "recording_scenarios.txt"), true);
+            var scenarios = (Dictionary<string, string>)Call(form, "ReadScenarios");
+            Check(scenarios.ContainsKey("fast-rounds") && scenarios.ContainsKey("missions-now") && scenarios.ContainsKey("world-clock"),
+                  "Scenarios: the file lists fast-rounds, missions-now and world-clock");
+            Check(scenarios["fast-rounds"].Contains("every 2000") && !scenarios["fast-rounds"].Contains("["),
+                  "Scenarios: a scenario holds only its own rules");
             Field<CheckBox>(form, "debugModeBox").Checked = true;
             mainTabs.SelectedTab = pages["Debug"];
             await Capture(form, "07-debug-test", "Debug");
             var tabs = pages["Debug"].Controls[0].Controls.OfType<TabControl>().Single();
             tabs.SelectedIndex = 1;
             await Capture(form, "08-debug-captures", "Debug");
-            Check(Field<ComboBox>(form, "presetBox").Items.Count == 5, "Debug retains all five presets");
+            Check(Field<ComboBox>(form, "presetBox").Items.Count == 6, "Debug retains all six presets");
             foreach (Preset preset in Field<ComboBox>(form, "presetBox").Items) {
                 Field<ComboBox>(form, "presetBox").SelectedItem = preset;
                 Check(preset.Captures == null || Field<Captures>(form, "captures").Same(preset.Captures), "preset captures: " + preset.Name);
@@ -340,7 +366,7 @@ namespace SubVulpes
             Field<ComboBox>(form, "presetBox").SelectedIndex = 1;
             Click(form, "startStop");
             await Wait(() => Field<TextBox>(form, "console").Text.Contains("Server started on port "), 90000, "recording server reaches the live loop");
-            Check(Path.GetFileName(Field<Process>(form, "server").StartInfo.FileName) == "opensubrosa24_server_record.exe" &&
+            Check(Path.GetFileName(Field<Process>(form, "server").StartInfo.FileName) == "opensubrosa_server_record.exe" &&
                   Field<TextBox>(form, "console").Text.Contains("harness recording:"), "Harness Recording uses the renamed recording executable");
             Click(form, "stopButton");
             await Wait(() => Field<Process>(form, "server") == null, 20000, "recording server stops safely");
@@ -373,11 +399,45 @@ namespace SubVulpes
             form.Close();
         }
 
+        // Smoke test of the recording client: the launcher starts the original client with the recorder, the client
+        // stays open for a few seconds, closes, and the launcher saves its recording. No server runs.
+        static async Task ClientSmoke(LauncherForm form)
+        {
+            // The scenario list of the server. It needs no server to be read.
+            string scenarioFile = Path.Combine(root, "recording_scenarios.txt");
+            File.Copy(Path.GetFullPath(Path.Combine(root, @"..\..\..\instrumentation\recording\scenarios.txt")), scenarioFile, true);
+            var listed = (Dictionary<string, string>)Call(form, "ReadScenarios");
+            Check(listed.ContainsKey("fast-rounds") && listed["fast-rounds"].Contains("every 2000") && !listed["fast-rounds"].Contains("["),
+                  "Scenarios: the file lists fast-rounds with its own rules");
+            Field<CheckBox>(form, "debugModeBox").Checked = true;
+            Click(form, "recStartClient");
+            await Wait(() => Field<Process>(form, "client") != null || Field<Label>(form, "message").Text.Length > 0, 30000, "the launcher answers to Start the client");
+            var client = Field<Process>(form, "client");
+            Check(client != null, "the launcher starts the client: " + Field<Label>(form, "message").Text);
+            await Task.Delay(20000);
+            Check(!client.HasExited, "the client is still open after 20 seconds: " + Field<Label>(form, "message").Text);
+            string saveDir = Field<string>(form, "clientSaveDir");
+            // The client closes like a player closes it.
+            client.CloseMainWindow();
+            await Wait(() => Field<Process>(form, "client") == null, 40000, "the client closes and the launcher saves its files");
+            string text = Field<Label>(form, "message").Text;
+            Console.WriteLine("MESSAGE: " + text);
+            Check(text.Contains("exit code 0."), "the client closed with exit code 0");
+            foreach (string file in new[] { "sv_args.txt", "sv_snapshot.bin", "subvulpes.log" }) {
+                string path = Path.Combine(saveDir, file);
+                long size = File.Exists(path) ? new FileInfo(path).Length : -1;
+                Console.WriteLine("SIZE: " + file + " " + size + " bytes");
+                Check(size > 1000, "recorded file " + file + " has data (" + size + " bytes)");
+            }
+        }
+
         [STAThread]
         static int Main(string[] args)
         {
             bool serverScreens = args.Length == 3 && args[1] == "--server-screens";
-            if (args.Length != 1 && !serverScreens) throw new ArgumentException("Pass the repository directory.");
+            // --client-smoke <client folder>: see ClientSmoke.
+            bool original = args.Length == 3 && args[1] == "--client-smoke";
+            if (args.Length != 1 && !serverScreens && !original) throw new ArgumentException("Pass the repository directory.");
             string repo = Path.GetFullPath(args[0]);
             root = serverScreens ? Path.GetFullPath(args[2]) : Path.Combine(repo, "build", "launcher-tests", Guid.NewGuid().ToString("N"));
             if (!root.StartsWith(Path.Combine(repo, "build", "launcher-tests") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
@@ -385,12 +445,20 @@ namespace SubVulpes
             screens = Path.Combine(repo, "build", "launcher-screens");
             Directory.CreateDirectory(root);
             Directory.CreateDirectory(screens);
-            if (!serverScreens) {
+            if (original) {
+                // The launcher looks for the proxies and the function list next to itself.
+                File.Copy(Path.Combine(repo, "build", "hook", "client", "wsock32.dll"), Path.Combine(root, "client_wsock32.dll"));
+                File.Copy(Path.Combine(repo, "instrumentation", "recording", "functions.csv"), Path.Combine(root, "recording_functions.csv"));
+                // The server folder is the fixture itself: no server starts in this test.
+                File.WriteAllText(Path.Combine(root, "launcher.ini"),
+                    "developer=1\r\nserver_folder=" + root + "\r\nclient_folder=" + Path.GetFullPath(args[2]) + "\r\n" +
+                    "client_snapshot_after=20\r\n");
+            } else if (!serverScreens) {
                 foreach (string screenshot in Directory.GetFiles(screens, "*.png")) File.Delete(screenshot);
-                File.Copy(Path.Combine(repo, "build", "package", "OpenSubRosa24-server-v0.0.2-test", "version.txt"), Path.Combine(root, "version.txt"));
+                File.Copy(Path.Combine(repo, "build", "package", "OpenSubRosa-server-v0.0.2-test", "version.txt"), Path.Combine(root, "version.txt"));
             }
             Console.WriteLine("FIXTURE: " + root);
-            if (!serverScreens) {
+            if (!serverScreens && !original) {
                 UpdateTests();
                 LogTests();
             }
@@ -402,6 +470,7 @@ namespace SubVulpes
             form.Shown += async delegate {
                 try {
                     if (serverScreens) await ServerScreens(form);
+                    else if (original) await ClientSmoke(form);
                     else await Run(form, repo);
                     result = 0;
                 }

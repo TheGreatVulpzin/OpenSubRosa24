@@ -24,6 +24,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -222,9 +223,12 @@ TARGETS = {
         pure=frozenset({'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'pow', 'exp', 'log',
                         'log10', 'fmod'}),
         crt_start=0x10c6fb, skip_callers=True,
-        # C++ glue of the Steam callbacks (Set, CCallResult, CCallbackBase and the unregister pair).
+        # C++ glue of the Steam callbacks (Set, CCallResult, CCallbackBase and the unregister pair),
+        # the Steam id methods (CSteamID, ConvertToUint64) and the ticket call result methods
+        # (construct, Run, Run with handle, GetCallbackSizeBytes, destroy).
         # The standalone client has no Steam: a call to one of them does nothing and returns 0.
-        ignored=frozenset({0x10bfa0, 0x10c040, 0x10c090, 0x10c190, 0x10c1b0}),
+        ignored=frozenset({0x10bfa0, 0x10c040, 0x10c090, 0x10c190, 0x10c1b0, 0x10be80, 0x10bee0,
+                           0x10c020, 0x10c0c0, 0x10c100, 0x10c160, 0x10c170}),
         # The standalone client needs the loops in C. They get no hook and no harness call.
         lift_loops=True,
         # checkmenuitems and FUN_00401300 call the callback of a menu item (cdecl, integer arguments).
@@ -238,6 +242,19 @@ TARGETS = {
                                0xaa920, 0xabc00, 0xc14a0, 0xd2290, 0xd38c0, 0xfa9f0, 0x10ae00})),
 }
 TARGET = TARGETS['ded024d']
+
+
+def write_output(path, text):
+    """Write a generated file. On Windows another process (an editor, a virus scan) can hold
+    the file for a moment: then the open fails with EINVAL or EACCES. Try again a few times."""
+    for attempt in range(5):
+        try:
+            Path(path).write_text(text, encoding='utf-8', newline='\n')
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(1)
 
 
 def symbol(rva):
@@ -254,7 +271,9 @@ def rewritten_rvas(names):
     files = [f for d in TARGET['rewritten'] for f in (ROOT / d).glob('*.c')]
     allowed = None
     # The client adopts clean functions one by one (analysis/client_win/adopted*.txt, one file for each group,
-    # lines "name path"). Only the listed names get the clean version.
+    # lines "name path [symbol]"). Only the listed names get the clean version. The optional third field is
+    # the C name of a function whose real name the C build cannot use (main: the test programs have one).
+    function_of = {}
     if TARGET.get('adopted'):
         allowed = set()
         base = ROOT / TARGET['adopted']
@@ -263,15 +282,18 @@ def rewritten_rvas(names):
                 continue
             for line in path.read_text(encoding='utf-8').splitlines():
                 if line.strip() and not line.startswith('#'):
-                    name, src = line.split()
-                    allowed.add(name)
+                    fields = line.split()
+                    name, src = fields[0], fields[1]
+                    c_name = fields[2] if len(fields) > 2 else name
+                    allowed.add(c_name)
+                    function_of[c_name] = name
                     files.append(ROOT / src)
     for f in sorted(set(files)):
         for name in definition.findall(f.read_text(encoding='utf-8')):
             if allowed is not None and name not in allowed:
                 continue
             m = re.fullmatch(r'lf_([0-9a-f]{5})', name)
-            rva = int(m.group(1), 16) if m else by_name.get(name)
+            rva = int(m.group(1), 16) if m else by_name.get(function_of.get(name, name))
             if rva is not None:
                 out.add(rva)
                 SYMBOLS[rva] = name
@@ -666,6 +688,10 @@ LIFT_PATCHES = {
     # Client, mainmenu: the debug line "STEAM %u %u" calls __aullshr with its inputs in registers.
     # The line only runs when the debug flag is set, so the value is zero here.
     0xaa920: [('local_7c = __aullshr();', 'local_7c = 0;')],
+    # Client, resetgame: the guards expire time is the number 10000000. The decompiler shows it as the
+    # address of data (0x989680 is inside the image), so the lift adds the image base to it.
+    0x79ad0: [('scenario_createguards((int)local_3c,0x16,&DAT_00989680);',
+               'scenario_createguards((int)local_3c,0x16,10000000);')],
     # Client, drawtext and FUN_0040ac50: "&stack0x.." is the first argument of the variable list,
     # the word after the last named parameter.
     0x106b30: [('local_34 = (uint *)&stack0x00000028;', 'local_34 = (uint *)(&a + 1);')],
@@ -867,6 +893,18 @@ def lift_function(f, rva, headers, imports_used):
 WIDE_TYPES = {'float10', 'double', 'longlong', 'ulonglong', 'undefined8', 'qword', 'undefined5', 'undefined6',
               'undefined7'}
 FLOAT_RETURNS = {'float10', 'double', 'float'}
+# The extra words that the hook of a clean function with a variable list passes on.
+VARIADIC_WORDS = 8
+
+
+def fixed_params(rva, params):
+    """The parameters of a hook and a table row. In a clean function, a variable list ("...")
+    becomes VARIADIC_WORDS words. The caller removes its arguments (__cdecl), so the callee reads
+    only the words it uses. A lifted function keeps its list."""
+    if rva not in SYMBOLS or not any(t == '...' for t, _ in params):
+        return params
+    return [p for p in params if p[0] != '...'] + [('uint32_t', f'va_{i}') for i in range(VARIADIC_WORDS)]
+
 BYTE_TYPES = {'bool', 'char', 'uchar', 'byte', 'undefined1', 'sbyte'}
 WORD_TYPES = {'short', 'ushort', 'word', 'undefined2', 'wchar16'}
 
@@ -932,6 +970,7 @@ def gen_hooks(lifted, headers, funcs, names):
     used_names = Counter()
     for rva in lifted:
         ret, cc, _name, params = headers[rva]
+        params = fixed_params(rva, params)
         f = funcs[rva]
         nice = names.get(f'0x{rva:x}', f'lf_{rva:05x}')
         used_names[nice] += 1
@@ -1105,6 +1144,7 @@ def gen_table(lifted, headers, names, side):
     used = Counter()
     for rva in lifted:
         ret, _cc, _n, params = headers[rva]
+        params = fixed_params(rva, params)
         dwords = sum(2 if t in WIDE_TYPES else 1 for t, _ in params)
         kind = ('LF_RET_VOID' if ret == 'void' else 'LF_RET_FLOAT' if ret in FLOAT_RETURNS
                 else 'LF_RET_INT64' if ret in WIDE_TYPES else 'LF_RET_INT')
@@ -1120,7 +1160,9 @@ def gen_table(lifted, headers, names, side):
             out.append(f'void {symbol(rva)}(void);')
         size = 1 if ret in BYTE_TYPES else 2 if ret in WORD_TYPES else 4
         # One letter per argument dword: p = pointer, v = value.
-        kinds = ''.join(('vv' if t in WIDE_TYPES else 'p' if t.strip().endswith('*') else 'v') for t, _ in params)
+        # x = an extra word of a variable list: a call may leave it out (the test fills 0).
+        kinds = ''.join(('x' if n.startswith('va_') and t == 'uint32_t' else 'vv' if t in WIDE_TYPES
+                         else 'p' if t.strip().endswith('*') else 'v') for t, n in params)
         rows.append(f'    {{ "{nice}", 0x{rva:x}, (void *){symbol(rva)}, {dwords}, {kind}, {size}, "{kinds}", '
                     f'{2 if rva in TARGET.get("standalone_only", ()) else int(rva in side)} }},')
     out += ['', 'const LfEntry lf_table[] = {'] + (rows or ['    { 0 },']) + ['};',
@@ -1166,7 +1208,7 @@ def compile_loop(texts, imports_used, status, out_c, compile_=True, verbose=True
     still fail (status[rva] = compile_error). Returns the remaining texts."""
     for attempt in range(60):
         code, lines = gen_lifted(texts, imports_used)
-        out_c.write_text(code, encoding='utf-8', newline='\n')
+        write_output(out_c, code)
         if not compile_:
             break
         errs = compile_errors(out_c)
@@ -1244,6 +1286,24 @@ def main():
     names = load_names()
     hand = handwritten_rvas()
     rewritten = rewritten_rvas(names)
+    # Use checked signatures for the C dispatch entries.
+    parameter_file = (ROOT / TARGET['names']).with_name('params.csv')
+    if parameter_file.exists():
+        with parameter_file.open(encoding='utf-8') as fh:
+            for row in csv.DictReader(fh):
+                rva = int(row['rva'], 16)
+                if rva not in rewritten or rva not in headers:
+                    continue
+                ret, cc, name, params = headers[rva]
+                if row['index'] == 'ret':
+                    ret = row['type']
+                else:
+                    index = int(row['index'])
+                    if index >= len(params):
+                        raise ValueError(f"parameter {index} does not exist at {row['rva']}")
+                    params = list(params)
+                    params[index] = (row['type'], params[index][1])
+                headers[rva] = (ret, cc, name, params)
     side = side_effects(funcs)
     LOOP_CALLERS.update(loop_callers(funcs))
     only = {int(x, 16) for x in args.only.split(',')} if args.only else None
@@ -1283,14 +1343,19 @@ def main():
         status[r] = (('loop' if is_loop(r) else 'harness_only'), side[r]) if r in side else ('lifted', '')
     for r in rewritten:
         status[r] = ('rewritten', 'by hand')
+        # A hook copies the first bytes of the function into a trampoline. A relative call or jump there
+        # (or a prologue under 5 bytes) goes to a wrong place from the trampoline: the client crashes
+        # when it first calls the function (setupobjecttypes starts with a call).
+        pro = funcs[r]['prologue']
+        if r not in side and (pro['relative'] or pro['len'] < 5):
+            UNHOOKABLE.add(r)
     for r in lifted:
         if r in UNHOOKABLE and r not in side:
             status[r] = ('unhookable', '')
     live = [r for r in lifted if r not in side and r not in UNHOOKABLE]
-    (ROOT / TARGET['hooks']).write_text(gen_hooks(live, headers, funcs, names), encoding='utf-8', newline='\n')
-    (ROOT / TARGET['record']).write_text(gen_record_hooks(side, headers, funcs, names), encoding='utf-8',
-                                         newline='\n')
-    (ROOT / TARGET['table']).write_text(gen_table(lifted, headers, names, side), encoding='utf-8', newline='\n')
+    write_output(ROOT / TARGET['hooks'], gen_hooks(live, headers, funcs, names))
+    write_output(ROOT / TARGET['record'], gen_record_hooks(side, headers, funcs, names))
+    write_output(ROOT / TARGET['table'], gen_table(lifted, headers, names, side))
 
     with open(ROOT / TARGET['report'], 'w', newline='', encoding='utf-8') as fh:
         w = csv.writer(fh, lineterminator='\n')

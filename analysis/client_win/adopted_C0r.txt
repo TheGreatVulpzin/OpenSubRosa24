@@ -1,0 +1,3 @@
+savemodelcsm src/client/textures/model_files.c
+loadmodelcsm src/client/textures/model_files.c
+loadtexture2 src/client/textures/loaders.c

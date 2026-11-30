@@ -35,8 +35,15 @@ float tesselatebezierderivative(int degree, float t, float a, float b, float c, 
     double v = t;
     float result;
     switch (degree) {
-    case 1:
+    case 1: {
+#if sr_linear_curve_negate_first
+        /* Store the negated endpoint before addition to keep its NaN sign. */
+        volatile float negative = -a;
+        return (float)((double)negative + d);
+#else
         return (float)((double)d - a);
+#endif
+    }
     case 2:
         return (float)((v * 2.0 * ((a - b * 2.0) + d) - a * 2.0) + b * 2.0);
     case 3:

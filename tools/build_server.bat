@@ -11,4 +11,4 @@ if not exist build\native\.cmake\api\v1\query mkdir build\native\.cmake\api\v1\q
 type nul > build\native\.cmake\api\v1\query\codemodel-v2
 cmake -S . -B build\native -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DSV_BUILD_INSTRUMENTATION=OFF || exit /b 1
 cmake --build build\native || exit /b 1
-echo OK: build\native\opensubrosa24_server.exe
+echo OK: build\native\opensubrosa_server.exe

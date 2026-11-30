@@ -1,0 +1,2 @@
+inner,outer,expr,note
+view,audio_camera,cl_data_audio_camera.player,sr_data_view is the player field of the camera in the client. Shared code reads the name.

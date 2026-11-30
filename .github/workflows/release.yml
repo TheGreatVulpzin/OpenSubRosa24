@@ -1,4 +1,4 @@
-name: Release server package
+name: Release server and client packages
 
 on:
   push:
@@ -29,6 +29,8 @@ jobs:
         shell: pwsh
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      # CMake puts this text into the game (src/include/sr_version.h): the menu and the window title show the release.
+      OPENSUBROSA_VERSION: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -60,6 +62,9 @@ jobs:
       - name: Build the launcher
         shell: cmd
         run: tools\launcher\build.bat
+      - name: Build the native client
+        shell: cmd
+        run: tools\build_native.bat subvulpes-client-native
       - name: Check struct sizes and verifier
         run: |
           & .\build\hook\check_types.exe
@@ -70,6 +75,7 @@ jobs:
         run: |
           .\instrumentation\tests\test_package.ps1
           .\instrumentation\tests\test_release_notes.ps1
+          .\instrumentation\tests\test_client_package.ps1
       - name: Download and check server data
         id: data
         env:
@@ -95,12 +101,34 @@ jobs:
           $package = & .\tools\release\make_package.ps1 -Version $env:RELEASE_TAG -DataDir $env:SERVER_DATA_DIR
           "zip=$($package.Zip)" >> $env:GITHUB_OUTPUT
           "checksum=$($package.Checksum)" >> $env:GITHUB_OUTPUT
+      - name: Make the client package
+        id: client
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The client needs the game data and DLL files of the release "client-data-0.24"
+          # (tools\release\make_client_data_zip.ps1). Without that release, only the server is published.
+          $download = Join-Path $env:RUNNER_TEMP 'client-data-download'
+          New-Item -ItemType Directory -Path $download | Out-Null
+          & gh release download client-data-0.24 --pattern client-data-0.24.zip --pattern client-data-0.24.zip.sha256 --dir $download
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'No client-data-0.24 release: this release has no client package.'
+            'published=false' >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          $package = & .\tools\release\make_client_package.ps1 -Version $env:RELEASE_TAG `
+            -DataZip (Join-Path $download 'client-data-0.24.zip') -DataChecksum (Join-Path $download 'client-data-0.24.zip.sha256')
+          "published=true" >> $env:GITHUB_OUTPUT
+          "zip=$($package.Zip)" >> $env:GITHUB_OUTPUT
+          "checksum=$($package.Checksum)" >> $env:GITHUB_OUTPUT
       - name: Make the release body
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_SUMMARY: ${{ inputs.summary }}
           PACKAGE_CHECKSUM: ${{ steps.package.outputs.checksum }}
+          CLIENT_CHECKSUM: ${{ steps.client.outputs.checksum }}
         run: |
           $arguments = @('api', '--method', 'POST', "repos/$env:GH_REPO/releases/generate-notes",
             '-f', "tag_name=$env:RELEASE_TAG")
@@ -116,8 +144,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'GitHub release note generation failed.' }
           $changelog = Join-Path $env:RUNNER_TEMP 'changelog.md'
           [IO.File]::WriteAllText($changelog, (($response -join "`n") | ConvertFrom-Json).body, [Text.UTF8Encoding]::new($false))
-          & .\tools\release\make_release_notes.ps1 -Version $env:RELEASE_TAG `
-            -Checksum $env:PACKAGE_CHECKSUM -ChangelogFile $changelog -Summary $env:RELEASE_SUMMARY
+          $notes = @{ Version = $env:RELEASE_TAG; Checksum = $env:PACKAGE_CHECKSUM; ChangelogFile = $changelog; Summary = $env:RELEASE_SUMMARY }
+          if ($env:CLIENT_CHECKSUM) { $notes.ClientChecksum = $env:CLIENT_CHECKSUM }
+          & .\tools\release\make_release_notes.ps1 @notes
           if (-not (Test-Path -LiteralPath 'build/package/release-notes.md')) { throw 'The release body is missing.' }
       - name: Publish the release
         env:
@@ -125,10 +154,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           PACKAGE_ZIP: ${{ steps.package.outputs.zip }}
           PACKAGE_CHECKSUM: ${{ steps.package.outputs.checksum }}
+          CLIENT_ZIP: ${{ steps.client.outputs.zip }}
+          CLIENT_CHECKSUM: ${{ steps.client.outputs.checksum }}
         run: |
           $arguments = @('release', 'create', $env:RELEASE_TAG, '--verify-tag',
-            '--title', "OpenSubRosa24 Server $env:RELEASE_TAG", '--notes-file', 'build/package/release-notes.md',
+            '--title', "OpenSubRosa $env:RELEASE_TAG", '--notes-file', 'build/package/release-notes.md',
             $env:PACKAGE_ZIP, $env:PACKAGE_CHECKSUM)
+          if ($env:CLIENT_ZIP) { $arguments += @($env:CLIENT_ZIP, $env:CLIENT_CHECKSUM) }
           if ($env:RELEASE_TAG.Contains('-')) { $arguments += @('--prerelease', '--latest=false') }
           & gh @arguments
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

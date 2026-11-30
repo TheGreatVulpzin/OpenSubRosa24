@@ -11,15 +11,12 @@
 #include "textures/opengl.h"
 #include "vectors.h"
 #include "textures/upload.h"
+#include "render/sectorlist.h"
 
 #define g_textures cl_data_texture
 #define g_texturelist sr_data_texturelist
-#define g_view_player cl_data_view_player
+#define g_view_player cl_data_audio_camera.player
 #define g_keyboard cl_data_keyboard
-
-/* Game functions of other files. */
-#define render_sectorlist CL_FN(0x4d7ed0, void(__cdecl *)(int mode))
-#define clearsectorlist CL_FN(0x4d7850, void(__cdecl *)(int mode))
 
 enum {
     MAP_SIZE = 512,
@@ -36,11 +33,6 @@ enum {
 #define MAP_RANGE 1024.0f
 #define QUARTER_TURN 1.5707963705062866
 
-GL_IMPORT(glFrontFace, (uint32_t mode), (mode))
-GL_IMPORT(glDepthFunc, (uint32_t function), (function))
-GL_IMPORT(glClear, (uint32_t mask), (mask))
-GL_IMPORT(glClearColor, (float red, float green, float blue, float alpha), (red, green, blue, alpha))
-GL_IMPORT(glLineWidth, (float width), (width))
 
 /* The overlay of the map. It is drawn on a square of 512 pixels, one pixel for each 4 units of
  * the city, with the corner of the city at 128 units. */

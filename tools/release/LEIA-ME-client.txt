@@ -1,0 +1,27 @@
+OpenSubRosa client / Cliente OpenSubRosa
+
+English
+=======
+OpenSubRosa is a rewrite of the Sub Rosa 0.24 client in C. It joins the same servers as the original client.
+
+1. Extract the whole zip into a new folder. Keep the folders data, shader, sound and texture next to the exe.
+2. Open opensubrosa_client.exe.
+3. The main menu and the window title show the version of this release.
+
+Settings and accounts go to the same folder as the original client ("Sub Rosa" in your user folder),
+so the settings of an old install stay.
+Verify the download: Get-FileHash .\OpenSubRosa-client-vVERSION.zip -Algorithm SHA256
+It must be the same as the line in the .sha256 file of the release.
+
+Portugues (BR)
+==============
+OpenSubRosa e uma reescrita em C do client do Sub Rosa 0.24. Ele entra nos mesmos servidores do client original.
+
+1. Extraia o zip inteiro em uma pasta nova. Mantenha as pastas data, shader, sound e texture ao lado do exe.
+2. Abra opensubrosa_client.exe.
+3. O menu principal e o titulo da janela mostram a versao desta release.
+
+As configuracoes e contas ficam na mesma pasta do client original ("Sub Rosa" na sua pasta de usuario),
+entao as configuracoes de uma instalacao antiga continuam.
+Confira o download: Get-FileHash .\OpenSubRosa-client-vVERSION.zip -Algorithm SHA256
+O resultado deve ser igual a linha do arquivo .sha256 da release.

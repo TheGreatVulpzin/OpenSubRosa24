@@ -9,20 +9,14 @@
 #include <stdint.h>
 
 #include "client.h"
+#include "packet.h"
 #include "sr_runtime.h"
 
 #define g_game sr_data_game
 #define g_player sr_data_player
 #define g_speex sr_data_speex
-#define g_view cl_data_view_player
+#define g_view cl_data_audio_camera.player
 #define g_view_pos cl_data_audio_camera.pos
-
-/* Game functions of other files. */
-#define resetsendpacket CL_FN(0x4fe4f0, void(__cdecl *)(void))
-#define sendpacket CL_FN(0x4fe520, void(__cdecl *)(uint32_t address, uint16_t port))
-#define cs_pwrite CL_FN(0x4fe5b0, int(__cdecl *)(const void *data, int size, int count))
-#define pbitwrite CL_FN(0x4fe6c0, int(__cdecl *)(const uint32_t *value, uint32_t bits))
-#define pbitwritenego CL_FN(0x4feb60, int(__cdecl *)(const uint32_t *value, uint32_t bits))
 
 #define PACKET_PLAYER_INPUT 4
 
@@ -117,11 +111,11 @@ void __cdecl clientsend(void)
     cs_pwrite(&player->input_buttons, 4, 1);
     pbitwrite((const uint32_t *)&player->input_mode, 8);
     pbitwrite((const uint32_t *)&player->move_mode, 4);
-    pbitwrite(&cl_data_last_event, 16);
+    pbitwrite(&sr_data_blocktemp.last_event, 16);
     cs_pwrite(&g_view_pos, 4, 3);
     write_actions(player);
     write_voice(&g_speex.voice_ring[g_view]);
     pbitwrite((const uint32_t *)&g_speex.voice_ring[g_view].voice_off, 1);
-    pbitwritenego((const uint32_t *)&cl_data_spectated_human, 8);
-    sendpacket(cl_data_server_address, cl_data_server_port);
+    pbitwritenego((const uint32_t *)&sr_data_game.spectator_human, 8);
+    sendpacket(sr_data_server.address, sr_data_server.port);
 }

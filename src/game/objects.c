@@ -210,10 +210,12 @@ static void object_frame(Object *o)
   o->rot[1].y = (float)(o->rot[2].z * o->rot[0].x - o->rot[2].x * o->rot[0].z);
   o->rot[1].z = (float)(o->rot[0].y * o->rot[2].x - o->rot[0].x * o->rot[2].y);
   object_normalize(&o->rot[1], &o->rot[1]);
+#if sr_object_frame_orthogonal
   o->rot[0].x = (float)(o->rot[2].z * o->rot[1].y - o->rot[1].z * o->rot[2].y);
   o->rot[0].y = (float)(o->rot[1].z * o->rot[2].x - o->rot[2].z * o->rot[1].x);
   o->rot[0].z = (float)(o->rot[2].y * o->rot[1].x - o->rot[2].x * o->rot[1].y);
   object_normalize(&o->rot[0], &o->rot[0]);
+#endif
 }
 
 /* The vertices of the mesh: the particles, then the points that are sums of four particles. */
@@ -617,8 +619,8 @@ void objectsimulation(void)
 {
   int i;
 
-  nametimer(g_timerlist.objectsim, "objectsim");
-  starttimer(g_timerlist.objectsim);
+  sr_timer_name(objectsim, "objectsim");
+  sr_timer_start(objectsim);
   g_train_near = 0;
   for (i = 0; i < 1024; i++) {
     if (sr_objects[i].active)
@@ -632,5 +634,5 @@ void objectsimulation(void)
     if (sr_objects[i].active && sr_objects[i].state != 3)
       object_contacts(&sr_objects[i], i);
   }
-  stoptimer(g_timerlist.objectsim);
+  sr_timer_stop(objectsim);
 }

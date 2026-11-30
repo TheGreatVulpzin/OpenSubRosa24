@@ -8,20 +8,14 @@
 #include "textures/opengl.h"
 #include "vectors.h"
 
-#define g_timerlist cl_data_timerlist
-#define g_texturelist cl_data_texturelist
+#define g_timerlist sr_data_timerlist
+#define g_texturelist sr_data_texturelist
 #define g_textures cl_data_texture
-#define g_materials cl_data_material_records
+#define g_materials sr_data_materials.records
 #define g_interiors ((const InteriorMesh *)&sr_data_interior)
 #define g_light_ambient cl_data_light_ambient
-#define g_block_sectors cl_data_block_sectors
+#define g_block_sectors sr_data_area_sector.records
 
-GL_IMPORT(glColorPointer, (int size, uint32_t type, int stride, const void *pointer), (size, type, stride, pointer))
-GL_IMPORT(glNormalPointer, (uint32_t type, int stride, const void *pointer), (type, stride, pointer))
-GL_IMPORT(glTexCoordPointer, (int size, uint32_t type, int stride, const void *pointer), (size, type, stride, pointer))
-GL_IMPORT(glColor3f, (float red, float green, float blue), (red, green, blue))
-GL_IMPORT(glColor3fv, (const float *color), (color))
-GL_IMPORT(glDrawArrays, (uint32_t mode, int first, int count), (mode, first, count))
 
 enum {
     SLOTS_PER_SECTOR = 4,
@@ -108,7 +102,6 @@ void __cdecl render_sector_alpha(int sector, int mode)
 }
 
 /* The dot product of two vectors, returned as a double. */
-#define dotproduct_wide CL_FN(0x50b7f0, double(__cdecl *)(const float *a, const float *b))
 
 #define SHADOW_PUSH_LENGTH (-16.0f)
 
@@ -141,15 +134,15 @@ static void add_shadow_triangle(const InteriorMesh *mesh, int triangle, const fl
         corner[k] = *(const vec3 *)((const char *)vertices + index[k] * VERTEX_SIZE);
     for (k = 0; k < 3; ++k)
         scaleaddvectors(&corner[k + 3], &corner[k], (const vec3 *)light, SHADOW_PUSH_LENGTH);
-    if (0.0 <= dotproduct_wide(&mesh->edge_normals[triangle * 3].x, light)) {
+    if (0.0 <= dotproduct(&mesh->edge_normals[triangle * 3], (const vec3 *)light)) {
         push_triangle(&corner[1], &corner[0], &corner[3]);
         push_triangle(&corner[1], &corner[3], &corner[4]);
     }
-    if (0.0 <= dotproduct_wide(&mesh->edge_normals[triangle * 3 + 1].x, light)) {
+    if (0.0 <= dotproduct(&mesh->edge_normals[triangle * 3 + 1], (const vec3 *)light)) {
         push_triangle(&corner[2], &corner[1], &corner[4]);
         push_triangle(&corner[2], &corner[4], &corner[5]);
     }
-    if (0.0 <= dotproduct_wide(&mesh->edge_normals[triangle * 3 + 2].x, light)) {
+    if (0.0 <= dotproduct(&mesh->edge_normals[triangle * 3 + 2], (const vec3 *)light)) {
         push_triangle(&corner[0], &corner[2], &corner[5]);
         push_triangle(&corner[0], &corner[5], &corner[3]);
     }
@@ -176,7 +169,7 @@ void __cdecl render_sector_interior_shadow2(int sector)
         for (triangle = 0; triangle < mesh->num_triangles; ++triangle) {
             if (g_materials[mesh->triangle_material[triangle]].flags != 0)
                 continue;
-            if (!(dotproduct_wide(&mesh->triangle_plane[triangle].x, light) < 0.0))
+            if (!(dotproduct(&mesh->triangle_plane[triangle], (const vec3 *)light) < 0.0))
                 continue;
             add_shadow_triangle(mesh, triangle, light);
         }

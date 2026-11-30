@@ -19,7 +19,7 @@ class NativeDependencies(unittest.TestCase):
         ref = next(t for t in targets if t['name'] == 'subvulpes-server')
         target = json.loads((reply / ref['jsonFile']).read_text())
         sources = [s['path'] for s in target['sources']]
-        self.assertIn('src/server/storage.c', sources)
+        self.assertIn('src/server/data/game.c', sources)
         forbidden = re.compile(r'instrumentation|lifted|image_024d|fn_table')
         for path in sources:
             self.assertIsNone(forbidden.search(path), path)
@@ -38,7 +38,7 @@ class NativeDependencies(unittest.TestCase):
         for path in files:
             code = re.sub(r'/\*.*?\*/|//[^\n]*', '', path.read_text(encoding='utf-8'), flags=re.S)
             self.assertIsNone(old_access.search(code), str(path.relative_to(ROOT)))
-        symbols = (build / 'opensubrosa24_server.map').read_text(encoding='utf-8', errors='replace')
+        symbols = (build / 'opensubrosa_server.map').read_text(encoding='utf-8', errors='replace')
         self.assertIsNone(re.search(r'\b_(?:sr_base|sr_fn(?:_init)?|sr_image_\w+|lf_table(?:_count)?|_penter)\b', symbols))
 
 

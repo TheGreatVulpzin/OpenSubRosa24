@@ -4,25 +4,21 @@
  */
 #include "render/lists.h"
 #include "client.h"
+#include "gl_slots.h"
 #include "debug/debug.h"
 #include "sr_runtime.h"
 #include "setup/timers.h"
 #include "textures/opengl.h"
 #include "vectors.h"
 
-GL_IMPORT(glEnableClientState, (uint32_t array), (array))
-GL_IMPORT(glDisableClientState, (uint32_t array), (array))
-GL_IMPORT(glDrawArrays, (uint32_t mode, int first, int count), (mode, first, count))
 
-enum { MAX_SECTORS = 8192, SECTOR_VERTEX_BYTES = 64, ARRAY_POSITION = 0x8074,
-       EXT_BUFFERS = 6, SHADOW_BUFFER_BYTES = 0x300000, BUFFER_DYNAMIC = 0x88e8,
-       SLOT_BIND_BUFFER = 0x115aa8, SLOT_BUFFER_DATA = 0x115ab8, SLOT_BUFFER_SUBDATA = 0x115abc };
-
+enum { MAX_SECTORS = 8192, ARRAY_POSITION = 0x8074,
+       EXT_BUFFERS = 6, SHADOW_BUFFER_BYTES = 0x300000, BUFFER_DYNAMIC = 0x88e8 };
 
 /* Bind the sector vertex buffer on the array target. */
 static void bind_shadow_buffer(uint32_t buffer)
 {
-    (*(GlBindBufferFn *)(sr_base + SLOT_BIND_BUFFER))(GL_ARRAY_BUFFER, buffer);
+    cl_glBindBufferARB(GL_ARRAY_BUFFER, buffer);
 }
 
 /* Add six ordered corners to the shared volume list. */
@@ -40,29 +36,28 @@ void __cdecl render_buildareasectorshadow(void)
     static const uint8_t caps[6] = {0,1,2,5,4,3};
     const vec3 *light = (const vec3 *)cl_data_light_position;
     int s, t, edge;
-    resettimer(cl_data_timerlist.buildsectorshadow, "buildsectorshadow");
-    starttimer(cl_data_timerlist.buildsectorshadow);
+    resettimer(sr_data_timerlist.buildsectorshadow, "buildsectorshadow");
+    starttimer(sr_data_timerlist.buildsectorshadow);
     if (light->y < 0.0)
         return;
     cl_data_sector_shadow_count = 0;
     for (s = 0; s < MAX_SECTORS; ++s) {
-        BlockSector *sector = &cl_data_block_sectors[s];
-        const SectorShadowMesh *mesh = (const SectorShadowMesh *)sector;
+        BlockSector *sector = &sr_data_area_sector.records[s];
         float extrusion;
         if (!sector->used)
             continue;
         extrusion = !(0.125 < light->y) ? 0.0f :
             (float)(-(float)(sector->pos[1] + 1) * 8.0 * sr_data_area[sector->area].block_size / light->y);
-        for (t = 0; t < mesh->num_triangles; ++t) {
-            if (!(dotproduct(&mesh->normals[t], light) < 0.0))
+        for (t = 0; t < sector->num_tris; ++t) {
+            if (!(dotproduct(&sector->tri_normals[t], light) < 0.0))
                 continue;
             for (edge = 0; edge < 3; ++edge) {
-                const vec3 *vertex = (const vec3 *)(mesh->vertices + mesh->triangles[t][edge] * SECTOR_VERTEX_BYTES);
+                const vec3 *vertex = &sector->verts[sector->tris[t][edge]].pos;
                 cl_data_sector_shadow_corners[edge] = *vertex;
                 scaleaddvectors(&cl_data_sector_shadow_corners[edge + 3], vertex, light, extrusion);
             }
             for (edge = 0; edge < 3; ++edge)
-                if (0.0 <= dotproduct(&mesh->edge_normals[t][edge], light))
+                if (0.0 <= dotproduct(&sector->edge_normals[t][edge], light))
                     emit_shadow_face(sides[edge]);
             emit_shadow_face(caps);
         }
@@ -70,21 +65,21 @@ void __cdecl render_buildareasectorshadow(void)
     if (cl_data_glext[EXT_BUFFERS]) {
         bind_shadow_buffer(cl_data_vbo[cl_data_sector_shadow_vbo].gl_name);
         if (!cl_data_sector_shadow_buffer_ready) {
-            (*(GlBufferDataFn *)(sr_base + SLOT_BUFFER_DATA))(GL_ARRAY_BUFFER, SHADOW_BUFFER_BYTES,
+            cl_glBufferDataARB(GL_ARRAY_BUFFER, SHADOW_BUFFER_BYTES,
                 cl_data_sector_shadow_vertices, BUFFER_DYNAMIC);
             cl_data_sector_shadow_buffer_ready = 1;
         }
-        (*(void(__stdcall **)(uint32_t, int, int, const void *))(sr_base + SLOT_BUFFER_SUBDATA))(
+        cl_glBufferSubDataARB(
             GL_ARRAY_BUFFER, 0, cl_data_sector_shadow_count * 12, cl_data_sector_shadow_vertices);
         bind_shadow_buffer(0);
     }
-    stoptimer(cl_data_timerlist.buildsectorshadow);
+    stoptimer(sr_data_timerlist.buildsectorshadow);
 }
 
 /* Draw the sector volume list and report its vertex count. */
 void __cdecl render_areasectorshadow(void)
 {
-    starttimer(cl_data_timerlist.rendersectorshadow);
+    starttimer(sr_data_timerlist.rendersectorshadow);
     glEnableClientState(ARRAY_POSITION);
     if (!cl_data_glext[EXT_BUFFERS])
         glVertexPointer(3, GL_FLOAT, 12, cl_data_sector_shadow_vertices);
@@ -97,5 +92,5 @@ void __cdecl render_areasectorshadow(void)
         bind_shadow_buffer(0);
     glDisableClientState(ARRAY_POSITION);
     debug_addataint("shadowverts", cl_data_sector_shadow_count);
-    stoptimer(cl_data_timerlist.rendersectorshadow);
+    stoptimer(sr_data_timerlist.rendersectorshadow);
 }

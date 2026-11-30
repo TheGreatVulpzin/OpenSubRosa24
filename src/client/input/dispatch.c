@@ -8,12 +8,17 @@
 #include "input/camera.h"
 #include "input/debug.h"
 #include "input/player_inputs.h"
+#include "menu/items.h"
+#include "menu/player.h"
 #include "client.h"
+#include "player_actions.h"
+#include "input/key_events.h"
 #include "sr_runtime.h"
 #include <string.h>
+#include "menu/player_menu.h"
 
 enum {
-    MENU_KEY = 1, MENU_TEXT = 5, MENU_SET = 11, MENU_HOVER = 23,
+    MENU_KEY = 1, MENU_TEXT = 5, MENU_SET = 11, MENU_HIDDEN = 23,
     CONTROL_NONE = 0, CONTROL_HUMAN = 1, CONTROL_CAR = 2, CONTROL_HELI = 3,
     GAME_ROUND = 3, GAME_WORLD = 4, ROUND_START = 1, ROUND_END = 3,
     HUMAN_MASK = 511, TEAM_COUNT = 3, CONNECTION_COLUMNS = 4,
@@ -25,16 +30,15 @@ enum {
 /* Define a menu rectangle and its text. */
 static void menu_label(const char *text, float x, float y, float width, float height, float size, int align)
 {
-    CL_FN(0x5024e0, void (__cdecl *)(const char *, float, float, float, float, float, int, float, float, float, float))(
-        text, x, y, width, height, size, align, 1.0f, 1.0f, 1.0f, 1.0f);
+    createmenubutton(text, x, y, width, height, size, align, 1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 /* Set a menu target and attach its keyboard shortcut. */
 static void menu_value(int *target, int value, int key)
 {
-    CL_FN(0x502b70, void (__cdecl *)(int, ...))(MENU_SET, target, value);
+    setmenuitem(MENU_SET, target, value);
     if (key)
-        CL_FN(0x502b70, void (__cdecl *)(int, ...))(MENU_KEY, key);
+        setmenuitem(MENU_KEY, key);
 }
 
 /* Add the chat control and pause or connection menu. */
@@ -43,16 +47,16 @@ static void input_menu(int *connection)
     int index;
     float x, y;
     if (!cl_data_input_chat) {
-        CL_FN(0x5036d0, void (__cdecl *)(void))();
+        createmenuitemempty();
     } else {
-        menu_label(cl_data_input_label_chat, 60.0f, 580.0f, 512.0f, 20.0f, 16.0f, 0);
-        CL_FN(0x502b70, void (__cdecl *)(int, ...))(MENU_TEXT, cl_data_input_chat_text, CHAT_CAPACITY);
+        menu_label(&cl_data_input_label_chat, 60.0f, 580.0f, 512.0f, 20.0f, 16.0f, 0);
+        setmenuitem(MENU_TEXT, cl_data_input_chat_text, CHAT_CAPACITY);
     }
     if (!sr_game.link_state) {
         menu_label(cl_data_input_label_pause, 0.0f, 0.0f, 96.0f, 24.0f, 16.0f, 0);
         menu_value(&sr_game.link_state, 1, 0);
-        CL_FN(0x502b70, void (__cdecl *)(int, ...))(MENU_HOVER);
-        CL_FN(0x502b70, void (__cdecl *)(int, ...))(MENU_KEY, KEY_ESCAPE);
+        setmenuitem(MENU_HIDDEN);
+        setmenuitem(MENU_KEY, KEY_ESCAPE);
     } else if (!sr_game.connections_menu) {
         menu_label(cl_data_input_label_return, 512.0f, 200.0f, 192.0f, 32.0f, 12.0f, 1);
         menu_value(&sr_game.link_state, 0, KEY_ESCAPE);
@@ -85,7 +89,7 @@ static void input_menu(int *connection)
 static void player_menu_state(Player *player)
 {
     if (!cl_data_audio_input_blocked) {
-        if (input_pressed(KEY_C)) sr_game.unused_257e0 ^= 1;
+        if (input_pressed(KEY_C)) sr_game.map_shown ^= 1;
         if (input_pressed(KEY_TAB))
             cl_data_input_cursor = !cl_data_input_cursor && player->menu != 0;
     }
@@ -108,17 +112,17 @@ static void chat_input(void)
     if (!cl_data_input_chat) {
         if (input_pressed(KEY_RETURN)) {
             cl_data_input_chat_text[0] = '\0';
-            cl_data_audio_menu_exit = 1;
+            cl_data_menu_items[0].pressed = 1;
         }
-        if (cl_data_audio_keys[KEY_T]) cl_data_audio_voice_mode = 1;
-        if (cl_data_audio_keys[KEY_Y]) cl_data_audio_voice_mode = 2;
-        if (cl_data_audio_keys[KEY_U]) cl_data_audio_voice_mode = 0;
+        if (cl_data_keyboard[KEY_T]) cl_data_audio_voice_mode = 1;
+        if (cl_data_keyboard[KEY_Y]) cl_data_audio_voice_mode = 2;
+        if (cl_data_keyboard[KEY_U]) cl_data_audio_voice_mode = 0;
     }
-    if (!cl_data_audio_menu_exit) {
-        if (!cl_data_audio_keys[KEY_RETURN]) {
-            if (cl_data_input_chat && cl_data_input_chat_text[0] && !cl_data_audio_keys[KEY_ESCAPE]) {
+    if (!cl_data_menu_items[0].pressed) {
+        if (!cl_data_keyboard[KEY_RETURN]) {
+            if (cl_data_input_chat && cl_data_input_chat_text[0] && !cl_data_keyboard[KEY_ESCAPE]) {
                 cl_data_input_chat_length = (uint32_t)strlen(cl_data_input_chat_text);
-                CL_FN(0x4d5380, void (__cdecl *)(int, const char *))(
+                player_addaction_chat(
                     sr_data_view, cl_data_input_chat_text);
                 cl_data_input_chat_head = (cl_data_input_chat_head + 1) & CHAT_HISTORY_MASK;
             }
@@ -133,9 +137,9 @@ static void chat_input(void)
 static void spectator_input(void)
 {
     unsigned index, stop;
-    if (sr_game.gametype != GAME_ROUND || sr_game.unused_257dc || cl_data_audio_input_blocked)
+    if (sr_game.gametype != GAME_ROUND || sr_game.death_camera_ticks || cl_data_audio_input_blocked)
         return;
-    if (cl_data_audio_keys[KEY_1]) sr_game.spectator_human = -1;
+    if (cl_data_keyboard[KEY_1]) sr_game.spectator_human = -1;
     if (!input_pressed(KEY_SPACE))
         return;
     stop = sr_game.spectator_human;
@@ -178,19 +182,19 @@ void getinputs(int player_index)
     int connection = -1;
     int running;
     Player *player = player_index == -1 ? NULL : &sr_players[player_index];
-    cl_data_audio_menu_selection = 0;
+    cl_data_menu_item_count = 0;
     input_menu(&connection);
     if (player) player_menu_state(player);
     running = sr_game.link_state != 1;
     if (!running) cl_data_input_cursor = 1;
-    cl_data_input_game_running = running;
+    sr_data_game.relative_mouse = running;
     if (!sr_game.link_state && player && cl_data_input_cursor)
-        CL_FN(0x47e500, void (__cdecl *)(int))(player_index);
-    CL_FN(0x5060d0, void (__cdecl *)(void))();
+        playermenu(player_index);
+    checksystemmessages();
     checkkeyboard();
     if (!cl_data_input_cursor) checkmouserelative();
     else checkmouse();
-    CL_FN(0x501be0, void (__cdecl *)(void))();
+    checkmenuitems();
     if (!sr_game.link_state && !running) cl_data_input_cursor = 0;
     if (!cl_data_input_cursor) {
         if (!cl_data_input_mouse.left) cl_data_input_fire_blocked = 0;
@@ -208,11 +212,11 @@ void getinputs(int player_index)
         sr_data_connection[connection].idle_ticks = CONNECTION_TIMEOUT;
     }
     chat_input();
-    if (cl_data_audio_debug) debug_getinputs();
+    if (sr_data_debugit) debug_getinputs();
     if (!player)
         return;
     if (player->menu_action) {
-        CL_FN(0x4d5490, void (__cdecl *)(int, int, int))(player_index, player->menu, player->menu_action);
+        player_addaction_menu(player_index, player->menu, player->menu_action);
         player->menu_action = 0;
     }
     spectator_input();
@@ -226,8 +230,8 @@ void getinputs(int player_index)
         if (sr_game.gametype == GAME_ROUND && !cl_data_input_cursor) movecamera2(1);
         if (!cl_data_input_cursor && !cl_data_audio_input_blocked) {
             for (key = 0; key < SPECTATOR_SLOT_KEYS; key++)
-                if (cl_data_audio_keys[KEY_1 + key]) player->input_buttons |= INPUT_SLOT_1 << key;
-            if (cl_data_audio_keys[KEY_R]) player->input_buttons |= INPUT_RELOAD;
+                if (cl_data_keyboard[KEY_1 + key]) player->input_buttons |= INPUT_SLOT_1 << key;
+            if (cl_data_keyboard[KEY_R]) player->input_buttons |= INPUT_RELOAD;
         }
     }
     if (player->input_mode == CONTROL_HUMAN) getinputs_human(player_index);

@@ -3,6 +3,10 @@
  * subvulpes.ini:
  *   record_args=1          the thunks of the lifted hooks call sv_record_args
  *   snapshot_after=60      seconds after start: write the .data section to sv_snapshot.bin
+ *                          (0 = no timer). A file snapshot_now.txt next to the exe asks for it at once.
+ *   record_hit_max=20000   calls of one function after which its hook goes (speed)
+ *   snapshot_direct=1      write the snapshot from the game thread, with no copy in memory (it is the
+ *                          fallback when the copy has no memory)
  *   record_imports=1       record the side-effect functions with their import calls (below)
  *
  * sv_args.txt, one line per recorded call (up to RECORD_MAX different calls per function):
@@ -30,7 +34,7 @@
 #include "verify.h"
 
 #define RECORD_MAX 24      /* calls of a tested function (and of a record-only hook) */
-#define RECORD_FUNCS 1024
+#define RECORD_FUNCS 4096      /* functions of a table (the client has more than 1200) */
 #define BLOB 256
 
 static int g_record = -1;
@@ -129,6 +133,12 @@ typedef struct Focus {
 static Focus *g_focus;
 static int g_nfocus, g_focus_loaded;
 static int g_diff_max = 32, g_rot_sec = 180, g_rot_count = 15, g_rot_window = 3, g_rot_extra = 8;
+/* A function that runs very often with the same arguments (a vector helper that always gets the
+ * same two pointers) never reaches its limit of different calls. Its hook then stays and slows
+ * the server. After g_hit_max calls of any kind the hook goes, as for a tested function. */
+static int g_hit_max = 20000;
+static int g_untested_max = 100;       /* distinct calls kept of a function with no recording yet */
+static int g_hits[RECORD_FUNCS];       /* calls that reached the recorder, per function */
 static long long g_total_max = 200ll << 20;
 static int g_extra[RECORD_FUNCS];       /* rotation calls recorded per function */
 static uint32_t g_tested[RECORD_FUNCS];  /* tested functions seen (rotation list) */
@@ -153,6 +163,8 @@ static void load_focus(void)
     g_rot_count = sv_config_int("record_rotate_count", 15);
     g_rot_window = sv_config_int("record_rotate_window", 3);
     g_rot_extra = sv_config_int("record_rotate_extra", 8);
+    g_hit_max = sv_config_int("record_hit_max", 20000);
+    g_untested_max = sv_config_int("record_untested_max", 100);
     g_total_max = (long long)sv_config_int("record_total_mb", 200) << 20;
     if (g_rot_count > 64)
         g_rot_count = 64;
@@ -248,15 +260,15 @@ void sv_record_args(uint32_t rva, int index, const uint32_t *args, int ndw)
      * removal (the verifier needs the hooks). */
     if (!sv_original_only())
         limit = RECORD_MAX;
-    else if (cls == CLS_UNTESTED)
-        limit = 1 << 30;
-    else if (cls == CLS_DIFF && g_count[index] < g_diff_max)
+    else if (cls == CLS_UNTESTED && g_count[index] < g_untested_max && ++g_hits[index] <= g_hit_max)
+        limit = g_untested_max;
+    else if (cls == CLS_DIFF && g_count[index] < g_diff_max && ++g_hits[index] <= g_hit_max)
         limit = g_diff_max;
     else if (in_rotation(rva) && g_extra[index] < g_rot_extra)
         limit = g_count[index] + 1;
     else
         limit = 0;
-    if (sv_original_only() && cls != CLS_UNTESTED && limit == 0) {
+    if (sv_original_only() && limit == 0) {
         /* A tested function (or a diff function with its calls): no hook outside the
          * rotation. Remember it for the rotation. */
         for (k = 0; k < g_ntested && g_tested[k] != rva; k++)
@@ -269,8 +281,12 @@ void sv_record_args(uint32_t rva, int index, const uint32_t *args, int ndw)
             drop_hook(rva);
         return;
     }
-    if (g_count[index] >= limit || args_full())
+    if (g_count[index] >= limit || args_full()) {
+        /* Enough calls of this function: the hook goes, so the game runs it at full speed. */
+        if (sv_original_only() && g_count[index] >= limit && (g_snap_done || rotation_runs()))
+            drop_hook(rva);
         return;
+    }
     h = hash_args(args, ndw);
     for (k = 0; k < g_count[index]; k++)
         if (g_seen[index][k] == h)
@@ -450,6 +466,8 @@ void sv_rec_begin(uint32_t rva, const uint32_t *args, int ndw)
         if (g_rec_every < 1)
             g_rec_every = 1;
     }
+    if (d == 0)
+        sv_force_check();
     if (g_rec_trace)
         sv_log("rec begin %x depth %d", rva, t_depth);
     if (d < RET_MAX)
@@ -627,12 +645,40 @@ void sv_ev_end(void)
 typedef struct SnapBuf {
     uint8_t *data;
     size_t len;
+    /* Streaming mode (file is set): data is a small window that goes to the file when it is full.
+     * It is the way out when the address space has no room for the whole copy (a 32 bit client). */
+    HANDLE file;
+    size_t cap, written;
+    int failed;
 } SnapBuf;
+
+static void snap_flush(SnapBuf *b)
+{
+    DWORD wrote = 0;
+    if (!b->file || !b->len)
+        return;
+    if (!WriteFile(b->file, b->data, (DWORD)b->len, &wrote, NULL) || wrote != b->len)
+        b->failed = 1;
+    b->written += b->len;
+    b->len = 0;
+}
 
 static void snap_put(SnapBuf *b, const void *p, size_t n)
 {
-    memcpy(b->data + b->len, p, n);
-    b->len += n;
+    if (!b->file) {
+        memcpy(b->data + b->len, p, n);
+        b->len += n;
+        return;
+    }
+    while (n) {
+        size_t part = b->cap - b->len < n ? b->cap - b->len : n;
+        memcpy(b->data + b->len, p, part);
+        b->len += part;
+        p = (const uint8_t *)p + part;
+        n -= part;
+        if (b->len == b->cap)
+            snap_flush(b);
+    }
 }
 
 static DWORD WINAPI snapshot_writer(LPVOID arg)
@@ -664,6 +710,20 @@ static DWORD WINAPI snapshot_writer(LPVOID arg)
     return 0;
 }
 
+/* The file snapshot_now.txt next to the exe asks for the snapshot at once. The check runs once
+ * each second and deletes the file, so one file gives one snapshot. */
+static int snapshot_requested(void)
+{
+    static DWORD last;
+    DWORD now = GetTickCount();
+    char path[MAX_PATH];
+    if (now - last < 1000u)
+        return 0;
+    last = now;
+    exe_path(path, sizeof path, "snapshot_now.txt");
+    return DeleteFileA(path) != 0;
+}
+
 void sv_snapshot_check(void)
 {
     static int after = -1, done;
@@ -687,13 +747,16 @@ void sv_snapshot_check(void)
     if (after < 0) {
         after = sv_config_int("snapshot_after", 0);
         start = GetTickCount();
-        if (after <= 0) {
-            done = g_snap_done = 1;
-            return;
-        }
+        /* No timer: the hooks need no wait for the snapshot, and only the file can ask for it. */
+        if (after <= 0)
+            g_snap_done = 1;
     }
-    if (GetTickCount() - start < (DWORD)after * 1000u || sv_verify_busy())
+    if (sv_verify_busy())
         return;
+    if (after <= 0 || GetTickCount() - start < (DWORD)after * 1000u) {
+        if (!snapshot_requested())
+            return;
+    }
     done = g_snap_done = 1;
     if (!sv_verify_data(&data, &size))
         return;
@@ -735,9 +798,27 @@ void sv_snapshot_check(void)
     }
 
     /* Pass 2: copy. The buffer is allocated after the region list, so it is not in it. */
-    b = malloc(sizeof *b);
-    if (b)
+    b = calloc(1, sizeof *b);
+    if (b && !sv_config_int("snapshot_direct", 0))
         b->data = VirtualAlloc(NULL, total, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (b && !b->data) {
+        /* No room for the whole copy: write to the file from the game thread with a small
+         * buffer. The game stops for the time of the write. */
+        char path[MAX_PATH];
+        sv_log("snapshot: no memory for a %u MB copy, writing the file directly (the game waits)",
+               (unsigned)(total >> 20));
+        out_path(path, sizeof path, "sv_snapshot.bin");
+        b->cap = 4u << 20;
+        b->data = VirtualAlloc(NULL, b->cap, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        b->file = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (!b->data || b->file == INVALID_HANDLE_VALUE) {
+            if (b->data)
+                VirtualFree(b->data, 0, MEM_RELEASE);
+            if (b->file != INVALID_HANDLE_VALUE)
+                CloseHandle(b->file);
+            b->data = NULL;
+        }
+    }
     if (!b || !b->data) {
         sv_log("ERROR snapshot: no memory for a %u MB copy", (unsigned)(total >> 20));
         free(b);
@@ -745,7 +826,6 @@ void sv_snapshot_check(void)
         free(regions);
         return;
     }
-    b->len = 0;
     snap_put(b, &magic, 4);
     snap_put(b, &base, 4);
     snap_put(b, &data_rva, 4);
@@ -753,14 +833,15 @@ void sv_snapshot_check(void)
     snap_put(b, &cw, 2);
     for (page = 0; page < npages; page++) {
         if (used[page]) {
-            uint32_t idx = (uint32_t)page;
+            uint32_t idx = (uint32_t)page, w[1024];
             snap_put(b, &idx, 4);
-            snap_put(b, data + page * 4096, 4096);
             if (sv_record_code) {
-                uint32_t *w = (uint32_t *)(b->data + b->len - 4096);
                 int k;
                 for (k = 0; k < 1024; k++)
-                    w[k] = sv_record_code(w[k]);
+                    w[k] = sv_record_code(((const uint32_t *)(data + page * 4096))[k]);
+                snap_put(b, w, 4096);
+            } else {
+                snap_put(b, data + page * 4096, 4096);
             }
         }
     }
@@ -774,6 +855,18 @@ void sv_snapshot_check(void)
     }
     free(used);
     free(regions);
+    if (b->file) {
+        snap_flush(b);
+        CloseHandle(b->file);
+        if (b->failed)
+            sv_log("ERROR snapshot: the write to sv_snapshot.bin failed (error %lu)", GetLastError());
+        else
+            sv_log("snapshot of .data written to sv_snapshot.bin (%u MB, direct write in %lu ms)",
+                   (unsigned)(b->written >> 20), GetTickCount() - t0);
+        VirtualFree(b->data, 0, MEM_RELEASE);
+        free(b);
+        return;
+    }
     sv_log("snapshot: copied in %lu ms (%u KB of heap regions), writing on a thread", GetTickCount() - t0,
            heap / 1024);
     th = CreateThread(NULL, 0, snapshot_writer, b, 0, NULL);

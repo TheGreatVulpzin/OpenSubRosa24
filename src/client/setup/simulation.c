@@ -7,16 +7,27 @@
  * receives the state of the server. A host runs the server tick itself.
  */
 #include "setup/simulation.h"
+#include "setup/physics.h"
+#include "setup/events.h"
 
 #include <stdint.h>
 
 #include "client.h"
+#include "render/sprite_pool.h"
 #include "render/sprites.h"
 #include "render/lists.h"
 #include "render/sprite_models.h"
 #include "sr_runtime.h"
+#include "bullets.h"
+#include "input/camera.h"
+#include "input/dispatch.h"
+#include "logic.h"
+#include "player.h"
+#include "server.h"
+#include "setup/interpolation.h"
+#include "setup/send.h"
 
-void *sr_import(const char *dll, const char *name);
+#include "system_libs.h"
 
 #define g_game sr_data_game
 #define g_server sr_data_server
@@ -27,31 +38,11 @@ void *sr_import(const char *dll, const char *name);
 #define g_debugit sr_data_debugit
 #define g_world sr_data_game_world
 #define g_area sr_data_area_sector
-#define g_state cl_data_game_state
-#define g_view cl_data_view_player
+#define g_state sr_data_game.state
+#define g_view cl_data_audio_camera.player
 #define g_keyboard cl_data_keyboard
 #define g_prevkeyboard cl_data_prevkeyboard
 #define g_messages cl_data_chatmessage
-
-/* Game functions of other files. */
-#define getinputs CL_FN(0x490bf0, void(__cdecl *)(int player))
-#define movecamera CL_FN(0x47d0e0, void(__cdecl *)(int mode))
-#define resetgame CL_FN(0x479ad0, void(__cdecl *)(void))
-#define clientsend CL_FN(0x468030, void(__cdecl *)(void))
-#define clientrecv CL_FN(0x4676d0, void(__cdecl *)(void))
-#define humansimulationclient CL_FN(0x4896d0, void(__cdecl *)(void))
-#define itemsimulationclient CL_FN(0x499500, void(__cdecl *)(void))
-#define playerai CL_FN(0x4348d0, void(__cdecl *)(int player))
-#define servercycle CL_FN(0x4df550, void(__cdecl *)(void))
-#define serverrecv CL_FN(0x4df6a0, void(__cdecl *)(void))
-#define playersimulation CL_FN(0x4d4b80, void(__cdecl *)(void))
-#define physicssimulation CL_FN(0x4d4700, void(__cdecl *)(void))
-#define logicsimulation CL_FN(0x4a3940, void(__cdecl *)(void))
-#define serversend CL_FN(0x4deb20, void(__cdecl *)(void))
-#define bulletsimulation CL_FN(0x4646b0, void(__cdecl *)(void))
-#define eventsimulation CL_FN(0x4704b0, void(__cdecl *)(void))
-#define timetolive_records CL_FN(0x4645e0, void(__cdecl *)(void))
-#define bullettimetolive CL_FN(0x4e26a0, void(__cdecl *)(void))
 
 /* SDL scancodes of the keys. */
 enum {
@@ -113,11 +104,7 @@ static void copy_bits(float *to, const float *from)
 
 static unsigned ticks_now(void)
 {
-    static unsigned(__cdecl * get_ticks)(void);
-
-    if (!get_ticks)
-        *(void **)&get_ticks = sr_import("SDL2.DLL", "SDL_GetTicks");
-    return get_ticks();
+    return SDL_GetTicks();
 }
 
 /* The display keys: voice on and off, hide the display, the gain of the microphone, restart
@@ -125,26 +112,26 @@ static unsigned ticks_now(void)
 static void read_display_keys(void)
 {
     if (g_debugit == 0 ? key_pressed(KEY_F1) : key_pressed(KEY_EQUALS))
-        cl_data_voice_on ^= 1;
+        sr_data_option.help ^= 1;
     if (key_pressed(KEY_F4))
-        cl_data_hide_hud ^= 1;
+        sr_data_game.hide_hud ^= 1;
     if (key_pressed(KEY_PAGE_UP)) {
-        cl_data_mic_gain_percent += MIC_GAIN_STEP;
-        if (cl_data_mic_gain_percent > MIC_GAIN_MAX)
-            cl_data_mic_gain_percent = MIC_GAIN_MAX;
-        cl_data_mic_text_timer = MIC_TEXT_SECONDS;
+        sr_data_option.voiceboost += MIC_GAIN_STEP;
+        if (sr_data_option.voiceboost > MIC_GAIN_MAX)
+            sr_data_option.voiceboost = MIC_GAIN_MAX;
+        sr_data_game.mic_text_timer = MIC_TEXT_SECONDS;
     }
     if (key_pressed(KEY_PAGE_DOWN)) {
-        cl_data_mic_gain_percent -= MIC_GAIN_STEP;
-        if (cl_data_mic_gain_percent < MIC_GAIN_MIN)
-            cl_data_mic_gain_percent = MIC_GAIN_MIN;
-        cl_data_mic_text_timer = MIC_TEXT_SECONDS;
+        sr_data_option.voiceboost -= MIC_GAIN_STEP;
+        if (sr_data_option.voiceboost < MIC_GAIN_MIN)
+            sr_data_option.voiceboost = MIC_GAIN_MIN;
+        sr_data_game.mic_text_timer = MIC_TEXT_SECONDS;
     }
-    cl_data_audio_voice_gain = (float)((float)cl_data_mic_gain_percent / 100.0);
-    if (cl_data_audio_voice_gain < 0.125)
-        cl_data_audio_voice_gain = 0.125f;
-    if (4.0 < cl_data_audio_voice_gain)
-        cl_data_audio_voice_gain = 4.0f;
+    sr_data_option.voiceboost_scale = (float)((float)sr_data_option.voiceboost / 100.0);
+    if (sr_data_option.voiceboost_scale < 0.125)
+        sr_data_option.voiceboost_scale = 0.125f;
+    if (4.0 < sr_data_option.voiceboost_scale)
+        sr_data_option.voiceboost_scale = 4.0f;
     if (g_server.active != 0 && key_pressed(KEY_F5))
         resetgame();
 }
@@ -191,13 +178,13 @@ static void host_tick(void)
         physicssimulation();
     logicsimulation();
     serversend();
-    cl_data_game_tick++;
+    sr_data_game.ticks++;
 }
 
 /* The lights of every intersection by the tick of the host: the sides take turns. */
 static void set_traffic_lights(void)
 {
-    unsigned phase = cl_data_game_tick & LIGHT_CYCLE_MASK;
+    unsigned phase = sr_data_game.ticks & LIGHT_CYCLE_MASK;
     int a, b, i;
 
     if (phase < LIGHT_PHASE_ENDS_A) {
@@ -229,26 +216,26 @@ static void update_effects(void)
     if (g_view != -1 && g_player[g_view].human_id != -1)
         viewed = &g_human[g_player[g_view].human_id];
     if (viewed == 0) {
-        cl_data_last_health = 0;
+        sr_data_game.last_health = 0;
     } else {
-        if (viewed->health < cl_data_last_health)
-            cl_data_damage_flash = 1.0f;
-        cl_data_last_health = viewed->health;
+        if (viewed->health < sr_data_game.last_health)
+            sr_data_game.damage_flash = 1.0f;
+        sr_data_game.last_health = viewed->health;
     }
-    if (cl_data_damage_flash <= 0.0625)
-        cl_data_damage_flash = 0.0f;
+    if (sr_data_game.damage_flash <= 0.0625)
+        sr_data_game.damage_flash = 0.0f;
     else
-        cl_data_damage_flash = (float)(cl_data_damage_flash - 0.0625);
+        sr_data_game.damage_flash = (float)(sr_data_game.damage_flash - 0.0625);
     if (viewed == 0 || 0 < viewed->health || g_state != STATE_RUNNING)
-        cl_data_death_fade = 0.0f;
-    else if (viewed->health < -4 || cl_data_death_fade < 0.75)
-        cl_data_death_fade = (float)(cl_data_death_fade + 0.004166666883975267);
-    if (1.0 < cl_data_death_fade)
-        cl_data_death_fade = 1.0f;
-    if (cl_data_mic_text_timer <= 0.0)
-        cl_data_mic_text_timer = 0.0f;
+        sr_data_game.death_fade = 0.0f;
+    else if (viewed->health < -4 || sr_data_game.death_fade < 0.75)
+        sr_data_game.death_fade = (float)(sr_data_game.death_fade + 0.004166666883975267);
+    if (1.0 < sr_data_game.death_fade)
+        sr_data_game.death_fade = 1.0f;
+    if (sr_data_game.mic_text_timer <= 0.0)
+        sr_data_game.mic_text_timer = 0.0f;
     else
-        cl_data_mic_text_timer = (float)(cl_data_mic_text_timer - 0.01666666753590107);
+        sr_data_game.mic_text_timer = (float)(sr_data_game.mic_text_timer - 0.01666666753590107);
 }
 
 /* The light angles: gametype 4 follows the clock. With the debug flag on, [ and ] turn the
@@ -256,21 +243,21 @@ static void update_effects(void)
 static void update_light_angles(void)
 {
     if (g_game.gametype == GAMETYPE_DAY_CYCLE) {
-        cl_data_light_angle_a = (float)(((float)g_world.clock * 3.14159265359) / 2592000.0 + 3.14159265359);
-        cl_data_light_angle_b = 0.5f;
+        sr_data_game.start_angle_a = (float)(((float)g_world.clock * 3.14159265359) / 2592000.0 + 3.14159265359);
+        sr_data_game.start_angle_b = 0.5f;
     }
     if (g_debugit == 0)
         return;
     if (g_keyboard[KEY_LEFT_SHIFT] == 0) {
         if (g_keyboard[KEY_LEFT_BRACKET] != 0)
-            cl_data_light_angle_a = (float)(cl_data_light_angle_a - 0.0078125);
+            sr_data_game.start_angle_a = (float)(sr_data_game.start_angle_a - 0.0078125);
         if (g_keyboard[KEY_RIGHT_BRACKET] != 0)
-            cl_data_light_angle_a = (float)(cl_data_light_angle_a + 0.0078125);
+            sr_data_game.start_angle_a = (float)(sr_data_game.start_angle_a + 0.0078125);
     } else {
         if (g_keyboard[KEY_LEFT_BRACKET] != 0)
-            cl_data_light_angle_b = (float)(cl_data_light_angle_b - 0.024543692606171875);
+            sr_data_game.start_angle_b = (float)(sr_data_game.start_angle_b - 0.024543692606171875);
         if (g_keyboard[KEY_RIGHT_BRACKET] != 0)
-            cl_data_light_angle_b = (float)(cl_data_light_angle_b + 0.024543692606171875);
+            sr_data_game.start_angle_b = (float)(sr_data_game.start_angle_b + 0.024543692606171875);
     }
     if (g_keyboard[KEY_LEFT_BRACKET] != 0 || g_keyboard[KEY_RIGHT_BRACKET] != 0)
         render_buildareasectorshadow();
@@ -280,7 +267,7 @@ static void update_light_angles(void)
 static void simulate(void)
 {
     g_debug.num_lines = 0;
-    cl_data_debug_extra_count = 0;
+    sr_data_debug.sphere_count = 0;
     if (g_server.active == 0) {
         clientsend();
         clientrecv();
@@ -292,16 +279,16 @@ static void simulate(void)
     } else {
         host_tick();
     }
-    cl_data_sim_ticks++;
+    sr_data_area_sector.sim_ticks++;
     if (SIMULATING(g_state))
         bulletsimulation();
-    eventsimulation();
+    client_eventsimulation();
     if (SIMULATING(g_state)) {
         spritesimulation();
         sprite_model_simulation();
         tiremark_simulation();
-        timetolive_records();
         bullettimetolive();
+        spritetimetolive();
         if (g_server.active == 0)
             set_traffic_lights();
         selectnearitem();
@@ -314,46 +301,46 @@ static void record_frame_time(void)
 {
     int i;
 
-    cl_data_frame_times[cl_data_frame_time_index] = (int)(ticks_now() - cl_data_tick_start_ms);
-    cl_data_frame_time_index = (cl_data_frame_time_index + 1) & (NUM_FRAME_TIMES - 1);
-    cl_data_frame_time_average = 0.0f;
+    sr_data_debug.frame_times[sr_data_debug.frame_time_index] = (int)(ticks_now() - sr_data_debug.tick_start_ms);
+    sr_data_debug.frame_time_index = (sr_data_debug.frame_time_index + 1) & (NUM_FRAME_TIMES - 1);
+    sr_data_debug.frame_time_average = 0.0f;
     for (i = 0; i < NUM_FRAME_TIMES; i++)
-        cl_data_frame_time_average = (float)((float)cl_data_frame_times[i] + cl_data_frame_time_average);
-    cl_data_frame_time_average = (float)(cl_data_frame_time_average / 32.0);
+        sr_data_debug.frame_time_average = (float)((float)sr_data_debug.frame_times[i] + sr_data_debug.frame_time_average);
+    sr_data_debug.frame_time_average = (float)(sr_data_debug.frame_time_average / 32.0);
 }
 
 /* Run one tick when its time has come. The result is 1 when it ran and 0 when it is too
  * early. With allow_input, the keys and the camera of the viewer update first. */
 int __cdecl checksimulation(int allow_input)
 {
-    unsigned interval = cl_data_slow_tick != 0 ? SLOW_TICK_MS : TICK_MS;
+    unsigned interval = sr_data_game.slow_tick != 0 ? SLOW_TICK_MS : TICK_MS;
     unsigned now = ticks_now();
     int i;
 
-    if (now - cl_data_last_tick_ms < interval)
+    if (now - sr_data_game.last_tick_ms < interval)
         return 0;
-    if (now - cl_data_last_tick_ms < MAX_LATE_MS)
-        now = cl_data_last_tick_ms + interval;
-    cl_data_last_tick_ms = now;
-    cl_data_tick_start_ms = ticks_now();
+    if (now - sr_data_game.last_tick_ms < MAX_LATE_MS)
+        now = sr_data_game.last_tick_ms + interval;
+    sr_data_game.last_tick_ms = now;
+    sr_data_debug.tick_start_ms = ticks_now();
     if (allow_input != 0) {
         getinputs(g_view);
         if (g_view == -1)
             movecamera(0);
         read_display_keys();
     }
-    if (cl_data_step_once != 0)
-        cl_data_paused = 0;
-    if (cl_data_paused == 0)
+    if (sr_data_game.step_once != 0)
+        sr_data_game.paused = 0;
+    if (sr_data_game.paused == 0)
         simulate();
     for (i = 0; i < NUM_MESSAGES; i++) {
         if (0 < g_messages[i].timer)
             g_messages[i].timer--;
     }
     update_light_angles();
-    if (cl_data_step_once != 0) {
-        cl_data_paused = 1;
-        cl_data_step_once = 0;
+    if (sr_data_game.step_once != 0) {
+        sr_data_game.paused = 1;
+        sr_data_game.step_once = 0;
     }
     record_frame_time();
     return 1;

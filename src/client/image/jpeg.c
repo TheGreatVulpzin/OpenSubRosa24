@@ -67,10 +67,23 @@ int at_eof(ImageReader *reader)
     return reader->file ? image_eof(reader) : reader->cursor >= reader->end;
 }
 
-/* Read the pending marker or the next marker byte. */
-static unsigned jpeg_marker(JpegImage *image)
+/* Read the pending marker, or the next marker. A byte that is not 0xff gives 0xff (no marker).
+ * Repeated 0xff bytes before a marker are skipped. */
+uint8_t get_marker(JpegImage *image)
 {
-    return (uint8_t)CL_FN(0x402280, char(__cdecl *)(JpegImage *))(image);
+    uint8_t byte;
+
+    if (image->marker != 0xff) {
+        byte = image->marker;
+        image->marker = 0xff;
+        return byte;
+    }
+    byte = (uint8_t)stbi_get8(&image->reader);
+    if (byte != 0xff)
+        return 0xff;
+    while (byte == 0xff)
+        byte = (uint8_t)stbi_get8(&image->reader);
+    return byte;
 }
 
 /* Empty the entropy buffer and clear the DC predictors of the first three components. The
@@ -92,9 +105,9 @@ void __cdecl reset(JpegImage *image)
 void grow_buffer_unsafe(JpegImage *image)
 {
     do {
-        unsigned value = image->no_more ? 0 : image_get8(&image->reader);
+        unsigned value = image->no_more ? 0 : stbi_get8(&image->reader);
         if (value == JPEG_NO_MARKER) {
-            unsigned marker = image_get8(&image->reader);
+            unsigned marker = stbi_get8(&image->reader);
             if (marker) {
                 image->marker = (uint8_t)marker;
                 image->no_more = 1;
@@ -281,34 +294,34 @@ unsigned process_marker(JpegImage *image, int marker)
     case JPEG_SOF2: return image_fail(JPEG_ERROR_PROGRESSIVE);
     case JPEG_NO_MARKER: return image_fail(JPEG_ERROR_MARKER);
     case JPEG_DRI:
-        if (image_get16(reader) != 4)
+        if (stbi_get16(reader) != 4)
             return image_fail(JPEG_ERROR_RESTART_LENGTH);
-        image->restart_interval = image_get16(reader);
+        image->restart_interval = stbi_get16(reader);
         return 1;
     case JPEG_DQT:
-        remaining = image_get16(reader) - 2;
+        remaining = stbi_get16(reader) - 2;
         while (remaining > 0) {
-            header = image_get8(reader);
+            header = stbi_get8(reader);
             if (header >> 4)
                 return image_fail(JPEG_ERROR_QUANTIZATION_DEPTH);
             table = header & 15;
             if (table > 3)
                 return image_fail(JPEG_ERROR_QUANTIZATION_TABLE);
             for (index = 0; index < JPEG_COEFFICIENTS; index++)
-                image->dequantize[table * JPEG_COEFFICIENTS + jpeg_zigzag[index]] = (uint8_t)image_get8(reader);
+                image->dequantize[table * JPEG_COEFFICIENTS + jpeg_zigzag[index]] = (uint8_t)stbi_get8(reader);
             remaining -= JPEG_COEFFICIENTS + 1;
         }
         return remaining == 0;
     case JPEG_DHT:
-        remaining = image_get16(reader) - 2;
+        remaining = stbi_get16(reader) - 2;
         while (remaining > 0) {
-            header = image_get8(reader);
+            header = stbi_get8(reader);
             table = header & 15;
             if ((header >> 4) > 1 || table > 3)
                 return image_fail(JPEG_ERROR_HUFFMAN_HEADER);
             count = 0;
             for (index = 0; index < JPEG_CODE_BITS; index++) {
-                counts[index] = image_get8(reader);
+                counts[index] = stbi_get8(reader);
                 count += counts[index];
             }
             remaining -= JPEG_CODE_BITS + 1;
@@ -316,15 +329,15 @@ unsigned process_marker(JpegImage *image, int marker)
             if (!build_huffman(codes, counts))
                 return 0;
             for (index = 0; index < count; index++)
-                codes->value[index] = (uint8_t)image_get8(reader);
+                codes->value[index] = (uint8_t)stbi_get8(reader);
             remaining -= count;
         }
         return remaining == 0;
     default:
         if ((marker < JPEG_APP0 || marker > JPEG_APP15) && marker != JPEG_COMMENT)
             return 0;
-        remaining = image_get16(reader);
-        image_skip(reader, remaining - 2);
+        remaining = stbi_get16(reader);
+        stbi_skip(reader, remaining - 2);
         return 1;
     }
 }
@@ -333,15 +346,15 @@ unsigned process_marker(JpegImage *image, int marker)
 int process_scan_header(JpegImage *image)
 {
     ImageReader *reader = &image->reader;
-    int length = image_get16(reader), index, component, id, selector;
-    image->scan_components = image_get8(reader);
+    int length = stbi_get16(reader), index, component, id, selector;
+    image->scan_components = stbi_get8(reader);
     if (image->scan_components < 1 || image->scan_components > 4 || image->scan_components > reader->channels)
         return image_fail(JPEG_ERROR_SCAN_COMPONENTS);
     if (length != image->scan_components * 2 + 6)
         return image_fail(JPEG_ERROR_SCAN_LENGTH);
     for (index = 0; index < image->scan_components; index++) {
-        id = image_get8(reader);
-        selector = image_get8(reader);
+        id = stbi_get8(reader);
+        selector = stbi_get8(reader);
         for (component = 0; component < reader->channels && image->component[component].id != id; component++)
             ;
         if (component == reader->channels)
@@ -354,10 +367,10 @@ int process_scan_header(JpegImage *image)
             return image_fail(JPEG_ERROR_AC_TABLE);
         image->order[index] = component;
     }
-    if (image_get8(reader))
+    if (stbi_get8(reader))
         return image_fail(JPEG_ERROR_SPECTRAL_START);
-    image_get8(reader);
-    if (image_get8(reader))
+    stbi_get8(reader);
+    if (stbi_get8(reader))
         return image_fail(JPEG_ERROR_SUCCESSIVE_BITS);
     return 1;
 }
@@ -366,18 +379,18 @@ int process_scan_header(JpegImage *image)
 int process_frame_header(JpegImage *image, int scan)
 {
     ImageReader *reader = &image->reader;
-    int length = image_get16(reader), component, sampling, hmax = 1, vmax = 1;
+    int length = stbi_get16(reader), component, sampling, hmax = 1, vmax = 1;
     if (length < 11)
         return image_fail(JPEG_ERROR_FRAME_MINIMUM);
-    if (image_get8(reader) != 8)
+    if (stbi_get8(reader) != 8)
         return image_fail(JPEG_ERROR_DEPTH);
-    reader->height = image_get16(reader);
+    reader->height = stbi_get16(reader);
     if (!reader->height)
         return image_fail(JPEG_ERROR_HEIGHT);
-    reader->width = image_get16(reader);
+    reader->width = stbi_get16(reader);
     if (!reader->width)
         return image_fail(JPEG_ERROR_WIDTH);
-    sampling = image_get8(reader);
+    sampling = stbi_get8(reader);
     if (sampling != 1 && sampling != 3)
         return image_fail(JPEG_ERROR_COMPONENT_COUNT);
     reader->channels = sampling;
@@ -389,17 +402,17 @@ int process_frame_header(JpegImage *image, int scan)
         return image_fail(JPEG_ERROR_FRAME_LENGTH);
     for (component = 0; component < reader->channels; component++) {
         JpegComponent *part = &image->component[component];
-        part->id = image_get8(reader);
+        part->id = stbi_get8(reader);
         if (part->id != component && part->id != component + 1)
             return image_fail(JPEG_ERROR_COMPONENT_ID);
-        sampling = image_get8(reader);
+        sampling = stbi_get8(reader);
         part->h = sampling >> 4;
         if (!part->h || part->h > 4)
             return image_fail(JPEG_ERROR_HORIZONTAL_SAMPLING);
         part->v = sampling & 15;
         if (!part->v || part->v > 4)
             return image_fail(JPEG_ERROR_VERTICAL_SAMPLING);
-        part->quantization = image_get8(reader);
+        part->quantization = stbi_get8(reader);
         if (part->quantization > 3)
             return image_fail(JPEG_ERROR_QUANTIZATION_INDEX);
     }
@@ -444,19 +457,19 @@ int decode_jpeg_header(JpegImage *image, int scan)
 {
     unsigned marker;
     image->marker = JPEG_NO_MARKER;
-    if (jpeg_marker(image) != JPEG_SOI)
+    if (get_marker(image) != JPEG_SOI)
         return image_fail(JPEG_ERROR_START);
     if (scan == 1)
         return 1;
-    marker = jpeg_marker(image);
+    marker = get_marker(image);
     while (marker != JPEG_SOF0 && marker != JPEG_SOF1) {
         if (!process_marker(image, marker))
             return 0;
-        marker = jpeg_marker(image);
+        marker = get_marker(image);
         while (marker == JPEG_NO_MARKER) {
             if (at_eof(&image->reader))
                 return image_fail(JPEG_ERROR_FRAME);
-            marker = jpeg_marker(image);
+            marker = get_marker(image);
         }
     }
     return process_frame_header(image, scan) != 0;
@@ -529,7 +542,7 @@ int decode_jpeg_image(JpegImage *image)
     image->restart_interval = 0;
     if (!decode_jpeg_header(image, 0))
         return 0;
-    marker = jpeg_marker(image);
+    marker = get_marker(image);
     while (marker != JPEG_EOI) {
         if (marker == JPEG_SOS) {
             if (!process_scan_header(image) || !parse_entropy_coded_data(image))
@@ -537,7 +550,7 @@ int decode_jpeg_image(JpegImage *image)
         } else if (!process_marker(image, marker)) {
             return 0;
         }
-        marker = jpeg_marker(image);
+        marker = get_marker(image);
     }
     return 1;
 }
@@ -572,4 +585,198 @@ void cleanup_jpeg(JpegImage *image)
             part->line = NULL;
         }
     }
+}
+
+enum { JPEG_ERROR_REQUEST = 0x111500, JPEG_ERROR_LINE_MEMORY = 0x111510, JPEG_ERROR_OUTPUT_MEMORY = 0x11151c, JPEG_MAX_PARTS = 4 };
+
+/* Return the line the next row is made of: no change. */
+uint8_t *resample_row_1(uint8_t *output, uint8_t *near_row, uint8_t *far_row, int width, int step)
+{
+    (void)output;
+    (void)far_row;
+    (void)width;
+    (void)step;
+    return near_row;
+}
+
+/* Make two rows from one by weights of 3 and 1 between the near and the far row. */
+uint8_t *resample_row_v_2(uint8_t *output, uint8_t *near_row, uint8_t *far_row, int width, int step)
+{
+    int index;
+
+    (void)step;
+    for (index = 0; index < width; ++index)
+        output[index] = (uint8_t)((3 * near_row[index] + far_row[index] + 2) >> 2);
+    return output;
+}
+
+/* Make two samples from one along the row. A row of one sample gives the sample twice. */
+uint8_t *resample_row_h_2(uint8_t *output, uint8_t *near_row, uint8_t *far_row, int width, int step)
+{
+    int index;
+    uint8_t *input = near_row;
+
+    (void)far_row;
+    (void)step;
+    if (width == 1) {
+        output[0] = output[1] = input[0];
+        return output;
+    }
+    output[0] = input[0];
+    output[1] = (uint8_t)((input[0] * 3 + input[1] + 2) >> 2);
+    for (index = 1; index < width - 1; ++index) {
+        int base = 3 * input[index] + 2;
+        output[index * 2 + 0] = (uint8_t)((base + input[index - 1]) >> 2);
+        output[index * 2 + 1] = (uint8_t)((base + input[index + 1]) >> 2);
+    }
+    output[index * 2 + 0] = (uint8_t)((input[width - 2] * 3 + input[width - 1] + 2) >> 2);
+    output[index * 2 + 1] = input[width - 1];
+    return output;
+}
+
+/* Make 2 by 2 samples from one, with weights from the near row, the far row and the neighbors. */
+uint8_t *resample_row_hv_2(uint8_t *output, uint8_t *near_row, uint8_t *far_row, int width, int step)
+{
+    int index, previous, current;
+
+    (void)step;
+    if (width == 1) {
+        output[0] = output[1] = (uint8_t)((3 * near_row[0] + far_row[0] + 2) >> 2);
+        return output;
+    }
+    current = 3 * near_row[0] + far_row[0];
+    output[0] = (uint8_t)((current + 2) >> 2);
+    for (index = 1; index < width; ++index) {
+        previous = current;
+        current = 3 * near_row[index] + far_row[index];
+        output[index * 2 - 1] = (uint8_t)((3 * previous + current + 8) >> 4);
+        output[index * 2] = (uint8_t)((3 * current + previous + 8) >> 4);
+    }
+    output[width * 2 - 1] = (uint8_t)((current + 2) >> 2);
+    return output;
+}
+
+/* Repeat each sample step times. */
+uint8_t *resample_row_generic(uint8_t *output, uint8_t *near_row, uint8_t *far_row, int width, int step)
+{
+    int index, repeat;
+
+    (void)far_row;
+    for (index = 0; index < width; ++index)
+        for (repeat = 0; repeat < step; ++repeat)
+            output[index * step + repeat] = near_row[index];
+    return output;
+}
+
+typedef struct JpegResample {
+    uint8_t *(*resample)(uint8_t *, uint8_t *, uint8_t *, int, int);
+    uint8_t *line0;
+    uint8_t *line1;
+    int hs, vs;
+    int w_lores;
+    int ystep;
+    int ypos;
+} JpegResample;
+
+/* Decode the frame, then upsample each component and convert the colors. The result has the
+ * requested channels, or the channels of the file for 0. Return null with a message when the
+ * request is above 4, the decoder fails or memory is full. */
+uint8_t *load_jpeg_image(JpegImage *image, int *out_x, int *out_y, int *comp, int requested)
+{
+    int n, decode_n;
+    int k;
+    unsigned i, j;
+    uint8_t *output;
+    uint8_t *coutput[JPEG_MAX_PARTS];
+    JpegResample res_comp[JPEG_MAX_PARTS];
+
+    if (requested < 0 || requested > 4) {
+        image_fail(JPEG_ERROR_REQUEST);
+        return NULL;
+    }
+    image->reader.channels = 0;
+    if (!decode_jpeg_image(image)) {
+        cleanup_jpeg(image);
+        return NULL;
+    }
+    n = requested ? requested : image->reader.channels;
+    if (image->reader.channels == 3 && n < 3)
+        decode_n = 1;
+    else
+        decode_n = image->reader.channels;
+    for (k = 0; k < decode_n; ++k) {
+        JpegResample *r = &res_comp[k];
+        image->component[k].line = os_malloc(image->reader.width + 3);
+        if (!image->component[k].line) {
+            cleanup_jpeg(image);
+            image_fail(JPEG_ERROR_LINE_MEMORY);
+            return NULL;
+        }
+        r->hs = image->h_max / image->component[k].h;
+        r->vs = image->v_max / image->component[k].v;
+        r->ystep = r->vs >> 1;
+        r->w_lores = (int)((image->reader.width + r->hs - 1) / r->hs);
+        r->ypos = 0;
+        r->line0 = r->line1 = image->component[k].data;
+        if (r->hs == 1 && r->vs == 1)
+            r->resample = resample_row_1;
+        else if (r->hs == 1 && r->vs == 2)
+            r->resample = resample_row_v_2;
+        else if (r->hs == 2 && r->vs == 1)
+            r->resample = resample_row_h_2;
+        else if (r->hs == 2 && r->vs == 2)
+            r->resample = resample_row_hv_2;
+        else
+            r->resample = resample_row_generic;
+    }
+    output = os_malloc((size_t)n * image->reader.width * image->reader.height + 1);
+    if (!output) {
+        cleanup_jpeg(image);
+        image_fail(JPEG_ERROR_OUTPUT_MEMORY);
+        return NULL;
+    }
+    for (j = 0; j < image->reader.height; ++j) {
+        uint8_t *out = output + n * image->reader.width * j;
+        for (k = 0; k < decode_n; ++k) {
+            JpegResample *r = &res_comp[k];
+            int y_bottom = r->ystep >= (r->vs >> 1);
+            coutput[k] = r->resample(image->component[k].line, y_bottom ? r->line1 : r->line0,
+                                     y_bottom ? r->line0 : r->line1, r->w_lores, r->hs);
+            if (++r->ystep >= r->vs) {
+                r->ystep = 0;
+                r->line0 = r->line1;
+                if (++r->ypos < image->component[k].height)
+                    r->line1 += image->component[k].stride;
+            }
+        }
+        if (n >= 3) {
+            uint8_t *luma = coutput[0];
+            if (image->reader.channels == 3) {
+                YCbCr_to_RGB_row(out, luma, coutput[1], coutput[2], (int)image->reader.width, n);
+            } else {
+                for (i = 0; i < image->reader.width; ++i) {
+                    out[0] = out[1] = out[2] = luma[i];
+                    out[3] = 255;
+                    out += n;
+                }
+            }
+        } else {
+            uint8_t *luma = coutput[0];
+            if (n == 1) {
+                for (i = 0; i < image->reader.width; ++i)
+                    out[i] = luma[i];
+            } else {
+                for (i = 0; i < image->reader.width; ++i) {
+                    *out++ = luma[i];
+                    *out++ = 255;
+                }
+            }
+        }
+    }
+    cleanup_jpeg(image);
+    *out_x = (int)image->reader.width;
+    *out_y = (int)image->reader.height;
+    if (comp)
+        *comp = image->reader.channels;
+    return output;
 }

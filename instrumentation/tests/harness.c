@@ -128,6 +128,32 @@ static Region *g_regions;
 static int g_nregions, g_mapped;
 static char g_snap_path[MAX_PATH];
 
+/* The system reserves memory in blocks of 64 KB. Two regions in one block need one reservation
+ * for the block and one commit for each region. The table tells which blocks this program
+ * reserved, so a region never commits memory that belongs to another owner. */
+#define BLOCK 0x10000u
+static uint8_t g_own_block[65536];
+
+static int map_region(uint32_t base, uint32_t size)
+{
+    uint64_t end = (uint64_t)base + size;
+    uint64_t block;
+
+    for (block = base & ~(BLOCK - 1); block < end; block += BLOCK) {
+        if (VirtualAlloc((void *)(uintptr_t)block, BLOCK, MEM_RESERVE | MEM_WRITE_WATCH, PAGE_READWRITE))
+            g_own_block[block / BLOCK] = 1;
+        else if (!g_own_block[block / BLOCK])
+            return 0;
+    }
+    for (block = base & ~(BLOCK - 1); block < end; block += BLOCK) {
+        uint64_t from = block > base ? block : base;
+        uint64_t to = block + BLOCK < end ? block + BLOCK : end;
+        if (!VirtualAlloc((void *)(uintptr_t)from, (SIZE_T)(to - from), MEM_COMMIT, PAGE_READWRITE))
+            return 0;
+    }
+    return 1;
+}
+
 static void map_regions(const char *path)
 {
     FILE *f = fopen(path, "rb");
@@ -154,9 +180,18 @@ static void map_regions(const char *path)
          * and copied the region to that address: a crash or a silent overwrite, depending on
          * the heap content (gate.py --changed, 2026-10-15). */
         r->shadow = NULL;
-        r->mapped = VirtualAlloc((void *)(uintptr_t)r->base, r->size, MEM_RESERVE | MEM_COMMIT | MEM_WRITE_WATCH,
-                                 PAGE_READWRITE) != NULL;
+        r->mapped = map_region(r->base, r->size);
         g_mapped += r->mapped;
+        if (!r->mapped && getenv("HARNESS_REGIONS")) {
+            MEMORY_BASIC_INFORMATION mbi;
+            char module[MAX_PATH] = "";
+            if (VirtualQuery((void *)(uintptr_t)r->base, &mbi, sizeof mbi)) {
+                if (mbi.Type == MEM_IMAGE)
+                    GetModuleFileNameA((HMODULE)mbi.AllocationBase, module, MAX_PATH);
+                fprintf(stderr, "region not mapped: %08x size %x: owner base %p size %lx type %lx %s\n", r->base,
+                        r->size, mbi.AllocationBase, (unsigned long)mbi.RegionSize, (unsigned long)mbi.Type, module);
+            }
+        }
         fseek(f, (long)r->size, SEEK_CUR);
     }
     fclose(f);
@@ -513,6 +548,27 @@ static LONG CALLBACK crash_log(EXCEPTION_POINTERS *ep)
 static const LfEntry *table_entry(int i)
 {
     return i < lf_table_count ? &lf_table[i] : &hand_table[i - lf_table_count];
+}
+
+/* A function with a variable list has extra words of kind 'x' at the end of its row. A call
+ * that leaves out some of them gets value words of 0, so its word count fits the row. */
+static void fill_variable_words(void)
+{
+    int i, j, k;
+    for (i = 0; i < g_ncalls; i++) {
+        Call *c = &g_calls[i];
+        for (j = 0; j < lf_table_count + HAND_COUNT; j++) {
+            const LfEntry *e = table_entry(j);
+            if (e->rva != c->rva || c->n >= e->dwords || e->args[c->n] != 'x')
+                continue;
+            for (k = c->n; k < e->dwords; k++) {
+                c->kind[k] = 'V';
+                c->value[k] = 0;
+            }
+            c->n = e->dwords;
+            break;
+        }
+    }
 }
 
 static void add_hand_calls(void)
@@ -1004,6 +1060,102 @@ static int safe_invoke(void *fn, const uint32_t *args, int n, int kind, uint32_t
     return 1;
 }
 
+/* HARNESS_TOUCH=<file>: no comparison. The harness runs one version of each call (the original,
+ * or the C version with HARNESS_TOUCH_LIFTED=1) with every page of the snapshot set to no access.
+ * The first access to a page gives the page back and marks it. At the end the file lists the
+ * pages that the calls touched: "D <page of .data> <kind>" and "H <address of a heap page> <kind>".
+ * Kind is a bit set: 1 = an access read the page, 2 = an access wrote it (first access of a call).
+ * instrumentation/recording/trim_snapshot.py keeps only these pages. */
+static const char *g_touch_path;
+static int g_touch_lifted, g_touch_armed;
+static uint8_t *g_touch_data;    /* one byte for each page of .data */
+static uint8_t **g_touch_heap;   /* one array of bytes for each heap region */
+
+static void touch_protect(DWORD prot)
+{
+    DWORD old;
+    int i;
+    VirtualProtect((void *)(sr_base + g_snap.data_rva), g_snap.size, prot, &old);
+    for (i = 0; i < g_nregions; i++) {
+        uint64_t block, end = (uint64_t)g_regions[i].base + g_regions[i].size;
+        if (!g_regions[i].mapped)
+            continue;
+        for (block = g_regions[i].base & ~(BLOCK - 1); block < end; block += BLOCK) {
+            uint64_t from = block > g_regions[i].base ? block : g_regions[i].base;
+            uint64_t to = block + BLOCK < end ? block + BLOCK : end;
+            VirtualProtect((void *)(uintptr_t)from, (SIZE_T)(to - from), prot, &old);
+        }
+    }
+}
+
+static LONG CALLBACK touch_handler(EXCEPTION_POINTERS *ep)
+{
+    const EXCEPTION_RECORD *er = ep->ExceptionRecord;
+    uintptr_t a, data = sr_base + g_snap.data_rva;
+    DWORD old;
+    int i, kind;
+    if (!g_touch_armed || er->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || er->NumberParameters < 2)
+        return EXCEPTION_CONTINUE_SEARCH;
+    a = (uintptr_t)er->ExceptionInformation[1];
+    kind = er->ExceptionInformation[0] == 0 ? 1 : 2;  /* 1: the access reads, 2: it writes */
+    if (a >= data && a < data + g_snap.size) {
+        size_t p = (a - data) / 4096;
+        g_touch_data[p] |= kind;
+        VirtualProtect((void *)(data + p * 4096), 4096, PAGE_READWRITE, &old);
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    for (i = 0; i < g_nregions; i++) {
+        uintptr_t base = g_regions[i].base;
+        if (g_regions[i].mapped && a >= base && a < base + g_regions[i].size) {
+            size_t p = (a - base) / 4096;
+            g_touch_heap[i][p] |= kind;
+            VirtualProtect((void *)(base + p * 4096), 4096, PAGE_READWRITE, &old);
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+static void touch_init(const char *path)
+{
+    int i;
+    g_touch_path = path;
+    g_touch_lifted = getenv("HARNESS_TOUCH_LIFTED") && atoi(getenv("HARNESS_TOUCH_LIFTED")) != 0;
+    g_touch_data = calloc(g_snap.size / 4096 + 1, 1);
+    g_touch_heap = calloc(g_nregions ? g_nregions : 1, sizeof(uint8_t *));
+    for (i = 0; i < g_nregions; i++)
+        g_touch_heap[i] = calloc(g_regions[i].size / 4096 + 1, 1);
+    AddVectoredExceptionHandler(1, touch_handler);
+}
+
+static void touch_arm(int on)
+{
+    if (on) {
+        touch_protect(PAGE_NOACCESS);
+        g_touch_armed = 1;
+    } else {
+        g_touch_armed = 0;
+        touch_protect(PAGE_READWRITE);
+    }
+}
+
+static void touch_write(void)
+{
+    FILE *f = fopen(g_touch_path, "w");
+    uint32_t i, n = g_snap.size / 4096;
+    int r;
+    if (!f)
+        return;
+    for (i = 0; i < n; i++)
+        if (g_touch_data[i])
+            fprintf(f, "D %u %d\n", (unsigned)i, g_touch_data[i]);
+    for (r = 0; r < g_nregions; r++)
+        for (i = 0; i < g_regions[r].size / 4096 + 1; i++)
+            if (g_touch_heap[r][i])
+                fprintf(f, "H %08x %d\n", (unsigned)(g_regions[r].base + i * 4096), g_touch_heap[r][i]);
+    fclose(f);
+}
+
 /* Memory behind a pointer argument: the same, word by word, with the float tolerance of the
  * verifier (a float output can differ in the last bits, see docs/lift.md "Float precision"). */
 static int same_memory(const uint8_t *a, const uint8_t *b)
@@ -1027,8 +1179,12 @@ static const char *known_difference(const char *name)
     static const char *const known[][2] = {
         /* sscanf("%d") finds no number: the original returns an uninitialized stack value. */
         { "getint", "returns an uninitialized local when there is no number" },
+        /* The original returns a byte in AL and leaves the other bytes of EAX as they were. */
+        { "stbi_get8u", "the high bytes of EAX are not set by the original" },
+#ifndef CL_HARNESS
         /* The game ends with _ftol2, which returns a 32-bit value in EAX on a CPU with SSE2 and leaves EDX unset. */
         { "testtimer", "EDX is not set by the original" },
+#endif
         /* x87 precision: the error grows through the computation (docs/lift.md, "Float precision"). */
         { "buildsomeshit", "x87 precision" },
         /* The client calls the vector helpers and keeps their result in an x87 register. The clean code of the
@@ -1051,6 +1207,57 @@ static const char *known_difference(const char *name)
         /* The client divides in x87 precision by a distance that it does not round to a float. The sum of
          * terms of both signs shows the rounding: 1 call in 90 differs by 1e-5 of a weight. */
         { "objecttype_calcquadweights", "client follows the server code" },
+        /* The tax of a team kill takes a smaller share of the money in the client, and the client does not
+         * write the team kill rate. The server never sends this result to a player, so the client follows the
+         * server code (docs/client.md, "Clean server code in the client"). */
+        { "playerteamkilltax", "client follows the server code" },
+        /* The client runs without Steam: these functions do nothing. The ticket never goes to the server, so
+         * the protocol does not change. */
+        /* A new human is protected for 3 to 6 units of 3600 ticks in the server code and for 2 to 5 units in the client.
+         * All other fields are the same. The client follows the server code. */
+        { "createhuman", "client follows the server code" },
+        /* These functions create humans: the same protection time difference as createhuman. */
+        { "createscenario_world", "client follows the server code (createhuman)" },
+        { "scenario_createguards", "client follows the server code (createhuman)" },
+        { "scenario_createtraffic2", "client follows the server code (createhuman)" },
+        { "scenario_createchase", "client follows the server code (createhuman)" },
+        /* generatetrinormal of the client rounds the two edges to floats before the cross product. The server
+         * code keeps some edge terms in x87 precision. A curved model gets normals that differ in the last bit,
+         * and the copies of the model on the heap differ. With the client rounding all 21 calls are the same. */
+        { "setupmodel", "client follows the server code (generatetrinormal)" },
+        { "createtypemodel", "client follows the server code (generatetrinormal)" },
+        { "createbulletmodel", "client follows the server code (generatetrinormal)" },
+        { "createcashmodel", "client follows the server code (generatetrinormal)" },
+        { "createheadmodel3", "client follows the server code (generatetrinormal)" },
+        /* A type other than 0 gives no vehicle. The client returns an uninitialized local, the server code -1. */
+        { "createvehicle", "returns an uninitialized local for a type other than 0" },
+        /* The server code checks the bounds of the packet: a read past the end ends the packet at once.
+         * The client reads on. The two differ only for a damaged packet. */
+        { "pbitread", "client follows the server code (damaged packets)" },
+        { "pbitreadnego", "client follows the server code (damaged packets)" },
+        /* With no account the client prints an uninitialized average in stats.txt. The server code prints 0. */
+        { "server_writelogfile", "no account: the client prints junk for the average" },
+        /* In some game modes resetgame creates humans with createhuman. Then only the two low bytes of
+         * Human.protect_timer differ: the client gives 3600 ticks less protection. */
+        { "resetgame", "client follows the server code (createhuman)" },
+        /* A text with no number: the client returns an uninitialized float, the shared code 0. */
+        { "getfloat", "returns an uninitialized local when there is no number" },
+        /* The ray test subtracts two close numbers, so the last bit of the dot product shows in the result. */
+        { "raydistancesphere2", "cancellation of two close numbers" },
+        /* The function reads the clock: two reads never give the same value. */
+        { "systemtimer", "reads the clock" },
+        { "createhairmodel", "client follows the server code (generatetrinormal)" },
+        { "setupclient", "client follows the server code (generatetrinormal)" },
+        { "createheadmodel2", "client follows the server code (generatetrinormal)" },
+        { "createkeymodel", "client follows the server code (generatetrinormal)" },
+        { "createheadmodel", "client follows the server code (generatetrinormal)" },
+        { "steam_init", "no Steam in the client" },
+        { "steam_shutdown", "no Steam in the client" },
+        { "steam_update", "no Steam in the client" },
+        { "steam_getname", "no Steam in the client" },
+        { "steam_getid", "no Steam in the client" },
+        { "steam_requestticket", "no Steam in the client" },
+        { "steam_requestauthticket", "no Steam in the client" },
     };
     size_t k;
     for (k = 0; k < sizeof known / sizeof known[0]; k++)
@@ -1202,6 +1409,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "cannot read the snapshot or the recorded calls\n");
         return 1;
     }
+    fill_variable_words();
     if (!getenv("HARNESS_CLEAN_CHECKS"))
         add_hand_calls();
     for (i = 0; i < MAX_ARGS; i++)
@@ -1246,6 +1454,8 @@ int main(int argc, char **argv)
         }
         cover_init();
     }
+    if (getenv("HARNESS_TOUCH"))
+        touch_init(getenv("HARNESS_TOUCH"));
     if (!sv_verify_init()) {
         fprintf(stderr, "verifier: no .data section\n");
         return 1;
@@ -1256,8 +1466,12 @@ int main(int argc, char **argv)
      * texture numbers, and frame_addmodel copies four. textures[2] and textures[3] (+0x14, 8 bytes)
      * get stack bytes of the caller. No code reads them. See docs/client/render.md. */
     sv_verify_ignore_field(0x19c110b8 + 0x14, 8, 100, 4096);
+    /* Option.servername (+0x48, 64 bytes): the default name is OpenSubRosa Server, the original writes Sub Rosa Server. */
+    sv_verify_ignore(0x90630e0 + 0x48, 64);
 #else
     sv_verify_ignore(0x14043e0, 0x5800);  /* profiler timers (RDTSC), see hooks_024d.c */
+    /* Option.servername (+0x48, 64 bytes): the default name is OpenSubRosa Server, the original writes Sub Rosa Server. */
+    sv_verify_ignore(0x90dc340 + 0x48, 64);
 #endif
     if (invalid) {
         /* The receive bytes and cursor differ when the input policy changes a packet. */
@@ -1386,6 +1600,22 @@ int main(int argc, char **argv)
                 if (run_ok) {
                     time_n++;
                 } else {
+                    apply_snapshot();
+                    resolve_imports();
+                }
+                continue;
+            }
+            if (g_touch_path) {  /* touch mode: one version only, no comparison */
+                int run_ok, side = g_touch_lifted ? 0 : 1;
+                build_args(c, e->args, a);
+                plat_test_set_packets(c->packets, c->npackets);
+                plat_test_begin(side);
+                touch_arm(1);
+                run_ok = safe_invoke(g_touch_lifted ? e->lifted : (void *)(sr_base + e->rva), a, c->n, e->ret, &no,
+                                     &dorig, &fo);
+                touch_arm(0);
+                plat_test_end(side);
+                if (!run_ok) {
                     apply_snapshot();
                     resolve_imports();
                 }
@@ -1546,6 +1776,8 @@ int main(int argc, char **argv)
         total_crash += crash;
         ui_function(index, total_funcs, e->name, ok, diff, crash, skip, diff && known_difference(e->name), first);
     }
+    if (g_touch_path)
+        touch_write();
     QueryPerformanceCounter(&t_end);
     QueryPerformanceFrequency(&freq);
     ui_summary(tested, total_ok, total_diff, total_known, total_crash, total_skip,

@@ -13,6 +13,23 @@ Target: `original/client/subrosa.exe`. It is the 0.24b client of 2015-08-02, bui
 
 `tools/re/name_all.sh` runs the matcher and the GLee step. The output is `analysis/client_win/functions.csv`.
 
+### Link order (group C11)
+
+The exe keeps most functions in the link order of the Linux build. A run of unnamed functions
+between two named ones gets the Linux names between them when the two counts are the same. The
+sizes must agree too: the x64 code is 1 to 2.5 times larger. These rows have the source `order`
+and the confidence 0.8. The same check found 12 call graph names on the wrong function (for
+example `accountdeathtax` on a box test, `createevent_sound` on `addvectors2d`). The stb_image,
+GLee and CRT code does not follow the Linux order: these names come from the function bodies and
+the GLee source. `analysis/client_win/manual_names.csv` keeps all these names, so a new run of
+`name_all.sh` does not lose them.
+
+### Final unnamed functions
+
+The last fifteen functions now have names and clean definitions (2026-11-20). Their names cover 2633 bytes: three model builders, quad normal comparison, the shared CRT time service, processor cycle reads, unsigned division and remainder, argument quote removal, and six application ticket callbacks.
+
+The definitions use `analysis/client_win/adopted_C11.txt` and its pending list. Five methods require ECX. The cycle reader requires a repeatable cycle source. Their definitions remain pending. The names move to their topic groups when `client_groups.py` runs.
+
 ## Files in `analysis/client_win/`
 
 | File | Content |
@@ -273,6 +290,8 @@ Three scripts in `instrumentation/client/` write calls and states for the functi
 
 Results: `humansimulation` is the same in 4 of the 6 live humans (the original crashes on the other 2) and in all cases of `situations` (9) and 4 of 5 cars. `human_itemsimulation` is the same in all of them. `calculateplayervoice` is the same in all 4 states and in 8 calls with the state of the snapshot. `scenario_createchase` is the same with limit 1 and 5. With limit 0 the memory is the same and the return value is different: the original returns the leftover EAX (`cookie xor ebp`) when the function does nothing. This is not a lifter difference, and it is not in the table of known differences, because that table would hide a real difference of the main path.
 
+`createheadmodel2` has no caller in the client. `synth_calls.py createheadmodel2` calls it for model slots 0 and 3 on all three snapshots (6 calls). The heap copy of the model differs in the last bits of some normals: the known `generatetrinormal` difference. With the edge rounding of the client in `generatetrinormal`, all 6 calls are the same (2026-11-19). The harness lists it as a known difference.
+
 Not covered: the case "enter a vehicle" (the original crashes in that state) and the paths that need a state that no case builds (items in hands, phones, fights).
 
 The 31 open differences of that run were mostly an artifact of the verifier. A scope round protects only the pages that earlier calls wrote. A page that only the lifted run writes is not undone, so the original run starts from the state that the lifted run left (the first different event was a `free` of another block). The harness of the client now sets `verify_full_every=1` (`SV_FULL_EVERY_DEFAULT` in `CMakeLists.txt`): every round is a full round. A full round is slower (about 150 ms per call instead of 12 ms) and finds differences that a scope round missed.
@@ -311,10 +330,10 @@ Build and run:
 
 ```bash
 cmd //c "tools\\build_client.bat"
-cd build/client_test && PATH="$PWD/../client_deps:$PATH" ../hook/opensubrosa24_client.exe --run
+cd build/client_test && PATH="$PWD/../client_deps:$PATH" ../hook/opensubrosa_client.exe --run
 ```
 
-`build_client.bat` makes `build/client_image/image_client.c` (`gen_image.py --client`: `.rdata`, the initial `.data` and the relocations, not versioned) and `client_gl.c`. It builds `build/hook/opensubrosa24_client.exe`. Run `instrumentation/client/pipeline.sh --no-gate` first: it makes the lifted C.
+`build_client.bat` makes `build/client_image/image_client.c` (`gen_image.py --client`: `.rdata`, the initial `.data` and the relocations, not versioned) and `client_gl.c`. It builds `build/hook/opensubrosa_client.exe`. Run `instrumentation/client/pipeline.sh --no-gate` first: it makes the lifted C.
 
 `src/standalone/client_main.c` reserves the image region (`0x2a7ff000` bytes), copies the tables, sets the x87 precision to 53 bits and calls `main` (RVA `0x10ae00`) through `sr_fn`. `sr_fn` finds the C function of an image address in `lf_table`. `sr_import` loads the DLL of the game with `LoadLibrary`. The CRT of the game (`MSVCR100.dll`) still comes from the DLL. A later step links it statically, as the server does.
 
@@ -331,7 +350,7 @@ Changes to the lifter, all only for the target `client_win` (`lift_loops`):
 
 OpenGL: the game calls 32 extension functions through pointer slots (`PTR_GLee_Lazy_glXxx`). Without a type, the decompiler drops the arguments. `analysis/client_win/gl_slots.csv` gives the prototype of each slot. `ApplyGlSlots.java` types the slots in Ghidra (no `-readOnly`), then `LiftExport.java` runs again. `gen_gl_slots.py` writes the function types for the lifted C (`src/lifted/lift_gl_client.h`) and the fallback functions that fill the slots (`client_gl.c`). `GLeeInit` is lifted, so it fills the slots with the real functions at run time.
 
-Result on 2026-11-06: **the client starts and stays in its main loop.** The process opens the window "Sub Rosa", answers messages and uses about 800 MB. Nobody checked the picture, the mouse, the keyboard or the sound yet. The gate stays green (menu 85, play 285, play2 280 calls same). Debug aids of `client_main.c`: a crash prints the exception, the address and the return addresses (resolve them with `build/hook/opensubrosa24_client.map`), and `SR_TRACE=1` prints every call that goes through `sr_fn`.
+Result on 2026-11-06: **the client starts and stays in its main loop.** The process opens the window "Sub Rosa", answers messages and uses about 800 MB. Nobody checked the picture, the mouse, the keyboard or the sound yet. The gate stays green (menu 85, play 285, play2 280 calls same). Debug aids of `client_main.c`: a crash prints the exception, the address and the return addresses (resolve them with `build/hook/opensubrosa_client.map`), and `SR_TRACE=1` prints every call that goes through `sr_fn`.
 
 Still without C: `joinmenu`, `getinputs`, `playermenu_building_buy`, `debug_rendercylinder`, `pbitreadnego` (register input), `load_jpeg_image` (stack array), `clamp` (odd concat), `launchwebpage` and `landscape_buildsectorlods` (compile errors). The client calls them only in menus that the first start does not open, so each one shows up as "no C function for RVA" when a test reaches it. Update 2026-11-09: `launchwebpage` is now handled by `sr_open_url` of the platform layer, and `landscape_buildsectorlods` has C (status `harness_only`). `dedicatedserverloop` has no caller in the client code, and the standalone start-up replaces the two CRT functions.
 
@@ -339,7 +358,7 @@ The C++ glue of the Steam SDK (`Set`, `CCallResult`, `CCallbackBase`, `0x10c190`
 
 Menu check on 2026-11-08: the main menu draws (title, seven buttons, logo) and the mouse cursor moves. `SR_TRACE=2` prints the first call of each function only: the client reaches `drawmenuitems` and `checkmenuitems` within 2 minutes with no missing function. The image loader (`paeth`, `zhuffman_decode`) takes most of the start time.
 
-C runtime: the client links the runtime statically (`/MT`). `src/standalone/client_crt.c` holds the 51 functions that the game imports from MSVCR100.dll, and `sr_import` takes them from there. MSVCR100.dll is no longer loaded. `instrumentation/tests/crt_diff.c` shows the same bits as MSVCR100 for `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `pow`, `atan2`, `ldexp` and `fabs` (500000 inputs each), plus the checks of the server for `sscanf`, `sprintf`, `rand` and `qsort`. A name that is not in the table loads from the DLL and prints a line.
+C runtime: the client links the runtime statically (`/MT`). `src/platform/client_crt.c` holds the 51 functions that the game imports from MSVCR100.dll, and `sr_import` takes them from there. MSVCR100.dll is no longer loaded. `instrumentation/tests/crt_diff.c` shows the same bits as MSVCR100 for `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `pow`, `atan2`, `ldexp` and `fabs` (500000 inputs each), plus the checks of the server for `sscanf`, `sprintf`, `rand` and `qsort`. A name that is not in the table loads from the DLL and prints a line.
 
 Variable-argument calls (found on 2026-11-08 with the Join and Start buttons): `setmenuitem(int type, ...)` reads its extra arguments by `type`. The decompiler guessed them per call and dropped them at some calls (a pointer to a local, or a constant when the compiler left the stack cleanup to the next call). The lifted C then passed too few arguments and the function read stack garbage. `ApplyCallOverrides.java` fixes this for the functions in `analysis/client_win/call_overrides.csv`: for each call it counts the pushed words (the larger of the `add esp` after the call and the words pushed in the straight code before it: the scan walks back over the block, skips other instructions between the pushes, and stops at a jump, a call or a stack cleanup; a `sub esp, 8` before `fstp [esp]` counts as a double) and writes a call signature override with that many `int` parameters. Run it without `-readOnly`, then `pipeline.sh --export`. The 214 calls of `setmenuitem` now have 2 words for type 1, 3 for types 4, 5, 6, 10, 11 and 13, 5 for type 19 and 8 for type 21 (a double pair and the rest).
 Performance and tests (2026-11-09): the lag of the first play tests came from other work on the same PC (gate, bench, builds). A friend ran the zip with no lag. Do not run the gate, the bench or a build while someone plays. `sr_fn` now uses a table with one pointer per code byte (the binary search was 49 percent of the samples). `SR_SAMPLE=<file>` writes the sampler and prints the frame time each 2 s (frames, swap, glFinish, delay). `SR_DENORM=1` counts x87 denormal operands with the exception unmasked.
@@ -407,6 +426,20 @@ The client name `getrandomvector2d` (RVA `0x71e60`) is wrong. That function stor
 
 The names `multiplyquaternion` and `projectorientation` were swapped in the server: `multiplyquaternion` is the quaternion product and `projectorientation` is the row dot product. After the swap, the client `multiplyquaternion` is the same as the server code on 90 calls.
 
+### The game record of the client
+
+The client keeps the game record (`game`, RVA 0x9065300) in the type `GameClient`. The server uses `Game`. Both types have the same field names, so shared code reads `sr_game.<field>` in both builds. The offsets differ:
+
+- The client record has no `end_time`. From +0x38 to +0x257d7 (the tick, the debug switches, the sun angles, the five team records and `unused_22fd8`), each field sits 4 bytes before the server field. A team record has 0x117c bytes in both. The client `resetgame` clears +0x22fd4, where the server clears `unused_22fd8` at +0x22fd8.
+- From +0x257d8 to +0x257e3 (the spectator, the death camera and a debug switch) the offsets are the same. The client has 4 more bytes between +0x22fd8 and +0x257d8.
+- From +0x257e4 on (the count of checkpoints, the checkpoints and the count of newspapers) each field sits 4 bytes before the server field. The record has 0x25d60 bytes. The server record has 0x25d64.
+- Shared code that needs `end_time` reads `sr_game_end_time`. In the server it is the field. In the client it is a private variable, because the client never reads it.
+- `GameClient` in `src/include/sr_types.h` is written by hand. A new field of `Game` needs its own place in `GameClient`, at the client offset.
+- Test: `deleteplayer` wrote the team manager 4 bytes away with `Game`. With `GameClient` it gives the same result on 60 calls. `playerteamkilltax` went from 31 to 1 different call of 60 for the same reason.
+- `generatetrinormal` of the client rounds the two edges of the triangle to floats before the cross product. The server code keeps some edge terms in x87 precision. On a curved model the normals differ in the last bit. The client follows the server code. The harness lists `setupmodel`, `createtypemodel`, `createbulletmodel`, `createcashmodel`, `createheadmodel2`, `createheadmodel3` and `createkeymodel` as known differences: their models go to the heap, and the heap test is exact. With the rounding of the client, all 21 recorded calls of the seven model builders are the same.
+- `playerteamkilltax` takes a larger share of the money in the server code. The client does not write the team kill rate. The server never sends this result to a player, so the client follows the server code. The harness lists it as a known difference.
+- `human_calcarmtorque` draws a debug cross at the hand target in the client. Shared code calls `sr_debug_cross(center, size)` there. The server defines nothing, so the call does not exist in the server build. The client defines it as `debug_addcross`.
+
 ## A step of the client rewrite
 
 `bash instrumentation/client/step.sh [--export] [--funcs f1,f2] [--synth f1,f2] [--calls N] [--jobs N] [--finite]` runs one step and prints a short summary: the build, the gate with every recorded call for the functions of the step (15 to 30 seconds), and the synthetic calls of `synth_pure.py`. The logs are in `build/step_client/`. Rules that keep the steps short:
@@ -415,13 +448,16 @@ The names `multiplyquaternion` and `projectorientation` were swapped in the serv
 - Use `pipeline.sh --no-gate` (the step script does). Without `--no-gate` the pipeline runs a quick gate of about 10 minutes first.
 - Group the adoptions of one family in one build. Group the changes of `params.csv` and run `--export` once, because the Ghidra export is the slow part.
 - `--calls 30` looks around fast (each synthetic call costs about 1 second, because the verifier compares the whole data section). Use the default 90 for the final proof. `--jobs 2` runs two functions at the same time.
+- Skip the work that is done. Run `python -I instrumentation/lift/gate.py --target client_win --changed --quick` after each commit. It runs only the adopted functions whose clean code changed since the last `--update` (`tools/re/clean_closure.py` hashes the files that a function reaches and all headers), and only the fewest recordings that test them. After a full gate that passes, run `gate.py --target client_win --from-files --update` to save the new baseline and hashes. A change in `instrumentation/client/runtime` (the storage adapter) or in the harness runs everything.
+- `synth_pure.py` keeps the result of each function that passed in `build/step_client/synth_cache.json`, with the hash of its clean code, its arguments and the test code. The same hash skips the case. `SYNTH_FORCE=1` runs every case again.
+- The harness uses about 2.3 GB for each run. `gate.py` and `synth_pure.py` start only the runs that fit in the free memory (`instrumentation/lift/memory.py`). More runs than the RAM holds make Windows grow the page file on the system disk, and it keeps that space until a restart. Delete the old dumps in `%LOCALAPPDATA%\CrashDumps` now and then.
 - When a function is different, run one call with `SV_LOG_FILE=<file>` and read the lines `rva 0x...: new=.. original=..`. The address says which object differs (`tools/re/client_resolve.py` and `analysis/client_win/storage.csv` name it).
 
 ## Image and font loaders (C1)
 
 `src/client/image/` contains PNG, zlib, baseline JPEG, BMP, PSD and HDR decoders, bitmap fonts and byte operations. Each topic has a source file and a public header. The [image documentation](client/README.md) describes the records, supported formats, row filters, channel conversion and font metrics.
 
-All 48 functions are active in `analysis/client_win/adopted_C1.txt`. The pending list has no functions. The fields of nine image and font records are in `analysis/structs/names.csv`. `tools/re/gen_types.py` supplies `sr_image_types.h`. Client data addresses are in `analysis/client_win/group_globals_C1.csv`.
+All 48 functions are active in `analysis/client_win/adopted_C1.txt`. The pending list has no functions. The fields of nine image and font records are in `analysis/structs/names.csv`. `src/include/sr_image_types.h` holds them. Client data addresses are in `analysis/client_win/group_globals_C1.csv`.
 
 The loaders run on demand. PNG accepts eight-bit samples, five row filters, palette transparency and Adam7. JPEG accepts baseline frames. PSD accepts raw and PackBits planes. HDR supplies float samples. Font atlases retain their glyph widths and float coordinate stores.
 
@@ -476,6 +512,8 @@ Branch `client/c7`. The plan of the group is `build/plans/c7-plan.md` (not versi
 Tests: the synthetic cases are in `instrumentation/client/synth_setup.py` (`jpeg`, `timers`, `debug`, `debugoff`, `log`, `ticket`, `mouseon`, `mouseoff`): `reset` 3 calls, `resettimer` 20, `starttimer` 5, `debug_addcross` 4, `debug_addatafloat` 14, `debug_addataint` 116 (one call skipped), `debug_writelogfile` 2 and `updateplayticket` 1, all the same. The test ignores the processor cycle count that `starttimer` stores.
 
 `reactivategame` is written (`src/client/setup/game.c`) but not adopted. It calls functions that use OpenGL, and the offline test skips them. It is in `analysis/client_win/adopted_C7_pending.txt` until a test with the game window shows it works. The Steam functions (`steam_*`) have no clean code. They are glue for the Steam SDK, and the client keeps them as they are.
+
+`gameloop` (`src/client/setup/loop.c`) and `main` (`src/client/setup/main.c`) are written. They run frame loops, so the offline test cannot call them. Both wait in `analysis/client_win/adopted_C7loop_pending.txt` for a test in the game window. The C name of `main` is `client_main`, because the harness and the test programs have their own `main`. An adopted line can have a third field with the C name (`main src/client/setup/main.c client_main`). `lift.py` and `tools/re/clean_closure.py` read it. Deliberate change: `main` does not call `steam_init` and `steam_shutdown`, and it writes 0 to `steam_active`. The client has no Steam.
 
 `reset` was in the list of C7 only because of its generic name. It belongs to the JPEG decoder, and the image code calls it directly now.
 

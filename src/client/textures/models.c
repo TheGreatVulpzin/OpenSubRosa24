@@ -10,9 +10,14 @@
 #include <string.h>
 
 #include "client.h"
+#include "math/small_vectors.h"
 #include "sr_os.h"
 #include "sr_runtime.h"
 #include "vectors.h"
+#include "textures/head_models.h"
+#include "textures/mesh_edit.h"
+#include "textures/model_parts.h"
+
 
 #define g_temp cl_data_modeltemp
 #define g_bonevert cl_data_bonevert
@@ -20,7 +25,6 @@
 #define g_models cl_data_model
 #define g_cubequad sr_data_cubequad /* the 4 corners of each of the 6 faces of a cube */
 #define g_cubetri sr_data_cubetri   /* the 3 corners of each of the 12 triangles of a cube */
-
 /* Two vertices of the model in work are one point when each axis is closer than this. */
 #define SAME_POINT 0.0001f
 
@@ -39,11 +43,6 @@ enum {
 /* A box adds 12 triangles, two for each face. */
 #define BOX_TRIS 12
 #define FACE_TRIS 2
-
-/* Game functions of other files. */
-#define setupmodel CL_FN(0x4ac190, void(__cdecl *)(int model, int flat))
-#define sethumanmodelvert CL_FN(0x4becd0, void(__cdecl *)(int vertex, int bone, float x, float y, float z))
-#define addhumantorso CL_FN(0x4bed80, void(__cdecl *)(const vec3 *center, float half_x, float half_y, float half_z))
 
 /* 1 when a and b differ by less than tolerance. */
 static int is_near(float a, float b, float tolerance)
@@ -84,6 +83,36 @@ static int append_tri(int a, int b, int c, int shading)
     tri->verts[2] = c;
     g_temp.tri_shading[g_temp.num_tris] = shading;
     return g_temp.num_tris++;
+}
+
+/* Add a quad without changing its texture coordinates. */
+static int append_quad(int a, int b, int c, int d)
+{
+    MeshQuad *quad = &g_temp.quads[g_temp.num_quads];
+    quad->verts[0] = a;
+    quad->verts[1] = b;
+    quad->verts[2] = c;
+    quad->verts[3] = d;
+    return g_temp.num_quads++;
+}
+
+/* Append two flat triangles for each quad and copy their corner coordinates. */
+static void triangulate_quads(void)
+{
+    int i;
+    for (i = 0; i < g_temp.num_quads; ++i) {
+        const MeshQuad *quad = &g_temp.quads[i];
+        const QuadTexCoords *coords = &g_temp.quad_texcoords[i];
+        int first = append_tri(quad->verts[0], quad->verts[1], quad->verts[2], SHADE_FLAT);
+        int second;
+        g_temp.tri_texcoords[first].corners[0] = coords->corners[0];
+        g_temp.tri_texcoords[first].corners[1] = coords->corners[1];
+        g_temp.tri_texcoords[first].corners[2] = coords->corners[2];
+        second = append_tri(quad->verts[0], quad->verts[2], quad->verts[3], SHADE_FLAT);
+        g_temp.tri_texcoords[second].corners[0] = coords->corners[0];
+        g_temp.tri_texcoords[second].corners[1] = coords->corners[2];
+        g_temp.tri_texcoords[second].corners[2] = coords->corners[3];
+    }
 }
 
 /* 1 when two vertices of the model in work are at the same point. */
@@ -136,6 +165,121 @@ void __cdecl copymodel(int model)
     m->tri_neighbors = replace_copy(m->tri_neighbors, g_temp.tri_neighbors, tris * (int)sizeof(MeshTri));
     m->num_lines = lines;
     m->lines = replace_copy(m->lines, g_temp.lines, lines * (int)sizeof(MeshLine));
+}
+
+/* Add a triangle to the model in work, for the builders of other files. */
+int modeltemp_addtri(int a, int b, int c, int shading)
+{
+    return append_tri(a, b, c, shading);
+}
+
+/* Add two flat triangles for a quad of the model in work, with the texture coordinates of its
+ * corners: corners 0 1 2 and 0 2 3. */
+void modeltemp_quadtotris(int quad)
+{
+    static const int corners[2][3] = {{0, 1, 2}, {0, 2, 3}};
+    int half, k;
+
+    for (half = 0; half < 2; half++) {
+        int t = append_tri(g_temp.quads[quad].verts[corners[half][0]], g_temp.quads[quad].verts[corners[half][1]],
+                           g_temp.quads[quad].verts[corners[half][2]], SHADE_FLAT);
+
+        for (k = 0; k < 3; k++)
+            g_temp.tri_texcoords[t].corners[k] = g_temp.quad_texcoords[quad].corners[corners[half][k]];
+    }
+}
+
+/* The normal of each triangle, and the normal of each vertex: the sum of the normals of its
+ * triangles, made unit length. */
+void modeltemp_smoothnormals(void)
+{
+    int i, k;
+
+    for (i = 0; i < g_temp.num_verts; i++)
+        zerovector((unsigned int *)&g_temp.vert_normals[i]);
+    for (i = 0; i < g_temp.num_tris; i++) {
+        const MeshTri *tri = &g_temp.tris[i];
+        vec3 normal;
+
+        generatetrinormal(&normal, &g_temp.verts[tri->verts[0]], &g_temp.verts[tri->verts[1]],
+                          &g_temp.verts[tri->verts[2]]);
+        g_temp.tri_normals[i] = normal;
+        for (k = 0; k < 3; k++)
+            addvectors(&g_temp.vert_normals[tri->verts[k]], &g_temp.vert_normals[tri->verts[k]], &normal);
+    }
+    for (i = 0; i < g_temp.num_verts; i++)
+        normalizevector(&g_temp.vert_normals[i], &g_temp.vert_normals[i]);
+}
+
+/* The triangle across each edge of each triangle: edge e of triangle a (corners e and e + 1)
+ * meets edge f of triangle b when the corners are the same points in the other order. An edge
+ * takes only the first match. -1 is no neighbor. */
+static void find_tri_neighbors(void)
+{
+    int n = g_temp.num_tris, a, b, e, f;
+
+    for (a = 0; a < n; a++) {
+        g_temp.tri_neighbors[a].verts[0] = -1;
+        g_temp.tri_neighbors[a].verts[1] = -1;
+        g_temp.tri_neighbors[a].verts[2] = -1;
+    }
+    for (a = 0; a < n; a++)
+        for (b = a + 1; b < n; b++)
+            for (e = 0; e < 3; e++)
+                for (f = 0; f < 3; f++) {
+                    int *side_a = &g_temp.tri_neighbors[a].verts[e];
+                    int *side_b = &g_temp.tri_neighbors[b].verts[f];
+
+                    if (*side_a == -1 && *side_b == -1 &&
+                        modeltempvertsequal(g_temp.tris[a].verts[e], g_temp.tris[b].verts[(f + 1) % 3]) &&
+                        modeltempvertsequal(g_temp.tris[a].verts[(e + 1) % 3], g_temp.tris[b].verts[f])) {
+                        *side_a = b;
+                        *side_b = a;
+                    }
+                }
+}
+
+/* The normal of corner k of triangle t: the triangle normal for a flat model or a flat
+ * triangle, the normal of the corner vertex for a smooth triangle, else the normal of the
+ * vertex that the shading mode names. */
+static const vec3 *corner_normal(int t, int k, int flat)
+{
+    int shading = g_temp.tri_shading[t];
+
+    if (flat || shading == SHADE_FLAT)
+        return &g_temp.tri_normals[t];
+    if (shading == SHADE_SMOOTH)
+        return &g_temp.vert_normals[g_temp.tris[t].verts[k]];
+    return &g_temp.vert_normals[g_temp.tris[t].verts[shading]];
+}
+
+/* Make the model in work ready and store it: the normal and the neighbors of each triangle,
+ * three render vertices for each triangle (place, texture coordinate, normal), then the
+ * triangles index the render vertices in order. flat gives every corner the normal of its
+ * triangle. */
+void __cdecl setupmodel(int model, int flat)
+{
+    int t, k;
+
+    for (t = 0; t < g_temp.num_tris; t++)
+        generatetrinormal(&g_temp.tri_normals[t], &g_temp.verts[g_temp.tris[t].verts[0]],
+                          &g_temp.verts[g_temp.tris[t].verts[1]], &g_temp.verts[g_temp.tris[t].verts[2]]);
+    find_tri_neighbors();
+    g_temp.vertex_floats = (int)(sizeof(ModelVertex) / sizeof(float));
+    for (t = 0; t < g_temp.num_tris; t++)
+        for (k = 0; k < 3; k++) {
+            ModelVertex *out = &g_temp.render_verts[t * 3 + k];
+
+            out->pos = g_temp.verts[g_temp.tris[t].verts[k]];
+            out->texcoord = g_temp.tri_texcoords[t].corners[k];
+            out->normal = *corner_normal(t, k, flat);
+        }
+    for (t = 0; t < g_temp.num_tris; t++) {
+        g_temp.tris[t].verts[0] = t * 3;
+        g_temp.tris[t].verts[1] = t * 3 + 1;
+        g_temp.tris[t].verts[2] = t * 3 + 2;
+    }
+    copymodel(model);
 }
 
 /* Add a box to the model in work: 8 vertices around center and 12 flat triangles. */
@@ -546,7 +690,7 @@ void __cdecl createhumanmodel(int model)
     center.x = 0.0f;
     center.y = 0.125f;
     center.z = 0.0f;
-    addhumantorso(&center, 0.1875f, 0.125f, 0.125f);
+    addwaisttomodel(&center, 0.1875f, 0.125f, 0.125f);
     for (i = 0; i < g_temp.num_tris; i++)
         memset(&g_temp.tri_texcoords[i], 0, sizeof g_temp.tri_texcoords[i]);
     torso_quads = g_temp.num_quads;
@@ -587,20 +731,7 @@ void __cdecl createhumanmodel(int model)
                      BOXES[i].u, BOXES[i].v);
     }
 
-    for (i = 0; i < g_temp.num_quads; i++) {
-        const MeshQuad *quad = &g_temp.quads[i];
-        const QuadTexCoords *coords = &g_temp.quad_texcoords[i];
-        int first = append_tri(quad->verts[0], quad->verts[1], quad->verts[2], SHADE_FLAT);
-        int second;
-
-        g_temp.tri_texcoords[first].corners[0] = coords->corners[0];
-        g_temp.tri_texcoords[first].corners[1] = coords->corners[1];
-        g_temp.tri_texcoords[first].corners[2] = coords->corners[2];
-        second = append_tri(quad->verts[0], quad->verts[2], quad->verts[3], SHADE_FLAT);
-        g_temp.tri_texcoords[second].corners[0] = coords->corners[0];
-        g_temp.tri_texcoords[second].corners[1] = coords->corners[2];
-        g_temp.tri_texcoords[second].corners[2] = coords->corners[3];
-    }
+    triangulate_quads();
 
     for (i = 0; i < g_temp.num_tris; i++) {
         for (k = 0; k < 3; k++) {
@@ -616,3 +747,110 @@ void __cdecl createhumanmodel(int model)
     for (i = 1; i < HUMAN_MODEL_COPIES; i++)
         copymodel(model + i);
 }
+
+/* The desk: a top and two legs, each a box. All triangles use texture coordinate 0, 0. */
+void __cdecl createmodel_cityobject_desk(int model)
+{
+    static const vec3 centers[3] = {{0.0f, 1.0f, 0.0f}, {0.6875f, 0.5f, 0.0f}, {-0.6875f, 0.5f, 0.0f}};
+    static const float halves[3][3] = {{0.9375f, 0.0625f, 0.5f}, {0.25f, 0.4375f, 0.5f}, {0.25f, 0.4375f, 0.5f}};
+    int i;
+
+    g_temp.num_verts = 0;
+    g_temp.num_tris = 0;
+    g_temp.num_quads = 0;
+    g_temp.num_lines = 0;
+    for (i = 0; i < 3; i++)
+        addboxtomodel(&centers[i], halves[i][0], halves[i][1], halves[i][2]);
+    for (i = 0; i < g_temp.num_tris; i++)
+        model_settritexcoord(i, 0.0f, 0.0f);
+    setupmodel(model, 0);
+}
+/* Add a box without one face. Each remaining triangle has both windings. */
+void addhalfboxtomodel(const vec3 *center, const vec3 rot[3], float half_x, float half_y,
+                       float half_z, int open_face)
+{
+    int first = g_temp.num_verts, vertex, triangle;
+    for (vertex = 0; vertex < 8; ++vertex) {
+        int column = vertex & 3;
+        vec3 corner;
+        corner.x = column == 0 || column == 3 ? -half_x : half_x;
+        corner.y = vertex < 4 ? -half_y : half_y;
+        corner.z = column == 0 || column == 1 ? -half_z : half_z;
+        addvectors(&corner, &corner, center);
+        projectvector(&g_temp.verts[g_temp.num_verts], &corner, rot);
+        ++g_temp.num_verts;
+    }
+    for (triangle = 0; triangle < BOX_TRIS; ++triangle) {
+        if (triangle / FACE_TRIS != open_face) {
+            int a = first + g_cubetri[triangle * 3];
+            int b = first + g_cubetri[triangle * 3 + 1];
+            int c = first + g_cubetri[triangle * 3 + 2];
+            append_tri(a, b, c, SHADE_FLAT);
+            append_tri(a, c, b, SHADE_FLAT);
+        }
+    }
+}
+
+/* Clear the texture coordinates of the active triangles. */
+static void clear_tri_texcoords(void)
+{
+    memset(g_temp.tri_texcoords, 0, (size_t)g_temp.num_tris * sizeof g_temp.tri_texcoords[0]);
+}
+
+/* Set a bone reference and a position without changing the reference mode. */
+void sethumanmodelvert(int vertex, int bone, float x, float y, float z)
+{
+    g_bonevert[vertex].bone = bone;
+    g_bonevert[vertex].pos = (vec3){x, y, z};
+}
+
+/* Set a face reference in mode two. Face references start after the sixteen bones. */
+void sethumanmodelvertface(int vertex, int face, float x, float y, float z)
+{
+    g_bonevert[vertex].bone = (int)((uint32_t)face + 16u);
+    g_bonevert[vertex].mode = 2;
+    g_bonevert[vertex].pos = (vec3){x, y, z};
+}
+
+/* Add a waist with two low center vertices and six flat lower triangles. */
+void addwaisttomodel(const vec3 *center, float half_x, float half_y, float half_z)
+{
+    static const int faces[] = {2, 4, 5};
+    static const int triangles[6][3] = {{7,9,3},{7,6,9},{6,2,9},{5,8,1},{5,4,8},{4,0,8}};
+    int first = g_temp.num_verts, vertex, i;
+    for (vertex = 0; vertex < 10; ++vertex) {
+        int column = vertex & 3;
+        vec3 corner;
+        corner.x = column == 0 || column == 3 ? -half_x : half_x;
+        corner.y = vertex < 4 ? -half_y : half_y;
+        corner.z = column == 0 || column == 1 ? -half_z : half_z;
+        if (vertex > 7) {
+            corner.x = 0.0f;
+            corner.y = (float)(-(double)half_y * 1.25);
+            corner.z = vertex == 8 ? -half_z : half_z;
+        }
+        addvectors(&corner, &corner, center);
+        append_vertex(&corner);
+    }
+    for (i = 0; i < 3; ++i) {
+        const int *quad = &g_cubequad[faces[i] * 4];
+        append_quad(first + quad[0], first + quad[1], first + quad[2], first + quad[3]);
+    }
+    append_quad(first + 3, first + 9, first + 8, first);
+    append_quad(first + 9, first + 2, first + 1, first + 8);
+    for (i = 0; i < 6; ++i)
+        append_tri(first + triangles[i][0], first + triangles[i][1], first + triangles[i][2], SHADE_FLAT);
+}
+
+#define WAIST_CORNERS 8
+#define WAIST_POINTS 10
+#define WAIST_FORK_DROP 1.25 /* the two fork points sit 1.25 half heights below the middle */
+
+/* The cube faces that the waist keeps: the sides and the top. */
+static const int waist_faces[3] = {2, 4, 5};
+
+/* The bottom of the waist: two quads from the fork points to the corners and six flat
+ * triangles. The numbers are vertex offsets from the first waist vertex. */
+static const int waist_quads[2][4] = {{3, 9, 8, 0}, {9, 2, 1, 8}};
+static const int waist_tris[6][3] = {{7, 9, 3}, {7, 6, 9}, {6, 2, 9}, {5, 8, 1}, {5, 4, 8}, {4, 0, 8}};
+

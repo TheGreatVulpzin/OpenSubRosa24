@@ -69,11 +69,11 @@ def run(executable, source, seconds, label, recording=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--before', type=Path)
-    parser.add_argument('--after', type=Path, default=ROOT / 'build/hook/opensubrosa24_server.exe')
+    parser.add_argument('--after', type=Path, default=ROOT / 'build/hook/opensubrosa_server.exe')
     parser.add_argument('--data', type=Path, default=ROOT / 'build/instrumentation-server-smoke/data')
     parser.add_argument('--seconds', type=int, default=75)
     parser.add_argument('--record-only', action='store_true')
-    parser.add_argument('--record-exe', type=Path, default=ROOT / 'build/hook/opensubrosa24_server_record.exe')
+    parser.add_argument('--record-exe', type=Path, default=ROOT / 'build/hook/opensubrosa_server_record.exe')
     args = parser.parse_args()
     if args.record_only:
         run(args.record_exe, args.data, args.seconds, 'record', True)

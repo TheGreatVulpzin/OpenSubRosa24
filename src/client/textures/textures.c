@@ -20,16 +20,20 @@
 #include "textures/noise.h"
 #include "textures/opengl.h"
 #include "textures/upload.h"
+#include "vectors.h"
+#include "image/fonts.h"
+#include "render/draw2d.h"
+#include "render/text.h"
 
 #define g_textures cl_data_texture
-#define g_texturelist cl_data_texturelist
+#define g_texturelist sr_data_texturelist
 #define g_image cl_data_image
 #define g_bigendian cl_data_bigendian
 #define g_fontnum cl_data_fontnum
 #define g_fontlist cl_data_fontlist
 #define g_newspaper sr_data_newspaper
 #define g_windowatlas cl_data_texture_windowatlas
-#define g_windowrect cl_data_windowrect
+#define g_windowrect ((WindowRect *)sr_data_buildingtype.pieces)
 #define g_humanlook cl_data_texture_human
 #define g_materiallist sr_data_materiallist
 
@@ -64,16 +68,23 @@
 
 #define NO_BITMAP (-1) /* drawbitmap draws a plain rectangle */
 
-/* Game functions of other files. */
-#define vectorlength2d CL_FN(0x50bb20, double(__cdecl *)(const float *v))
-#define getrandomvector3d CL_FN(0x4c5700, void(__cdecl *)(vec3 *out, float range, float min))
-#define drawtext CL_FN(0x506b30, void(__cdecl *)(const char *text, float x, float y, float size, uint32_t flags, \
-                                                 float red, float green, float blue, float alpha, ...))
-#define drawbitmap CL_FN(0x507ac0, void(__cdecl *)(int texture, float x, float y, float width, float height, \
-                                                   uint32_t flags, float red, float green, float blue, float alpha))
-#define setfontresolution CL_FN(0x509f30, void(__cdecl *)(int width, int height))
-
 /* The word of a pixel. On a big endian machine the bytes have the other order. */
+/* Reuse an atlas cell or append one. A full atlas replaces its last cell. */
+int addwindowatlas(int texture, int type)
+{
+    WindowAtlas *atlas = &cl_data_texture_windowatlas;
+    int cell = 0;
+    while (cell < 63 && cell < atlas->num_cells) {
+        if (atlas->cells[cell].material == texture && atlas->cells[cell].window == type)
+            return cell;
+        ++cell;
+    }
+    atlas->cells[cell].material = texture;
+    atlas->cells[cell].window = type;
+    atlas->num_cells = cell + 1;
+    return cell;
+}
+
 uint32_t pack_pixel(int red, int green, int blue, int alpha)
 {
     uint32_t r = (uint32_t)red, g = (uint32_t)green, b = (uint32_t)blue, a = (uint32_t)alpha;
@@ -162,7 +173,7 @@ void __cdecl generatetexture_randomvec(int texture)
         for (x = 0; x < g_image.width; x++) {
             vec3 v;
             int red, green, blue;
-            getrandomvector3d(&v, 0.0f, 1.0f);
+            getrandomvector3d(&v.x, 0.0f, 1.0f);
             red = cl_ftoi(v.x * 127.0 + 128.0);
             green = cl_ftoi(v.y * 127.0 + 128.0);
             blue = cl_ftoi(v.z * 127.0 + 128.0);

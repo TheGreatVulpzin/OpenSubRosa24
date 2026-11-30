@@ -11,7 +11,8 @@
     "instrumentation/runtime",
     "instrumentation/tests",
     "instrumentation/platform",
-    "instrumentation/client",
+    "instrumentation/client/runtime",
+    "instrumentation/client/pipeline.sh",
     "instrumentation/hook/verify.c",
     "instrumentation/hook/verify.h",
     "instrumentation/hook/hook.c",
@@ -26,19 +27,24 @@
     "build/client_deps"
   ],
   "reset": true,
+  "clean_closure": true,
+  "job_memory_mb": 2300,
   "recordings_dir": "build/recordings",
   "recordings": [
     {
-      "name": "client-menu-20261103",
+      "name": "client-play-20261129-141717",
+      "dir": "data/gate/client_win",
       "quick": true
     },
     {
-      "name": "client-play-20261103-1229"
-    },
-    {
-      "name": "client-play2-20261103-2019",
+      "name": "client-play-20261128-191941-debug",
+      "dir": "data/gate/client_win",
       "quick": true
     }
+  ],
+  "scrub_fields": [
+    {"what": "player name", "rva": 249041824, "stride": 9224, "count": 256, "offset": 4, "size": 32},
+    {"what": "account name", "rva": 255767048, "stride": 76, "count": 65536, "offset": 8, "size": 32}
   ],
   "out_dir": "build/gate/client_win"
 }

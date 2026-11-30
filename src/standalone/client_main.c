@@ -18,6 +18,8 @@
 #include "image_client.h"
 #include "lifted_table.h"
 #include "sr_math.h"
+#include "client_smoke.h"
+#include "../../instrumentation/client/gl_trace.h"
 
 uintptr_t sr_base;
 
@@ -28,6 +30,10 @@ void client_gl_init(void);
 void *client_crt_lookup(const char *name);
 
 #define IMAGE_BASE 0x400000u
+
+/* The debug flag of the game. The client never sets it. SR_DEBUGIT=1 sets it for a test: the
+ * main menu then shows the editors. The flag also gives debug money and debug keys. */
+#define DEBUGIT_RVA 0x127ea8u
 
 /* ------------------------------------------------------------ imports */
 
@@ -88,6 +94,8 @@ void *sr_import(const char *dll, const char *name)
         fprintf(stderr, "import %s!%s not found\n", dll, name);
         exit(1);
     }
+    fn = client_smoke_import(dll, name, fn);
+    fn = client_gl_trace_import(dll, name, fn);
     if (getenv("SR_SAMPLE")) {
         if (!_stricmp(dll, "SDL2.DLL") && !strcmp(name, "SDL_GL_SwapWindow")) {
             real_swap = (void (__cdecl *)(void *))fn;
@@ -125,9 +133,13 @@ void sr_open_url(const char *url)
 
 /* ------------------------------------------------------------ functions */
 
-/* SR_TRACE=1 prints each call that goes through sr_fn. SR_TRACE=2 prints the first call of each function. */
+/* SR_TRACE=1 prints each call that goes through sr_fn. SR_TRACE=2 prints the first call of each function.
+ * SR_TRACE=3 prints the last 64 calls on a crash. SR_TRACE=4 also records graphics calls. */
 static int g_trace;
 static unsigned char g_seen[8192];
+#define CALL_RING 64
+static uint16_t g_ring[CALL_RING];
+static unsigned g_ring_next;
 
 /* Open addressing hash of the table, filled at start-up. Each slot holds the table index plus one. */
 #define FN_HASH_SIZE 8192u
@@ -162,13 +174,18 @@ void *sr_fn(uintptr_t va)
 {
     uint32_t rva = (uint32_t)(va - IMAGE_BASE);
     unsigned s;
+    client_smoke_call(rva);
+    if (g_trace >= 4)
+        client_gl_trace_slots();
     if (rva < g_fn_direct_size && g_fn_direct[rva])
         return g_fn_direct[rva];
     s = fn_slot(rva);
     while (g_fn_hash[s]) {
         int i = g_fn_hash[s] - 1;
         if (lf_table[i].rva == rva) {
-            if (g_trace && (g_trace == 1 || !g_seen[i])) {
+            if (g_trace >= 3) {
+                g_ring[g_ring_next++ % CALL_RING] = (uint16_t)i;
+            } else if (g_trace && (g_trace == 1 || !g_seen[i])) {
                 g_seen[i] = 1;
                 fprintf(stderr, "call %s (0x%x)\n", lf_table[i].name, (unsigned)rva);
             }
@@ -376,11 +393,31 @@ static void start_sampler(void)
 }
 
 /* A crash prints where it happened. The map file of the exe turns the offset into a function. */
+/* Print the module that holds an address, as name+offset. */
+static void print_module(uintptr_t address)
+{
+    HMODULE module = NULL;
+    char path[MAX_PATH];
+    const char *name;
+
+    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            (LPCSTR)address, &module) ||
+        !GetModuleFileNameA(module, path, sizeof path)) {
+        fprintf(stderr, "(no module)");
+        return;
+    }
+    name = strrchr(path, '\\');
+    fprintf(stderr, "%s+0x%x", name ? name + 1 : path, (unsigned)(address - (uintptr_t)module));
+}
+
 static LONG WINAPI crash_filter(EXCEPTION_POINTERS *info)
 {
     EXCEPTION_RECORD *r = info->ExceptionRecord;
     uintptr_t at = (uintptr_t)r->ExceptionAddress;
     HMODULE self = GetModuleHandleA(NULL);
+    fprintf(stderr, "exception module: ");
+    print_module(at);
+    fprintf(stderr, "\n");
     fprintf(stderr, "exception 0x%08lx at %p (exe+0x%x)", r->ExceptionCode, r->ExceptionAddress,
             (unsigned)(at - (uintptr_t)self));
     if (r->NumberParameters >= 2)
@@ -395,7 +432,7 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *info)
         int shown = 0, i;
         fprintf(stderr, "eip 0x%08lx ebp 0x%08lx, return addresses (exe+offset):", info->ContextRecord->Eip,
                 info->ContextRecord->Ebp);
-        for (i = 0; i < 400 && shown < 24; ++i) {
+        for (i = 0; i < 6000 && shown < 24; ++i) {
             uintptr_t w;
             if (IsBadReadPtr(sp + i, sizeof w))
                 break;
@@ -407,6 +444,17 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *info)
         }
         fprintf(stderr, "\n");
     }
+    if (g_trace >= 3) {
+        unsigned n;
+        fprintf(stderr, "last calls, oldest first:\n");
+        for (n = 0; n < CALL_RING; ++n) {
+            unsigned k = (g_ring_next + n) % CALL_RING;
+            if (g_ring_next < CALL_RING && k >= g_ring_next)
+                continue;
+            fprintf(stderr, "  %s (0x%x)\n", lf_table[g_ring[k]].name, (unsigned)lf_table[g_ring[k]].rva);
+        }
+    }
+    client_gl_trace_dump();
     menu_dump();
     fflush(stderr);
     return EXCEPTION_EXECUTE_HANDLER;
@@ -444,9 +492,15 @@ int main(int argc, char **argv)
             x87_denormal_mask(0);
             atexit(denorm_report);
         }
+        if (getenv("SR_DEBUGIT") && atoi(getenv("SR_DEBUGIT")) != 0)
+            *(int *)(sr_base + DEBUGIT_RVA) = 1;
         start_sampler();
+        if (!client_smoke_start())
+            return 2;
         /* The entry of the game (RVA 0x10ae00) takes no arguments here. */
         ((void (__cdecl *)(void))sr_fn(IMAGE_BASE + 0x10ae00))();
+        client_gl_trace_dump();
+        return client_smoke_finish();
     }
     return 0;
 }

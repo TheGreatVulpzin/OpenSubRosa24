@@ -2,7 +2,7 @@
 
 Download the server package from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 Each release contains a zip and its `.zip.sha256` file.
-Extract the zip, open `opensubrosa24_launcher.exe`, select the server folder, then save the server settings.
+Extract the zip, open `opensubrosa_launcher.exe`, select the server folder, then save the server settings.
 Click **Start** on Server. **Stop** and window close request a safe stop between server ticks.
 The package includes `data/`. The launcher creates `config.txt` on first use, with a new admin password. No separate server installation is needed.
 
@@ -31,12 +31,12 @@ An explicit version does not create a tag. The script normalizes `0.0.2-test` to
 Output:
 
 ```text
-build/package/OpenSubRosa24-server-v0.0.2-test/
-build/package/OpenSubRosa24-server-v0.0.2-test.zip
-build/package/OpenSubRosa24-server-v0.0.2-test.zip.sha256
+build/package/OpenSubRosa-server-v0.0.2-test/
+build/package/OpenSubRosa-server-v0.0.2-test.zip
+build/package/OpenSubRosa-server-v0.0.2-test.zip.sha256
 ```
 
-The package contains three executables, `LEIA-ME.txt`, `version.txt`, `record_focus.txt`, `readme.txt` and `data/`. It has no `config.txt`.
+The package contains three executables, `LEIA-ME.txt`, `version.txt`, `record_focus.txt`, `recording_functions.csv`, `recording_scenarios.txt`, `readme.txt` and `data/`. It has no `config.txt`.
 `version.txt` contains the version tag, short commit hash and UTC package date.
 The script checks paths, executable formats, game binary hashes, public defaults and the final zip entries.
 It rejects private configuration and unexpected files left by an earlier run.
@@ -44,19 +44,70 @@ Use a new version or an empty package directory when the data file list changes.
 Do not commit anything under `build/`.
 
 The launcher test opens the panel and runs the real server in a new directory under `build/launcher-tests/`.
-It uses `build/package/OpenSubRosa24-server-v0.0.2-test/data/` as its local data fixture.
+It uses `build/package/OpenSubRosa-server-v0.0.2-test/data/` as its local data fixture.
 It checks default configuration, saved server keys, masked passwords, Start, Stop, window close and Debug presets.
 It creates fake packet, configuration, dump, note and recording files, then checks that Save Log exports only the log.
 Screenshots go to `build/launcher-screens/`. Test network errors and checksum failures use local fixtures.
 The launcher test uses the real package version for its screenshots.
 A full automatic update needs a newer published release with its server zip and `.zip.sha256` asset.
 
-The launcher updates only the three executables, `LEIA-ME.txt`, `version.txt` and `record_focus.txt`.
+The launcher updates only the three executables, `LEIA-ME.txt`, `version.txt`, `record_focus.txt`, `recording_functions.csv` and `recording_scenarios.txt`.
 It saves old files under `backup/`. It keeps `config.txt`, `data/`, `readme.txt` and `user/`.
 For a first installation, extract the complete package into a new directory.
 Older launchers do not install the renamed server executable.
-Copy the three `opensubrosa24` executables from the package before the first start.
+Copy the three `opensubrosa` executables from the package before the first start.
 Keep `config.txt`, `data/` and `user/`.
+
+## Name and version in the game
+
+The product name is OpenSubRosa. The GitHub repository keeps the name OpenSubRosa24 until its owner renames it.
+The client shows the name and the version in the main menu (bottom of the screen) and in the window title.
+The default name of a new server is "OpenSubRosa Server".
+The settings folder of the client and the game folder of the server keep the name "Sub Rosa", so the settings of an old install stay.
+
+The version text comes from CMake (`SR_VERSION_TEXT`, `src/include/sr_version.h`):
+
+- The release workflow sets `OPENSUBROSA_VERSION` to the release tag (for example `v0.2.0`). The game, `version.txt` and the release name show the same text.
+- A local build uses the output of `git describe --tags --always --dirty`, or `dev` when git is missing.
+- The number "Alpha 24" in the server list is the network version of the game. It does not change: it keeps old clients and servers compatible.
+- CMake reads the version when it configures. A new tag needs a new configure (a fresh `build/` folder, as in the workflow).
+
+The launcher and the package files use the names `opensubrosa_server.exe`, `opensubrosa_server_record.exe` and `opensubrosa_launcher.exe`.
+The zip is `OpenSubRosa-server-<tag>.zip`. An older launcher looks for `OpenSubRosa24-server-<tag>.zip` and does not find the new release:
+copy the new executables by hand once. The new launcher updates itself from then on.
+
+## Client package
+
+One tag `vX.Y.Z` makes one GitHub release with two zips: `OpenSubRosa-server-<tag>.zip` and `OpenSubRosa-client-<tag>.zip`
+(each with its `.sha256` file). The release title is `OpenSubRosa <tag>` and the notes list both downloads.
+The client zip holds `opensubrosa_client.exe` (the native client), `LEIA-ME.txt`, `version.txt`, the folders `data`, `shader`, `sound`
+and `texture`, and the DLL files that the client loads (`SDL2.dll`, `OpenAL32.dll`, `wrap_oal.dll`, `libspeex.dll`, `libspeexdsp.dll`).
+
+The game data and the DLL files are not in git. They come from the data release `client-data-0.24`, in the same way as the server data:
+
+```powershell
+.\tools\release\make_client_data_zip.ps1 -Source original\client
+gh release create client-data-0.24 build\package\data-release\client-data-0.24.zip build\package\data-release\client-data-0.24.zip.sha256 `
+    --title "Client data 0.24" --notes "Game data and DLL files of the client. The release workflow uses them."
+```
+
+The script refuses any file outside the list of `tools\release\client_data.ps1` (executables, `config.txt`, user files).
+A data release has no version tag, so the launcher does not offer it as an update.
+Without the `client-data-0.24` release the workflow warns and publishes only the server zip.
+
+Local test of the client package (needs `build\hook\opensubrosa_client_native.exe`, from `tools\build_native.bat subvulpes-client-native`):
+
+```powershell
+.\instrumentation\tests\test_client_package.ps1
+$data = .\tools\release\make_client_data_zip.ps1 -Source original\client
+.\tools\release\make_client_package.ps1 -Version v0.0.3-test -DataZip $data.Zip -DataChecksum $data.Checksum
+```
+
+`make_client_package.ps1` checks the data zip against its checksum, refuses any entry outside the list, checks that the executable is x86
+and that each DLL it needs is in the package or in the system folder (with `dumpbin`, when it is in the PATH).
+
+The CI (`ci.yml`) builds the normal server and the native client on each push and pull request. It does not run the client:
+the smoke test needs the game data and a window (`tools/native_test.sh`).
 
 ## Launcher operation
 
@@ -132,7 +183,7 @@ The version comes from the tag. The checksum comes from the package `.sha256` fi
 GitHub's `generate-notes` API supplies changes since the nearest earlier version tag in the commit history.
 The data tag and development tags do not set that range. The first version release requests all changes.
 The formatter removes generated headings so all generated content stays inside **Changes**.
-The title is `OpenSubRosa24 Server {version}`.
+The title is `OpenSubRosa Server {version}`.
 The release body starts with the summary.
 Tags that contain `-` create pre-releases and do not become the latest release.
 An existing release causes publication to fail. The workflow does not overwrite release assets.
@@ -142,7 +193,7 @@ An existing release causes publication to fail. The workflow does not overwrite 
 Save example GitHub notes in `build/package/changelog.md`, then run:
 
 ```powershell
-.\tools\release\make_release_notes.ps1 -Version v0.0.2-test -Checksum build/package/OpenSubRosa24-server-v0.0.2-test.zip.sha256 -ChangelogFile build/package/changelog.md -Summary "Windows server package with game data and a ready-to-edit configuration."
+.\tools\release\make_release_notes.ps1 -Version v0.0.2-test -Checksum build/package/OpenSubRosa-server-v0.0.2-test.zip.sha256 -ChangelogFile build/package/changelog.md -Summary "Windows server package with game data and a ready-to-edit configuration."
 Get-Content build/package/release-notes.md
 ```
 

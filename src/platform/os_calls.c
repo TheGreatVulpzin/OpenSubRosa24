@@ -1,6 +1,13 @@
-/* The operating system calls of the game, through its imports (see sr_os.h). Each function
- * finds its import at the first call. */
+/* The operating system calls of the game (see sr_os.h). The native client and the normal server
+ * call the system directly. The verification builds go through the imports of the game: each
+ * function finds its import at the first call. */
 #include "sr_os.h"
+
+#ifdef SR_CLIENT_NATIVE
+#include "os_calls_native.inc"
+#elif defined(SR_OS_DIRECT)
+#include "os_calls_server.inc"
+#else
 
 void *sr_import(const char *dll, const char *name);
 void *sr_import_ordinal(const char *dll, unsigned ordinal);
@@ -19,6 +26,14 @@ void os_free(void *pointer)
     if (!call)
         *(void **)&call = sr_import("MSVCR100.DLL", "free");
     call(pointer);
+}
+
+void *os_realloc(void *pointer, size_t size)
+{
+    static void *(__cdecl *call)(void *, size_t);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "realloc");
+    return call(pointer, size);
 }
 
 /* WSOCK32 ordinals of the game. */
@@ -200,6 +215,54 @@ int os_fgetc(void *file)
     return call(file);
 }
 
+size_t os_fread(void *buffer, size_t size, size_t count, void *file)
+{
+    static size_t(__cdecl * call)(void *, size_t, size_t, void *);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "fread");
+    return call(buffer, size, count, file);
+}
+
+size_t os_fwrite(const void *buffer, size_t size, size_t count, void *file)
+{
+    static size_t(__cdecl * call)(const void *, size_t, size_t, void *);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "fwrite");
+    return call(buffer, size, count, file);
+}
+
+int os_fseek(void *file, long offset, int origin)
+{
+    static int(__cdecl * call)(void *, long, int);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "fseek");
+    return call(file, offset, origin);
+}
+
+long os_ftell(void *file)
+{
+    static long(__cdecl * call)(void *);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "ftell");
+    return call(file);
+}
+
+int os_feof(void *file)
+{
+    static int(__cdecl * call)(void *);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "feof");
+    return call(file);
+}
+
+int os_fputc(int c, void *file)
+{
+    static int(__cdecl * call)(int, void *);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "fputc");
+    return call(c, file);
+}
+
 /* fprintf and sscanf take a list of arguments that a wrapper cannot pass on. These two
  * functions return the import, and sr_os.h makes a macro of each. */
 os_fprintf_fn os_fprintf_import(void)
@@ -210,12 +273,44 @@ os_fprintf_fn os_fprintf_import(void)
     return call;
 }
 
+os_sprintf_fn os_sprintf_import(void)
+{
+    static os_sprintf_fn call;
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "sprintf");
+    return call;
+}
+
 os_sscanf_fn os_sscanf_import(void)
 {
     static os_sscanf_fn call;
     if (!call)
         *(void **)&call = sr_import("MSVCR100.DLL", "sscanf");
     return call;
+}
+
+os_printf_fn os_printf_import(void)
+{
+    static os_printf_fn call;
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "printf");
+    return call;
+}
+
+char *os_getcwd(char *buffer, int size)
+{
+    static char *(__cdecl * call)(char *, int);
+    if (!call)
+        *(void **)&call = sr_import("MSVCR100.DLL", "_getcwd");
+    return call(buffer, size);
+}
+
+int os_wsastartup(unsigned short version, void *data)
+{
+    static int(__stdcall * call)(unsigned short, void *);
+    if (!call)
+        *(void **)&call = sr_import_ordinal("WSOCK32.dll", 115);
+    return call(version, data);
 }
 
 int os_chdir(const char *path)
@@ -338,3 +433,5 @@ int os_setprocessaffinitymask(void *process, uintptr_t mask)
         *(void **)&call = sr_import("KERNEL32.dll", "SetProcessAffinityMask");
     return call(process, mask);
 }
+
+#endif /* SR_CLIENT_NATIVE */

@@ -6,6 +6,8 @@
 
 #ifdef SR_TEST_MEMORY
 #include "storage_adapter.h"
+#elif defined(SR_CLIENT_NATIVE)
+#include "sr_client_storage.h"
 #else
 #include "sr_storage.h"
 #endif
@@ -21,14 +23,7 @@ void sv_profile_report(void);
 
 #define sr_server       sr_data_server.active
 #define sr_game         sr_data_game
-/* The game tick. A storage adapter can place it outside Game. */
-#ifndef sr_game_ticks
-#define sr_game_ticks   sr_game.ticks
-#endif
-/* The handle of the file that the text parser reads. A storage adapter can place it outside Parser. */
-#ifndef sr_parser_file
-#define sr_parser_file  sr_data_parser.file
-#endif
+#include "sr_variant.h"
 #define sr_events       sr_data_event
 #define sr_numofevents  sr_data_numofevents
 #define sr_players      sr_data_player

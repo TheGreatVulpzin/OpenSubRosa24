@@ -2,13 +2,16 @@
 #ifndef SR_STORAGE_ADAPTER_H
 #define SR_STORAGE_ADAPTER_H
 #include "sr_storage_types.h"
+#define sr_voice_channel_type VoiceChannelClient
 extern uintptr_t sr_base;
 #define SR_AT(type, rva) ((type *)(sr_base + (rva)))
 
+#define sr_data_hack_modulusopt ((int *)(sr_base + 0x1226d4u))
 #define sr_data_cubevertex ((vec3 *)(sr_base + 0x1226e0u))
 #define sr_data_cubenormal ((vec3 *)(sr_base + 0x122740u))
 #define sr_data_cubetangent ((vec3 *)(sr_base + 0x122788u))
 #define sr_data_cubebinormal ((vec3 *)(sr_base + 0x1227d0u))
+#define sr_data_cubetexcoord ((float *)(sr_base + 0x122818u))
 #define sr_data_cubequad ((int *)(sr_base + 0x122838u))
 #define sr_data_cubetri ((int *)(sr_base + 0x122898u))
 #define sr_data_cubeline ((int *)(sr_base + 0x122928u))
@@ -20,17 +23,31 @@ extern uintptr_t sr_base;
 #define sr_data_teamname ((const char * *)(sr_base + 0x122c88u))
 #define sr_data_dollarbillvalue ((int *)(sr_base + 0x122ca8u))
 #define sr_data_cslogo ((uint8_t *)(sr_base + 0x122cc8u))
+#define sr_data_menucolor ((float *)(sr_base + 0x1234c8u))
+#define sr_data_csmstr (*((const char * *)(sr_base + 0x1234dcu)))
 #define sr_data_tracktrailmodelquad ((int *)(sr_base + 0x1234e0u))
+#define sr_data_carcolorname ((const char * *)(sr_base + 0x123568u))
 #define sr_data_mti (*((int *)(sr_base + 0x123580u)))
 #define sr_data_xaxis (*((vec3 *)(sr_base + 0x123584u)))
 #define sr_data_yaxis (*((vec3 *)(sr_base + 0x123590u)))
 #define sr_data_zaxis (*((vec3 *)(sr_base + 0x12359cu)))
 #define sr_data_socketid (*((uint32_t *)(sr_base + 0x1235b8u)))
+#define sr_data_filtered_word ((char *)(sr_base + 0x123fe8u))
+#define sr_data_mag01 ((uint32_t *)(sr_base + 0x1262f8u))
+#define sr_data_newspaper_line ((char *)(sr_base + 0x1266a0u))
 #define sr_data_tzset_done (*((int *)(sr_base + 0x126724u)))
 #define sr_data_mt ((uint32_t *)(sr_base + 0x126828u))
 #define sr_data_manager_msg ((char *)(sr_base + 0x127230u))
+#define sr_data_world_msg ((char *)(sr_base + 0x127270u))
 #define sr_data_message ((char *)(sr_base + 0x127310u))
+#define sr_data_farbs_digits ((char *)(sr_base + 0x127810u))
+#define sr_data_guard_used ((int *)(sr_base + 0x1278d8u))
+#define sr_data_world_digits ((char *)(sr_base + 0x127af8u))
+#define sr_data_newspaper_money ((char *)(sr_base + 0x127b38u))
+#define sr_data_farbs_line ((char *)(sr_base + 0x127bb8u))
 #define sr_data_debugit (*((int *)(sr_base + 0x127ea8u)))
+#define sr_data_dedicated (*((int *)(sr_base + 0x132e60u)))
+#define sr_data_floorplan ((FloorplanCell *)(sr_base + 0x132e80u))
 #define sr_data_timer ((Timer *)(sr_base + 0x1332e80u))
 #define sr_data_bullet ((Bullet *)(sr_base + 0x1338680u))
 #define sr_data_debug (*((Debug *)(sr_base + 0x14a8680u)))
@@ -39,32 +56,44 @@ extern uintptr_t sr_base;
 #define sr_data_clientaccounts (*((SrClientAccountStore *)(sr_base + 0x1a79cc0u)))
 #define sr_data_pointtemp ((vec3 *)(sr_base + 0x1b79ce0u))
 #define sr_data_numofconnections (*((int *)(sr_base + 0x1b9b4e0u)))
+#define sr_data_numofdynamicbonds (*((int *)(sr_base + 0x1bf7e14u)))
+#define sr_data_surface2 (*((SrSurface *)(sr_base + 0x1cb8140u)))
 #define sr_data_building (*((Building *)(sr_base + 0x1cb8280u)))
 #define sr_data_blocktemp (*((BlockTemp *)(sr_base + 0x52dac40u)))
 #define sr_data_object ((Object *)(sr_base + 0x5519120u))
+#define sr_data_numofsprites (*((int *)(sr_base + 0x75a5120u)))
 #define sr_data_bezier_curve ((float *)(sr_base + 0x75a57c0u))
 #define sr_data_server (*((Server *)(sr_base + 0x75a5800u)))
+#define sr_data_sprite_points (*((int *)(sr_base + 0x75a58a0u)))
+#define sr_data_sprite_lines (*((int *)(sr_base + 0x75f58a4u)))
+#define sr_data_sprite_quads (*((int *)(sr_base + 0x76558a8u)))
+#define sr_data_sprite_triangles (*((int *)(sr_base + 0x7e558acu)))
 #define sr_data_buildingtype (*((BuildingType *)(sr_base + 0x80558c0u)))
-#define sr_data_option (*((Option *)(sr_base + 0x90630e0u)))
+#define sr_data_option (*((OptionClient *)(sr_base + 0x90630e0u)))
 #define sr_data_numoftracks (*((int *)(sr_base + 0x90652e0u)))
-#define sr_data_game (*((Game *)(sr_base + 0x9065300u)))
+#define sr_data_game (*((GameClient *)(sr_base + 0x9065300u)))
 #define sr_data_file_read (*((SrFileTransfer *)(sr_base + 0x908b064u)))
 #define sr_data_item ((Item *)(sr_base + 0x908b080u))
+#define sr_data_random_counter (*((uint32_t *)(sr_base + 0x90f6080u)))
 #define sr_data_sysinfo (*((SysInfo *)(sr_base + 0x90f6100u)))
 #define sr_data_soundlist (*((SoundList *)(sr_base + 0x90f7540u)))
 #define sr_data_event ((Event *)(sr_base + 0x93676c0u))
 #define sr_data_newspaper (*((Newspaper *)(sr_base + 0x9b676e0u)))
 #define sr_data_landscape (*((SrLandscape *)(sr_base + 0x9ba7c20u)))
+#define sr_data_wsadata ((uint8_t *)(sr_base + 0xababc40u))
 #define sr_data_scenario (*((Scenario *)(sr_base + 0xabdbde0u)))
 #define sr_data_objecttype ((ObjectType *)(sr_base + 0xabdbf20u))
 #define sr_data_bezier_curve_dv ((float *)(sr_base + 0xaff0520u))
 #define sr_data_particle ((Particle *)(sr_base + 0xb3715a0u))
 #define sr_data_buildblocktype ((BuildBlockTypeRec *)(sr_base + 0xb731640u))
+#define sr_data_tiremarkend (*((int *)(sr_base + 0xb73312cu)))
 #define sr_data_blocklist (*((BlockList *)(sr_base + 0xb7331e0u)))
+#define sr_data_tiremarkstart (*((int *)(sr_base + 0xb77c580u)))
 #define sr_data_surface (*((SrSurface *)(sr_base + 0xb77c620u)))
 #define sr_data_interior (*((SrInteriorStore *)(sr_base + 0xb77c760u)))
 #define sr_data_filelist (*((FileList *)(sr_base + 0xe1ac780u)))
 #define sr_data_city (*((City *)(sr_base + 0xe22c7a0u)))
+#define sr_data_voice ((VoiceChannelClient *)(sr_base + 0xec38140u))
 #define sr_data_player ((Player *)(sr_base + 0xed813a0u))
 #define sr_data_cityobjecttype ((CityObjectTypeRec *)(sr_base + 0xefc1ba0u))
 #define sr_data_materiallist (*((MaterialList *)(sr_base + 0xf2033a0u)))
@@ -72,162 +101,130 @@ extern uintptr_t sr_base;
 #define sr_data_level_editor (*((LevelEditor *)(sr_base + 0xf204120u)))
 #define sr_data_numofevents (*((uint32_t *)(sr_base + 0xf3ca9b8u)))
 #define sr_data_bullettypes ((BulletType *)(sr_base + 0xf3ea9c0u))
+#define sr_data_camera ((float *)(sr_base + 0xf3eafe0u))
 #define sr_data_accounts (*((SrAccountStore *)(sr_base + 0xf3eb200u)))
+#define sr_data_bondopt ((BondOpt *)(sr_base + 0xf8ae240u))
 #define sr_data_view (*((int *)(sr_base + 0xfefe2a0u)))
 #define sr_data_radix (*((Radix *)(sr_base + 0xfefe340u)))
 #define sr_data_intersect (*((Intersect *)(sr_base + 0x1033ec20u)))
-#define sr_data_packet_workspace (*((SrPacketWorkspace *)(sr_base + 0x1033ed20u)))
+#define sr_data_slogfp (*((void * *)(sr_base + 0x1033eca4u)))
 #define sr_data_level_marks ((uint8_t *)(sr_base + 0x12a7c604u))
+#define sr_data_numofsprite_models (*((int *)(sr_base + 0x12a7d604u)))
+#define sr_data_timerlist (*((TimerListClient *)(sr_base + 0x12a7d620u)))
 #define sr_data_speex (*((Speex *)(sr_base + 0x12a7d680u)))
 #define sr_data_area_block ((AreaBlock *)(sr_base + 0x133ae680u))
 #define sr_data_file_write (*((SrFileTransfer *)(sr_base + 0x13bee680u)))
+#define sr_data_numofstaticbonds (*((int *)(sr_base + 0x13c5e6c0u)))
 #define sr_data_bezier_curve_uv ((float *)(sr_base + 0x13c5e6e0u))
 #define sr_data_parser (*((Parser *)(sr_base + 0x13d5e700u)))
 #define sr_data_texturelist (*((TextureList *)(sr_base + 0x14311840u)))
 #define sr_data_cityobject ((CityObjectRec *)(sr_base + 0x16323600u))
 #define sr_data_connection ((Connection *)(sr_base + 0x16338600u))
+#define sr_data_materials (*((SrMaterialStoreClient *)(sr_base + 0x1724f600u)))
 #define sr_data_area ((Area *)(sr_base + 0x17265600u))
 #define sr_data_market (*((Market *)(sr_base + 0x17678bc0u)))
+#define sr_data_bondparticle ((BondParticle *)(sr_base + 0x17718de0u))
 #define sr_data_bondpass (*((int *)(sr_base + 0x17798de0u)))
 #define sr_data_masterserver (*((MasterServer *)(sr_base + 0x1779b600u)))
 #define sr_data_numofbonds (*((int *)(sr_base + 0x1779b808u)))
+#define sr_data_bond ((Bond *)(sr_base + 0x1779b820u))
 #define sr_data_numofbullets (*((int *)(sr_base + 0x17b4b820u)))
 #define sr_data_config (*((Config *)(sr_base + 0x17bbb840u)))
 #define sr_data_modellist (*((ModelList *)(sr_base + 0x17c040a0u)))
+#define sr_data_train_near (*((int *)(sr_base + 0x19d85180u)))
 #define sr_data_bsdsocket (*((BsdSocket *)(sr_base + 0x19d851a0u)))
 #define sr_data_area_sector (*((SrSectorStore *)(sr_base + 0x1dda5240u)))
 #define sr_data_game_world (*((GameWorld *)(sr_base + 0x29e7d320u)))
 #define sr_data_tempmesh (*((TempMesh *)(sr_base + 0x29f0d360u)))
 #define sr_data_track ((TrackPiece *)(sr_base + 0x2a1debc0u))
 
-extern char sr_unplaced_filtered_word[7];
-#define sr_data_filtered_word sr_unplaced_filtered_word
 extern char sr_unplaced_gamedir[9];
 #define sr_data_gamedir sr_unplaced_gamedir
-extern int sr_unplaced_hack_modulusopt[3];
-#define sr_data_hack_modulusopt sr_unplaced_hack_modulusopt
-extern float sr_unplaced_cubetexcoord[8];
-#define sr_data_cubetexcoord sr_unplaced_cubetexcoord
-extern float sr_unplaced_menucolor[3];
-#define sr_data_menucolor sr_unplaced_menucolor
-extern const char * sr_unplaced_csmstr;
-#define sr_data_csmstr sr_unplaced_csmstr
 extern float sr_unplaced_lightwavelength[3];
 #define sr_data_lightwavelength sr_unplaced_lightwavelength
-extern const char * sr_unplaced_carcolorname[6];
-#define sr_data_carcolorname sr_unplaced_carcolorname
 extern float sr_unplaced_xaxis2d[2];
 #define sr_data_xaxis2d sr_unplaced_xaxis2d
 extern float sr_unplaced_yaxis2d[2];
 #define sr_data_yaxis2d sr_unplaced_yaxis2d
-extern uint32_t sr_unplaced_mag01[2];
-#define sr_data_mag01 sr_unplaced_mag01
-extern char sr_unplaced_newspaper_line[128];
-#define sr_data_newspaper_line sr_unplaced_newspaper_line
-extern char sr_unplaced_world_msg[128];
-#define sr_data_world_msg sr_unplaced_world_msg
-extern char sr_unplaced_farbs_digits[128];
-#define sr_data_farbs_digits sr_unplaced_farbs_digits
 extern BondHuman sr_unplaced_bondhuman[512];
 #define sr_data_bondhuman sr_unplaced_bondhuman
-extern BondParticle sr_unplaced_bondparticle[16384];
-#define sr_data_bondparticle sr_unplaced_bondparticle
-extern int sr_unplaced_guard_used[64];
-#define sr_data_guard_used sr_unplaced_guard_used
-extern char sr_unplaced_world_digits[64];
-#define sr_data_world_digits sr_unplaced_world_digits
-extern char sr_unplaced_newspaper_money[128];
-#define sr_data_newspaper_money sr_unplaced_newspaper_money
-extern char sr_unplaced_farbs_line[128];
-#define sr_data_farbs_line sr_unplaced_farbs_line
-extern int sr_unplaced_dedicated;
-#define sr_data_dedicated sr_unplaced_dedicated
-extern FloorplanCell sr_unplaced_floorplan[262144];
-#define sr_data_floorplan sr_unplaced_floorplan
-extern int sr_unplaced_numofdynamicbonds;
-#define sr_data_numofdynamicbonds sr_unplaced_numofdynamicbonds
-extern SrSurface sr_unplaced_surface2;
-#define sr_data_surface2 sr_unplaced_surface2
-extern int sr_unplaced_numofsprites;
-#define sr_data_numofsprites sr_unplaced_numofsprites
-extern int sr_unplaced_sprite_points;
-#define sr_data_sprite_points sr_unplaced_sprite_points
-extern int sr_unplaced_sprite_lines;
-#define sr_data_sprite_lines sr_unplaced_sprite_lines
-extern int sr_unplaced_sprite_quads;
-#define sr_data_sprite_quads sr_unplaced_sprite_quads
-extern int sr_unplaced_sprite_triangles;
-#define sr_data_sprite_triangles sr_unplaced_sprite_triangles
-extern uint32_t sr_unplaced_random_counter;
-#define sr_data_random_counter sr_unplaced_random_counter
-extern uint8_t sr_unplaced_wsadata[400];
-#define sr_data_wsadata sr_unplaced_wsadata
-extern int sr_unplaced_tiremarkend;
-#define sr_data_tiremarkend sr_unplaced_tiremarkend
 extern int sr_unplaced_startup_counter;
 #define sr_data_startup_counter sr_unplaced_startup_counter
-extern int sr_unplaced_tiremarkstart;
-#define sr_data_tiremarkstart sr_unplaced_tiremarkstart
-extern VoiceChannel sr_unplaced_voice[8];
-#define sr_data_voice sr_unplaced_voice
-extern float sr_unplaced_camera[136];
-#define sr_data_camera sr_unplaced_camera
-extern BondOpt sr_unplaced_bondopt[16384];
-#define sr_data_bondopt sr_unplaced_bondopt
-extern void * sr_unplaced_slogfp;
-#define sr_data_slogfp sr_unplaced_slogfp
-extern int sr_unplaced_numofsprite_models;
-#define sr_data_numofsprite_models sr_unplaced_numofsprite_models
-extern TimerList sr_unplaced_timerlist;
-#define sr_data_timerlist sr_unplaced_timerlist
-extern int sr_unplaced_numofstaticbonds;
-#define sr_data_numofstaticbonds sr_unplaced_numofstaticbonds
-extern SrMaterialStore sr_unplaced_materials;
-#define sr_data_materials sr_unplaced_materials
-extern Bond sr_unplaced_bond[16384];
-#define sr_data_bond sr_unplaced_bond
-extern int sr_unplaced_train_near;
-#define sr_data_train_near sr_unplaced_train_near
+extern SrPacketWorkspace sr_unplaced_packet_workspace;
+#define sr_data_packet_workspace sr_unplaced_packet_workspace
 
 #include "sr_image_types.h"
 #include "sr_audio_types.h"
 #include "sr_input_types.h"
+#define cl_data_bondhuman_client ((BondHumanClient *)(sr_base + 0x17678de0u))
+#define cl_data_auth_ticket ((uint8_t *)(sr_base + 0x16323200u))
+#define cl_data_auth_ticket_size (*((uint32_t *)(sr_base + 0x17678dc4u)))
+#define cl_data_auth_ticket_ready (*((int *)(sr_base + 0xf3eb1e8u)))
+#define cl_data_play_ticket ((int *)(sr_base + 0xf9ae240u))
+#define cl_data_play_ticket_on (*((int *)(sr_base + 0x127eb8u)))
+#define cl_data_voice_test_samples ((int16_t *)(sr_base + 0x13c5e700u))
 #define cl_data_image_partial (*((int *)(sr_base + 0x1bf7e10u)))
-#define cl_data_zlib_defaults_ready (*((uint8_t *)(sr_base + 0x1272cfu)))
 #define cl_data_zlib_default_length ((uint8_t *)(sr_base + 0x1279d8u))
 #define cl_data_zlib_default_distance ((uint8_t *)(sr_base + 0x1272b0u))
 #define cl_data_image_error (*((char* *)(sr_base + 0x126720u)))
 #define cl_data_fontnum (*((int *)(sr_base + 0x127eacu)))
 #define cl_data_fonts ((Font *)(sr_base + 0xb773540u))
-#define cl_data_image_textures ((ImageTexture *)(sr_base + 0x17b4b840u))
-#define cl_data_image_width (*((uint32_t *)(sr_base + 0x19da5220u)))
-#define cl_data_image_height (*((uint32_t *)(sr_base + 0x19da5224u)))
-#define cl_data_image_pixels ((uint32_t *)(sr_base + 0x19da5228u))
 #define cl_data_font_bits ((uint8_t *)(sr_base + 0x1235f0u))
 #define cl_data_cursor_bits ((uint8_t *)(sr_base + 0x1235e3u))
-#define cl_data_font_alpha_low (*((int *)(sr_base + 0xb7331c0u)))
+#define cl_data_image_loaders ((void* *)(sr_base + 0x75a5340u))
+#define cl_data_image_loader_count (*((int *)(sr_base + 0x127c38u)))
+#define cl_data_image_hdr_gamma_inverse (*((float *)(sr_base + 0x111074u)))
+#define cl_data_image_hdr_scale_inverse (*((float *)(sr_base + 0x111078u)))
+#define cl_data_image_ldr_gamma (*((float *)(sr_base + 0x11107cu)))
+#define cl_data_image_ldr_scale (*((float *)(sr_base + 0x111080u)))
+#define cl_data_wgl_loaders ((void * *)(sr_base + 0xb7315a0u))
 #define cl_data_image_name ((char *)(sr_base + 0xb733140u))
 #define cl_data_sound_buffers ((SoundBuffer *)(sr_base + 0xf8ab240u))
 #define cl_data_audio_source_limit (*((int *)(sr_base + 0x1bbe3a0u)))
 #define cl_data_source_buffer ((char *)(sr_base + 0xf3ca9c0u))
+#define cl_data_gl_buffer_sub_data (*((void * *)(sr_base + 0x115abcu)))
+#define cl_data_track_verts ((ModelVertex *)(sr_base + 0x147129b0u))
+#define cl_data_building_click_wait (*((int *)(sr_base + 0xf9ae250u)))
+#define cl_data_head_face_quads ((int *)(sr_base + 0x1bf7e04u))
+#define cl_data_key_event_count (*((int *)(sr_base + 0x13e5e820u)))
+#define cl_data_key_event_next (*((int *)(sr_base + 0x13e5e824u)))
+#define cl_data_key_events ((KeyEvent *)(sr_base + 0x13e5e828u))
+#define cl_data_message_delay (*((int *)(sr_base + 0xb7330f0u)))
+#define cl_data_num_joysticks (*((int *)(sr_base + 0xfbfe274u)))
+#define cl_data_joysticks ((Joystick *)(sr_base + 0x1bbe3c0u))
+#define cl_data_joysticks_previous ((Joystick *)(sr_base + 0x14faa60u))
+#define cl_data_joystick_handles ((void* *)(sr_base + 0x19d85140u))
+#define cl_data_text_back ((char *)(sr_base + 0x125d40u))
+#define cl_data_text_voice_minimum ((char *)(sr_base + 0x125d48u))
+#define cl_data_text_push_to_talk ((char *)(sr_base + 0x125d58u))
+#define cl_data_text_push_key ((char *)(sr_base + 0x125d6cu))
+#define cl_data_text_voice_chat ((char *)(sr_base + 0x125d80u))
+#define cl_data_text_speaking ((char *)(sr_base + 0x125d8cu))
+#define cl_data_text_level ((char *)(sr_base + 0x125d90u))
+#define cl_data_text_int_format ((char *)(sr_base + 0x125d94u))
+#define cl_data_text_bind_hint ((char *)(sr_base + 0x125d98u))
+#define cl_data_text_empty (*((char *)(sr_base + 0x127eb5u)))
+#define cl_data_text_speex_frame_size ((char *)(sr_base + 0x1263b0u))
+#define cl_data_text_bad_bmp ((char *)(sr_base + 0x112008u))
+#define cl_data_text_png_unknown_chunk ((char *)(sr_base + 0x111fc4u))
+#define cl_data_atmo_constant ((float *)(sr_base + 0x123510u))
+#define cl_data_atmo_wavelength ((float *)(sr_base + 0x123520u))
+#define cl_data_sector_block (*((int *)(sr_base + 0x1047c600u)))
+#define cl_data_app_ticket (*((AppTicket *)(sr_base + 0x127ec8u)))
 #define cl_data_modeltemp (*((ModelTemp *)(sr_base + 0x90f7680u)))
 #define cl_data_model ((Model *)(sr_base + 0xaff05a0u))
 #define cl_data_texture ((Texture *)(sr_base + 0x17b4b840u))
 #define cl_data_image (*((Image *)(sr_base + 0x19da5220u)))
 #define cl_data_landrender (*((LandRender *)(sr_base + 0x17bbb880u)))
 #define cl_data_bigendian (*((int *)(sr_base + 0xb7331c0u)))
-#define cl_data_random_counter (*((uint32_t *)(sr_base + 0x90f6080u)))
-#define cl_data_texturelist (*((TextureList *)(sr_base + 0x14311840u)))
 #define cl_data_landsector_vbo ((int *)(sr_base + 0x1033fd4cu))
 #define cl_data_vbo ((VboRec *)(sr_base + 0x1b7b4e0u))
 #define cl_data_landsector_lod ((LandSectorLod *)(sr_base + 0x19c07d74u))
 #define cl_data_gl_bind_buffer (*((void * *)(sr_base + 0x115aa8u)))
 #define cl_data_gl_buffer_data (*((void * *)(sr_base + 0x115ab8u)))
-#define cl_data_fontnum (*((int *)(sr_base + 0x127eacu)))
 #define cl_data_fontlist ((int *)(sr_base + 0x29e7d340u))
 #define cl_data_sphere ((SphereLevel *)(sr_base + 0x9065260u))
 #define cl_data_texture_windowatlas (*((WindowAtlas *)(sr_base + 0x103673a0u)))
-#define cl_data_windowrect ((WindowRect *)(sr_base + 0x90558c4u))
 #define cl_data_texture_human ((HumanLook *)(sr_base + 0x2a756bc0u))
 #define cl_data_bonevert ((BoneVert *)(sr_base + 0x1bbfe04u))
 #define cl_data_cornervert ((BoneVert *)(sr_base + 0x1bdbe04u))
@@ -240,7 +237,6 @@ extern int sr_unplaced_train_near;
 #define cl_data_render_width (*((int *)(sr_base + 0xb7330c0u)))
 #define cl_data_render_height (*((int *)(sr_base + 0xb7330c4u)))
 #define cl_data_open_file (*((int *)(sr_base + 0x13e61828u)))
-#define sr_parser_file (*((void **)(sr_base + 0x13e61828u)))
 #define cl_data_light_position ((float *)(sr_base + 0x19c0cd78u))
 #define cl_data_world_position (*((vec3 *)(sr_base + 0x19c750c4u)))
 #define cl_data_viewport_width (*((float *)(sr_base + 0x19c07cc8u)))
@@ -254,23 +250,13 @@ extern int sr_unplaced_train_near;
 #define cl_data_shadow_list ((vec3 *)(sr_base + 0x13bee6a4u))
 #define cl_data_chat_head (*((uint32_t *)(sr_base + 0xf3eafc0u)))
 #define cl_data_sprite_models ((SpriteModel *)(sr_base + 0x5379100u))
-#define cl_data_sprite_model_count (*((int *)(sr_base + 0x12a7d604u)))
-#define cl_data_shell_count (*((int *)(sr_base + 0x76558a8u)))
 #define cl_data_shell_verts ((SpriteVertex *)(sr_base + 0x76558acu))
-#define cl_data_debris_count (*((int *)(sr_base + 0x7e558acu)))
 #define cl_data_debris_verts ((SpriteVertex *)(sr_base + 0x7e558b0u))
-#define cl_data_level_hit (*((LevelHit *)(sr_base + 0x1033ec20u)))
 #define cl_data_score_count (*((int *)(sr_base + 0x163229e0u)))
 #define cl_data_score_entries ((ScoreEntry *)(sr_base + 0x163229e4u))
-#define cl_data_map_shown (*((int *)(sr_base + 0x908aae0u)))
-#define cl_data_view_zoom (*((float *)(sr_base + 0xfefe2d4u)))
 #define cl_data_display_text ((char *)(sr_base + 0x126728u))
-#define cl_data_round_ticks (*((int *)(sr_base + 0x908ac70u)))
-#define cl_data_round_goal (*((int *)(sr_base + 0x908ac74u)))
-#define cl_data_timerlist (*((TimerList *)(sr_base + 0x12a7d620u)))
 #define cl_data_light_ambient ((float *)(sr_base + 0x19c07d00u))
 #define cl_data_interior_corners ((vec3 *)(sr_base + 0x1271e8u))
-#define cl_data_block_sectors ((BlockSector *)(sr_base + 0x1dda5280u))
 #define cl_data_sector_part_count ((int *)(sr_base + 0x17c04860u))
 #define cl_data_sector_draw_counts ((int *)(sr_base + 0x17c04c60u))
 #define cl_data_sector_draw_offsets ((void* *)(sr_base + 0x18c04c60u))
@@ -279,18 +265,11 @@ extern int sr_unplaced_train_near;
 #define cl_data_sector_entries ((SectorEntry *)(sr_base + 0x19c05c64u))
 #define cl_data_interior_model_count (*((int *)(sr_base + 0x19c07c64u)))
 #define cl_data_sector_vertices ((uint8_t *)(sr_base + 0x1047c604u))
-#define cl_data_sector_indices (*((uint8_t *)(sr_base + 0x1247c604u)))
+#define cl_data_sector_indices ((uint8_t *)(sr_base + 0x1247c604u))
 #define cl_data_sector_vbo (*((int *)(sr_base + 0x1033fd24u)))
-#define cl_data_camera_position (*((vec3 *)(sr_base + 0xfefe2a4u)))
-#define cl_data_camera_rotation ((vec3 *)(sr_base + 0xfefe2b0u))
 #define cl_data_sprites ((ClientSprite *)(sr_base + 0xf9ae260u))
-#define cl_data_sprite_count (*((int *)(sr_base + 0x75a5120u)))
-#define cl_data_sprite_decal_count (*((int *)(sr_base + 0x75a58a0u)))
 #define cl_data_sprite_decals ((SpriteDecalVertex *)(sr_base + 0x75a58a4u))
-#define cl_data_glass_vertex_count (*((int *)(sr_base + 0x75f58a4u)))
 #define cl_data_glass_vertices ((GlassVertex *)(sr_base + 0x75f58a8u))
-#define cl_data_tiremark_head (*((uint32_t *)(sr_base + 0xb73312cu)))
-#define cl_data_tiremark_tail (*((uint32_t *)(sr_base + 0xb77c580u)))
 #define cl_data_tiremarks ((Tiremark *)(sr_base + 0x1036c5e0u))
 #define cl_data_selected_item (*((int *)(sr_base + 0x2a7593c0u)))
 #define cl_data_sector_shadow_corners ((vec3 *)(sr_base + 0x127890u))
@@ -305,10 +284,6 @@ extern int sr_unplaced_train_near;
 #define cl_data_video_mode_count (*((int *)(sr_base + 0x102feb44u)))
 #define cl_data_screenshot_pixels ((uint32_t *)(sr_base + 0x13e61840u))
 #define cl_data_blur_params_near ((float *)(sr_base + 0x19c750dcu))
-#define cl_data_blur_params_far ((float *)(sr_base + 0x19c750ecu))
-#define cl_data_frame_rate (*((float *)(sr_base + 0x14f87a4u)))
-#define cl_data_debug_player_count (*((int *)(sr_base + 0x14f88b0u)))
-#define cl_data_debug_counters ((int *)(sr_base + 0x14f88b4u))
 #define cl_data_viewport_x (*((float *)(sr_base + 0x19c07cc0u)))
 #define cl_data_viewport_y (*((float *)(sr_base + 0x19c07cc4u)))
 #define cl_data_light_diffuse ((float *)(sr_base + 0x19c07d10u))
@@ -322,26 +297,21 @@ extern int sr_unplaced_train_near;
 #define cl_data_window_quads ((WindowQuad *)(sr_base + 0x19c75124u))
 #define cl_data_framebuffers ((ClientFramebuffer *)(sr_base + 0x9063240u))
 #define cl_data_framebuffer_index (*((int *)(sr_base + 0xfefe294u)))
-#define cl_data_bonds ((Bond *)(sr_base + 0x1779b820u))
-#define cl_data_debug_spheres ((DebugSphere *)(sr_base + 0x14c0694u))
 #define cl_data_input_mouse (*((InputMouse *)(sr_base + 0x19c07c80u)))
 #define cl_data_input_mouse_previous (*((InputMouse *)(sr_base + 0xb733100u)))
 #define cl_data_input_cursor (*((int *)(sr_base + 0xb77c594u)))
 #define cl_data_input_cursor_previous (*((int *)(sr_base + 0xb77c598u)))
 #define cl_data_input_fire_blocked (*((int *)(sr_base + 0xb77c59cu)))
-#define cl_data_input_cameras ((InputCamera *)(sr_base + 0xf3eafe0u))
-#define cl_data_input_heli_mouse ((float *)(sr_base + 0x1dda5248u))
 #define cl_data_input_chat (*((int *)(sr_base + 0x52daba0u)))
 #define cl_data_input_chat_head (*((uint32_t *)(sr_base + 0x52daba8u)))
 #define cl_data_input_chat_length (*((uint32_t *)(sr_base + 0x52dabacu)))
 #define cl_data_input_chat_text ((char *)(sr_base + 0x52dabb0u))
-#define cl_data_input_game_running (*((uint32_t *)(sr_base + 0x9065350u)))
 #undef sr_data_kickedip
 #define sr_data_kickedip ((uint32_t *)(sr_base + 0x1033ed20u))
 #undef sr_data_numofkicked
 #define sr_data_numofkicked (*((int *)(sr_base + 0x103675a4u)))
 #define cl_data_input_debug_toggle (*((uint32_t *)(sr_base + 0x102feb48u)))
-#define cl_data_input_label_chat ((char *)(sr_base + 0x127eb1u))
+#define cl_data_input_label_chat (*((char *)(sr_base + 0x127eb1u)))
 #define cl_data_input_label_pause ((char *)(sr_base + 0x125224u))
 #define cl_data_input_label_return ((char *)(sr_base + 0x12522cu))
 #define cl_data_input_label_options ((char *)(sr_base + 0x12523cu))
@@ -355,79 +325,91 @@ extern int sr_unplaced_train_near;
 #define cl_data_input_label_timer_setup ((char *)(sr_base + 0x123e3cu))
 #define cl_data_input_label_timer_alloc ((char *)(sr_base + 0x123e4cu))
 #define cl_data_input_label_timer_shadow ((char *)(sr_base + 0x123e5cu))
+#undef sr_data_objectpacket
+#define sr_data_objectpacket (*((ObjectPacket *)(sr_base + 0x10340d60u)))
+#undef sr_data_itemtype
+#define sr_data_itemtype ((ItemType *)(sr_base + 0x1034db80u))
+#define cl_data_menu_items ((MenuItem *)(sr_base + 0x5350d00u))
+#define cl_data_menu_item_count (*((int *)(sr_base + 0x9065240u)))
+#define cl_data_menu_item_index (*((int *)(sr_base + 0xfefe288u)))
+#define cl_data_textinput_start (*((int *)(sr_base + 0x29e752a4u)))
+#define cl_data_textinput_end (*((int *)(sr_base + 0x29e752a8u)))
+#define cl_data_textinput_text ((char *)(sr_base + 0x29e752b0u))
+#define cl_data_textinput_shown ((char *)(sr_base + 0x29e792b0u))
+#define cl_data_menu_vertices ((float *)(sr_base + 0x1bbdf40u))
+#define cl_data_menu_texcoords ((float *)(sr_base + 0x1bbdfc0u))
+#define cl_data_menu_alpha ((float *)(sr_base + 0x1bbe040u))
+#define cl_data_menu_quad_count (*((int *)(sr_base + 0x1bbe080u)))
+#define cl_data_menu_quads ((int *)(sr_base + 0x1bbe084u))
+#define cl_data_wrap_line_ends ((int *)(sr_base + 0x90f6524u))
+#define cl_data_client_account_id ((int *)(sr_base + 0xf3eafc8u))
+#define cl_data_textinput_overwrite (*((int *)(sr_base + 0x29e752acu)))
+#define cl_data_wrap_line_count (*((int *)(sr_base + 0x90f6520u)))
+#define cl_data_screen_bits (*((int *)(sr_base + 0xb7330e4u)))
+#define cl_data_screen_fullscreen (*((int *)(sr_base + 0xb7330e8u)))
+#define cl_data_joystick_names ((char *)(sr_base + 0x1a68ca0u))
+#define cl_data_join_servers ((JoinServer *)(sr_base + 0x29e7d360u))
+#define cl_data_join_server_count (*((int *)(sr_base + 0xfbfe26cu)))
+#define cl_data_join_addresses ((JoinAddress *)(sr_base + 0x17668bc0u))
+#define cl_data_join_address_count (*((int *)(sr_base + 0xababc30u)))
+#define cl_data_join_master_first (*((int *)(sr_base + 0x9b676c0u)))
+#define cl_data_join_columns ((float *)(sr_base + 0xfefe300u))
+#define cl_data_gl_create_program (*((void * *)(sr_base + 0x115b0cu)))
+#define cl_data_gl_create_shader (*((void * *)(sr_base + 0x115b00u)))
+#define cl_data_gl_gen_buffers (*((void * *)(sr_base + 0x115ab0u)))
+#define cl_data_gl_gen_framebuffers (*((void * *)(sr_base + 0x115bd0u)))
+#define cl_data_gl_gen_renderbuffers (*((void * *)(sr_base + 0x115bb8u)))
+#define cl_data_vbo_next (*((int *)(sr_base + 0x1033fd20u)))
+#define cl_data_framebuffer_ready (*((int *)(sr_base + 0xfefe290u)))
+#define cl_data_vbo_spare_a (*((int *)(sr_base + 0x1033fd2cu)))
+#define cl_data_vbo_spare_b (*((int *)(sr_base + 0x1033fd34u)))
+#define cl_data_vbo_spare_c (*((int *)(sr_base + 0x1033fd38u)))
+#define cl_data_version_marks ((char *)(sr_base + 0x127eb2u))
 #define cl_data_audio_device (*((void* *)(sr_base + 0x908b060u)))
 #define cl_data_audio_context (*((void* *)(sr_base + 0xfbfe270u)))
 #define cl_data_audio_capture (*((void* *)(sr_base + 0x163231e4u)))
 #define cl_data_audio_enabled (*((int *)(sr_base + 0x29e7d304u)))
 #define cl_data_audio_encoder (*((AudioEncoder *)(sr_base + 0x1033eb60u)))
 #define cl_data_audio_decoders ((AudioDecoder *)(sr_base + 0x1bf7e20u))
-#define cl_data_audio_samples ((float *)(sr_base + 0x12a7d680u))
-#define cl_data_audio_channels ((AudioChannel *)(sr_base + 0xec38140u))
 #define cl_data_audio_camera (*((AudioCamera *)(sr_base + 0xfefe2a0u)))
 #define cl_data_audio_sounds ((AudioSound *)(sr_base + 0x17c028a0u))
 #define cl_data_audio_sound_count (*((int *)(sr_base + 0x90652e4u)))
 #define cl_data_audio_objects ((int *)(sr_base + 0x90f60a4u))
 #define cl_data_audio_object_count (*((int *)(sr_base + 0x90f60a0u)))
 #define cl_data_audio_play_buffer ((int16_t *)(sr_base + 0x102feb60u))
-#define cl_data_audio_capture_backup ((int16_t *)(sr_base + 0x1339c260u))
-#define cl_data_audio_voice_enabled (*((int *)(sr_base + 0x9063208u)))
-#define cl_data_audio_threshold (*((int *)(sr_base + 0x9063204u)))
-#define cl_data_audio_push_to_talk (*((int *)(sr_base + 0x906320cu)))
-#define cl_data_audio_voice_key (*((int *)(sr_base + 0x9063210u)))
-#define cl_data_audio_voice_mouse (*((uint32_t *)(sr_base + 0x9063214u)))
-#define cl_data_audio_voice_gain (*((float *)(sr_base + 0x9063224u)))
-#define cl_data_audio_keys ((uint8_t *)(sr_base + 0x75a5140u))
-#define cl_data_audio_mouse_buttons (*((uint32_t *)(sr_base + 0x19c07ca8u)))
 #define cl_data_audio_input_blocked (*((int *)(sr_base + 0x29e752a0u)))
 #define cl_data_audio_voice_mode (*((int *)(sr_base + 0x52daba4u)))
-#define cl_data_audio_mode (*((int *)(sr_base + 0x9065320u)))
-#define cl_data_audio_fade_ticks (*((int *)(sr_base + 0x9065324u)))
-#define cl_data_audio_voice_icon (*((int *)(sr_base + 0x14312940u)))
-#define cl_data_audio_menu_exit (*((int *)(sr_base + 0x5350f20u)))
 #define cl_data_audio_menu_back (*((int *)(sr_base + 0xb7330ecu)))
-#define cl_data_audio_menu_selection (*((int *)(sr_base + 0x9065240u)))
-#define cl_data_audio_bind_key (*((int *)(sr_base + 0x53511a4u)))
-#define cl_data_audio_debug (*((int *)(sr_base + 0x127ea8u)))
-#define cl_data_audio_mouse_x (*((int *)(sr_base + 0x19c07c80u)))
-#define cl_data_audio_mouse_y (*((int *)(sr_base + 0x19c07c84u)))
 #define cl_data_audio_window (*((void* *)(sr_base + 0x103675a8u)))
-#define cl_data_audio_simulation (*((int *)(sr_base + 0x9065300u)))
-#define cl_data_audio_keys_previous ((uint8_t *)(sr_base + 0x1bbe1a0u))
 #define cl_data_audio_key_names ((char *)(sr_base + 0x17798e00u))
-#define cl_data_relative_mouse (*((int *)(sr_base + 0x9065350u)))
-#define cl_data_slow_tick (*((int *)(sr_base + 0x9065344u)))
-#define cl_data_last_tick_ms (*((uint32_t *)(sr_base + 0x9065338u)))
-#define cl_data_tick_start_ms (*((uint32_t *)(sr_base + 0x14f8698u)))
-#define cl_data_view_player (*((int *)(sr_base + 0xfefe2a0u)))
-#define cl_data_voice_on (*((int *)(sr_base + 0x9063218u)))
-#define cl_data_hide_hud (*((int *)(sr_base + 0x908b054u)))
-#define cl_data_mic_gain_percent (*((int *)(sr_base + 0x9063220u)))
-#define cl_data_mic_text_timer (*((float *)(sr_base + 0x908b050u)))
-#define cl_data_paused (*((int *)(sr_base + 0x906533cu)))
-#define cl_data_step_once (*((int *)(sr_base + 0x9065340u)))
-#define cl_data_game_state (*((int *)(sr_base + 0x9065320u)))
-#define cl_data_game_tick (*((uint32_t *)(sr_base + 0x9065334u)))
-#define sr_game_ticks (*((int *)(sr_base + 0x9065334u)))
-#define cl_data_sim_ticks (*((int *)(sr_base + 0x1dda5240u)))
-#define cl_data_last_health (*((int *)(sr_base + 0x908aae4u)))
-#define cl_data_damage_flash (*((float *)(sr_base + 0x908aae8u)))
-#define cl_data_death_fade (*((float *)(sr_base + 0x908b04cu)))
-#define cl_data_light_angle_a (*((float *)(sr_base + 0x9065348u)))
-#define cl_data_light_angle_b (*((float *)(sr_base + 0x906534cu)))
 #define cl_data_keyboard ((uint8_t *)(sr_base + 0x75a5140u))
 #define cl_data_prevkeyboard ((uint8_t *)(sr_base + 0x1bbe1a0u))
-#define cl_data_frame_time_index (*((uint32_t *)(sr_base + 0x14f87a8u)))
-#define cl_data_frame_times ((int *)(sr_base + 0x14f87acu))
-#define cl_data_frame_time_average (*((float *)(sr_base + 0x14f88acu)))
-#define cl_data_debug_extra_count (*((int *)(sr_base + 0x14c0690u)))
 #define cl_data_chatmessage ((ChatMessage *)(sr_base + 0x129660u))
-#define cl_data_last_event (*((uint32_t *)(sr_base + 0x5350c6cu)))
-#define cl_data_spectated_human (*((int *)(sr_base + 0x908aad8u)))
-#define cl_data_server_address (*((uint32_t *)(sr_base + 0x75a5854u)))
-#define cl_data_server_port (*((uint16_t *)(sr_base + 0x75a5858u)))
-#define cl_data_material_records ((MaterialRec *)(sr_base + 0x1724f604u))
+#define cl_data_render_aspect (*((float *)(sr_base + 0xb7330c8u)))
+#define cl_data_render_depth_bits (*((int *)(sr_base + 0xb7330dcu)))
+#define cl_data_render_stencil_bits (*((int *)(sr_base + 0xb7330e0u)))
+#define cl_data_gl_context (*((void* *)(sr_base + 0x103675acu)))
+#define cl_data_steam_active (*((int *)(sr_base + 0x10367380u)))
+#define cl_data_player_marks ((int *)(sr_base + 0x75a53c0u))
+#define cl_data_building_editor (*((BuildingEditor *)(sr_base + 0x1b9b500u)))
+#define cl_data_building_view (*((EditorView *)(sr_base + 0x1b9b5ecu)))
+#define cl_data_editor_tile_count (*((int *)(sr_base + 0x1b9b634u)))
+#define cl_data_editor_tiles ((EditorTile *)(sr_base + 0x1b9b638u))
+#define cl_data_edit_vertices ((vec3 *)(sr_base + 0x1bf7f60u))
+#define cl_data_edit_grabbed ((int *)(sr_base + 0x103675c0u))
+#define cl_data_edit_offsets ((vec3 *)(sr_base + 0x103679c0u))
+#define cl_data_edit_mouse_before ((float *)(sr_base + 0x103685c0u))
+#define cl_data_game_block_count (*((int *)(sr_base + 0x1bacf3cu)))
+#define cl_data_game_blocks ((EditorEntry *)(sr_base + 0x1bacf40u))
+#define cl_data_game_texture_count (*((int *)(sr_base + 0x1b9bf38u)))
+#define cl_data_game_textures ((EditorEntry *)(sr_base + 0x1b9bf3cu))
+#define cl_data_glee_arb_multitexture (*((uint8_t *)(sr_base + 0x127c45u)))
+#define cl_data_glee_arb_vertex_buffer_object (*((uint8_t *)(sr_base + 0x127c59u)))
+#define cl_data_glee_arb_shader_objects (*((uint8_t *)(sr_base + 0x127c5bu)))
+#define cl_data_glee_arb_framebuffer_object (*((uint8_t *)(sr_base + 0x127c6au)))
+#define cl_data_glee_ext_multi_draw_arrays (*((uint8_t *)(sr_base + 0x127cd3u)))
+#define cl_data_glee_ext_stencil_two_side (*((uint8_t *)(sr_base + 0x127d28u)))
+#define cl_data_glee_ati_separate_stencil (*((uint8_t *)(sr_base + 0x127d3du)))
 
-#define sr_data_objectpacket sr_data_packet_workspace.objectpacket
-#define sr_data_itemtype sr_data_packet_workspace.itemtype
 
 #endif

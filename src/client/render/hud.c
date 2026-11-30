@@ -9,19 +9,17 @@
 #include "render/text.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
+#include "vectors.h"
 
 #define GL_LINES 0x0001
 
-#define g_game_state cl_data_game_state
+#define g_game_state sr_data_game.state
 #define g_keyboard cl_data_keyboard
 #define g_voice_mode cl_data_audio_voice_mode
-#define g_map_shown cl_data_map_shown
-#define g_spectated_human cl_data_spectated_human
+#define g_map_shown sr_data_game.map_shown
+#define g_spectated_human sr_data_game.spectator_human
 #define g_cursor cl_data_input_cursor
-#define g_view_zoom cl_data_view_zoom
-
-/* Game functions of other files. */
-#define vectorlength CL_FN(0x50b890, double(__cdecl *)(const float *vector))
+#define g_view_zoom cl_data_audio_camera.projection
 
 enum {
     NO_PLAYER = -1,
@@ -201,7 +199,7 @@ static void draw_vehicle(const Player *player, const Human *human)
         draw_mark(818.0f, (float)(512.0 - (player->input_axes[3] * 16.0 + player->input_axes[3] * 16.0)));
     }
     if (vehicle != NO_VEHICLE && human->vehicle_seat == SEAT_DRIVER && player->input_mode == INPUT_MODE_CAR) {
-        double speed = vectorlength(&sr_data_object[vehicle].vel.x);
+        double speed = vectorlength(&sr_data_object[vehicle].vel);
         float turn;
 
         turn = (float)((speed * 60.0 * 60.0 * 60.0 * 0.6213712096214294) / 1000.0);

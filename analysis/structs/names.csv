@@ -228,7 +228,7 @@ human,0x60,axis,float,,"getinputs_human: debug label ""humanaxis"""
 human,0x64,pitch,float,,human_calculatearmangles multiplies it by a constant (likely: vertical angle)
 item,0xa8,ang_momentum,vec3,,"the angular momentum: bondsimulation2 adds dw to it each pass; item_physicssimulation damps it with scalevector"
 item,0xe0,ammo,int,,"createitem: itemtype.ammo; itemlogic subtracts 1; itemweaponsimulation does not fire at 0"
-item,0xe4,unk_e4,int,,"createitem: itemtype+0x18 (AK-47, M-16, MP5 and Uzi 90, Magnum 18, 9mm 32). The server never reads it: the client uses it (maybe the recoil, the aim spread, an animation time, or the range or volume of the shot sound). Check in the client (Phase 7)"
+item,0xe4,client_param,int,,"createitem copies itemtype.client_param here (AK-47, M-16, MP5 and Uzi 90, Magnum 18, 9mm 32). The server never reads it"
 item,0xec,flags,uint32_t,,itemlogic tests bit 1; human_itemsimulation sets bit 1
 item,0xfc,phone_id,int,,logic_setteammanager compares with team * 1111 (0x457)
 item,0x104,info,int,,createevent_updateiteminfo sends it; itemlogic and eventsimulation write it
@@ -302,6 +302,7 @@ particle,0x38,vel_prev,vec3,,particlesimulation copies vel here
 particle,0x50,num_bonds,int,,"createbond appends to the list at +0x54, limit 31"
 particle,0x54,bonds,int,31,createbond; deletebond and particletimetolive remove from it
 particle,0xd4,num_objects,int,,createparticle appends parameter 5 to the list at +0xd8
+particle,0x10,unused_10,float,,"createparticle writes 1.0. No function reads it"
 particle,0xd8,objects,int,6,particletimetolive renames the particle in each object of this list
 area_sector,0x30,num_particles,int,,"createparticle: limit 0x3fff; particlesimulation loops over it"
 object,0xac,particles,int,64,"createobject appends; particletimetolive renames; createobject uses floats from +0x1ac"
@@ -500,7 +501,7 @@ account,0x50,ban_time,int,,"serverrecv: above 0 drops the player; /bany writes i
 server,0x0,active,int,,"sr_server"
 server,0xc,last_packet_size,int,,"serversend and clientrecv"
 server,0x10,max_packet_size,int,,"clientrecv"
-server,0x14,name,char,72,"serverrecv type 0 reply sends the first 32 bytes; dedicatedserverloop copies Option.servername here"
+server,0x14,name,char,64,"serverrecv type 0 reply sends the first 32 bytes; dedicatedserverloop copies Option.servername here"
 server,0x5c,max_players,int,,"serverrecv"
 server,0x64,num_players,int,,"serverrecv: count of the human players"
 server,0x78,packets_in,int,,"serverrecv: +1 for each packet"
@@ -550,6 +551,11 @@ area_sector,0x24,client_connected,int,,"clientrecv writes 1 after a state packet
 area_sector,0x28,client_timeout,int,,"clientrecv: ticks without a packet; above 0x4af the client leaves the game"
 area_sector,0x2c,client_event_total,int,,"clientrecv: 16 bits in the state packet"
 debug,0x50344,net_flag,int,,"clientrecv clears it after the object packet"
+debug,0x50348,interior_vert_sum,int,,area_interior_buildsectormodel: the vertices of all interior meshes
+debug,0x5034c,interior_builds,int,,area_interior_buildsectormodel: the count of interior meshes
+debug,0x50350,interior_max_verts,int,,area_interior_buildsectormodel: the most vertices of an interior mesh
+debug,0x50354,interior_min_verts,int,,area_interior_buildsectormodel: the fewest vertices of an interior mesh above 0
+game,0x0,running,int,,"the client gameloop writes 1 at the start and 0 at the end"
 game,0x4,link_state,int,,"clientrecv writes 3 when the server sends nothing for 0x4b0 ticks"
 human,0x2b44,net_tick,int,,"unpackobjectpacket: the tick of the last state of the human"
 human,0x2b48,net_pos,vec3,,"unpackobjectpacket: the place at net_tick"
@@ -559,9 +565,11 @@ object,0x8210,net_tick,int,,"unpackobjectpacket: the tick of the last state of t
 object,0x8214,net_pos,vec3,,"unpackobjectpacket: the place at net_tick"
 object,0x8220,net_tick_prev,int,,"unpackobjectpacket: the tick of the state before"
 object,0x8224,net_pos_prev,vec3,,"unpackobjectpacket: the place at net_tick_prev"
-debug,0x50248,affinity_set,int,,setcpuaffinity writes 1234 when SetProcessAffinityMask succeeds
-debug,0x5024c,affinity_before,int,,setcpuaffinity writes the process mask plus 10000
-debug,0x50250,affinity_after,int,,setcpuaffinity writes the process mask plus 10000 after the change
+debug,0x50014,frame_start,uint32_t,,"gameloop: the SDL time when the frame started"
+debug,0x5001c,frame_ms_index,int,,"gameloop: the next entry of frame_ms, 0 to 31"
+debug,0x50020,frame_ms,int,32,"gameloop: the milliseconds that each of the last 32 frames took"
+debug,0x50120,frame_ms_max,int,,"gameloop: the longest frame. F3 clears it when the debug flag is on"
+debug,0x50124,frame_ms_average,float,,"gameloop: the mean of frame_ms"
 debug,0x52284,log_text,char,256,dedicatedserverloop writes the physics line with sprintf
 debug,0x52384,log_path,char,64,debug_resetlogfile writes the file name dedlog.txt
 debug,0x523c4,log_file,void*,,debug_resetlogfile and dedicatedserverloop: FILE * of the log
@@ -600,6 +608,7 @@ option,0x130,voiceholdtotalk,int,,"loadsaveoptions: key voiceholdtotalk=, defaul
 option,0x134,voicekey,int,,loadsaveoptions: key voicekey=
 option,0x138,voicemb,int,,loadsaveoptions: key voicemb=
 option,0x13c,help,int,,"loadsaveoptions: key help=, default 1"
+option,0x140,swap_interval,int,,"the client main passes it to SDL_GL_SetSwapInterval. No code writes it: it stays 0"
 option,0x144,voiceboost,int,,"loadsaveoptions: key voiceboost=, default 100"
 option,0x148,voiceboost_scale,float,,"loadsaveoptions: voiceboost divided by 100, kept between 0.125 and 4.0"
 timerlist,0x0,numoftimers,int,,"setuptimers: the next free timer index, 0x40 at the start and 0x65 at the end"
@@ -724,13 +733,13 @@ city,0x2fba4,guard_spots,GuardSpot,64,scenario_createguards: pos and dir 0..3 (0
 city,0x2ffa4,prize_pos,vec3,,scenario_createguards: the place of the prize item
 city,0x30368,car_spawn_next,int,,"logic_cardealer_buy: the next car place, (n + 1) & 7"
 city,0x3036c,car_spawn_pos,vec3,,logic_cardealer_buy: car place n is at z - 4 n
-game,0x257dc,unused_257dc,int,,resetgame clears this field. No reader in the server
-game,0x257e0,unused_257e0,int,,resetgame clears this field. No reader in the server
-game,0x257e8,unused_257e8,int,,resetgame clears this field. No reader in the server
-game,0x257ec,unused_257ec,float,,resetgame clears this field. No reader in the server
+game,0x257dc,death_camera_ticks,int,,"resetgame writes -1. The client gameloop writes 180 while the viewed human lives and counts it down after the death. The free camera waits for 0. No reader in the server"
+game,0x257e0,map_shown,int,,"Client: 1 while the map is shown. resetgame clears it"
+game,0x257e8,last_health,int,,"Client: the health of the last frame. resetgame clears it"
+game,0x257ec,damage_flash,float,,"Client: the red flash after a hit. resetgame clears it"
 game,0x22fd8,unused_22fd8,int,,resetgame clears this field. No reader in the server
-game,0x25974,unused_25974,int,,resetgame clears this field. No reader in the server
-game,0x25978,unused_25978,int,,resetgame clears this field. No reader in the server
+game,0x25974,round_ticks,int,,"Client: the ticks of the round. resetgame clears it"
+game,0x25978,round_goal,int,,"Client: the goal of the round. resetgame clears it"
 soundlist,0x0,num_sounds,int,,setupgame: count 47 after sound identifiers 0 through 46
 materiallist,0x0,num_materials,int,,setupgame: material identifiers and the file list
 materiallist,0x4,presets,int,160,setupgame: material identifiers and the file list
@@ -750,8 +759,8 @@ materiallist,0x2c4,misc_2c4,int,,setupgame: material identifiers and the file li
 materiallist,0x2d0,flagged_material,int,,setupgame: material identifiers and the file list
 materiallist,0x2f0,sign,int,,setupgame: material identifiers and the file list
 materiallist,0x380,file_materials,int,128,setupgame: material identifiers and the file list
-area_sector,0x0,unused_0,int,,resetgame writes 0. No reader in the server
-blocktemp,0x7602c,unused_7602c,int,,resetgame writes 0. No reader in the server
+area_sector,0x0,sim_ticks,int,,"Client: counts each simulation tick. resetgame writes 0"
+blocktemp,0x7602c,last_event,int,,"events.c reads it as the last event number. resetgame writes 0"
 player,0xcc,unused_cc,int,,resetgame writes 0 for the test player next to input_mode. No reader in the server
 city,0x4,unused_04,int,,createlevel writes 0. No reader in the server
 city,0x2380c,num_blocks,int,,"createlevel writes 0, then appends one record of 0x30 at +0x23810 (the ELF has addcityblock)"
@@ -777,6 +786,16 @@ tempmesh,0x150008,quad_slots,int,16384,low 16 bits: the texture slot; bits 16 to
 tempmesh,0x1a0008,num_tris,int,,area_setupsblock (0x1e50) copies num_tris * 12 bytes
 tempmesh,0x1a000c,tris,MeshTri,16384,0x1a000c + 16384 * 12 = 0x1d000c
 tempmesh,0x1d000c,tri_slots,int,16384,area_setupsblock (0x1e50) copies them to AreaBlock.tri_slots
+tempmesh,0xc0004,colors,vec3,16384,area_buildsectormodel: the color of each vertex
+tempmesh,0xf0004,keys,int,16384,"area_buildsectormodel: x, y and z of the vertex in the sector, without the fraction, in bits 0, 10 and 20"
+tempmesh,0x160008,quad_normals,vec3,16384,area_buildsectormodel: the normal of each quad
+tempmesh,0x190008,quad_done,int,16384,"tempmesh_optimize2: 1 when the quad starts no more joins (a window material, or no partner in a scan)"
+tempmesh,0x1e000c,tri_normals,vec3,16384,area_buildsectormodel: the normal of each triangle
+tempmesh,0x21000c,neighbors,MeshTri,16384,area_interior_buildsectormodel: the triangle on the other side of each edge or -1
+tempmesh,0x24000c,edge_normals,vec3,49152,area_interior_buildsectormodel: the normal of that triangle for each edge or zero
+tempmesh,0x2d000c,block_verts,int,16,"area_submitsectormodel: the mesh vertex of each vertex of the block in work"
+tempmesh,0x2d004c,num_specials,int,,area_buildsectormodel: the special blocks of the sector in work
+tempmesh,0x2d0050,specials,int,1536,"area_buildsectormodel: x, y and z of each special block in the area"
 blocklist,0xc,edge,int,16,"createlevel: index = 1 open side +z-1, 2 x+1, 4 z+1, 8 x-1 (curbs and the 8x8 platform)"
 blocklist,0x4c,slab,int,4,createlevel: level tile kinds 2..5 (index kind - 2): a block and its 3 turns
 blocklist,0x104,slope6,int,24,"4 rows of 6. buildcitystreet: row 0 kind 0 rising (index step 0..5), row 1 kind 1 rising, row 2 kind 0 falling (index 5 - step), row 3 kind 1 falling"
@@ -990,9 +1009,9 @@ player,0xe0,menu_action,int,,getinputs queues a menu action and clears it
 game,0x10,option_menu,int,,Client options menu switch
 game,0x14,voice_menu,int,,Client voice menu switch
 game,0x18,connections_menu,int,,Client connection menu switch
-game,0x3c,debug_p,uint32_t,,Client P key diagnostic switch
-game,0x40,debug_o,int,,Client O key diagnostic switch
-game,0x44,debug_i,uint32_t,,Client I key diagnostic switch
+game,0x3c,last_tick_ms,uint32_t,,"Client gameloop: the SDL time of the last tick. The debug key P flips its low bit"
+game,0x40,paused,int,,"Client: 1 while the simulation is paused. The debug key O sets it"
+game,0x44,step_once,int,,"Client: 1 runs one tick while paused. The debug key I flips it"
 game,0x257d8,spectator_human,int,,Client spectator target or minus one
 debug,0x0,display,uint32_t,,F6 toggles the diagnostic display
 debug,0x4,display_mode,int,,F11 cycles six diagnostic display modes
@@ -1007,12 +1026,12 @@ debug,0x10,lines,DebugLine,4096,debug_addcross: the lines of the crosses
 debug,0x50c80,num_values,int,,debug_addataint and debug_addatafloat add 1 for each new name
 debug,0x50c84,values,DebugValue,128,debug_addataint and debug_addatafloat: the named values of the debug display
 modellist,0x0,count,int,,"setupgame: the next free model identifier. 485 after the identifiers are assigned"
-modellist,0x4,bullet,int,32,"setupclient: createbulletmodel builds the first 16"
+modellist,0x4,vehicle,int,32,"setupclient: createtypemodel builds the models of the first 16 object types"
 modellist,0x84,item,int,32,"the model of each item type. The renderer indexes it with the item type"
 modellist,0x104,wheel,int,32,"the model of each wheel type. The renderer indexes it with the wheel type of an object"
 modellist,0x184,human,int,256,"one model for each human. frame_addmodel and the renderer index it with the human"
-modellist,0x584,ammo,int,32,"setupclient: four shapes from the builder at 0x4af7c0 (second argument 0 to 3, third argument 0)"
-modellist,0x604,ammo_b,int,32,"setupclient: the same four shapes with third argument 1. Entry 0 is a flat model that the effect renderer draws"
+modellist,0x584,bullet,int,32,"setupclient: createbulletmodel builds the models of the 4 bullet types (flat_back 0)"
+modellist,0x604,bullet_flat,int,32,"setupclient: the 4 bullet models with flat_back 1. Entry 0 is the model of the shells that the effect renderer draws"
 modellist,0x684,city_object,int,32,"setupclient: createmodel_cityobject builds the first 10"
 modellist,0x704,head,int,,"setupclient: createheadmodel"
 modellist,0x708,foot,int,,"setupclient: createfootmodel"
@@ -1047,3 +1066,189 @@ texturelist,0x410,frame_aux,int,,renderframedepth attaches this texture before t
 texturelist,0x414,frame_spare,int,,setupframetextures sizes it with the other frame textures. No other code reads it
 debug,0x50c64,toggle_two,int,,displaydebuginfo shows the second diagnostic switch
 debug,0x50c68,toggle_three,int,,displaydebuginfo shows the third diagnostic switch
+menu_info,0x0,text,char,64,setmenuiteminfo copies the text of an info line of a menu item
+menu_info,0x40,x,float,,drawmenuitems draws the info text at x and y
+menu_info,0x44,y,float,,drawmenuitems draws the info text at x and y
+menu_info,0x48,size,float,,drawmenuitems text size
+menu_info,0x4c,flags,uint32_t,,drawmenuitems passes the flags with 0x60 to drawtext
+menu_info,0x50,color,float,4,drawmenuitems red green blue alpha of the text
+menu_item,0x0,kind,int,,checkmenuitems and drawmenuitems: 0 button; 1 and 2 text field; 3 bit toggle; 4 choice; 5 slider
+menu_item,0x4,text,char,64,createmenuitem copies the label; createmenuitemempty clears 0x40 bytes
+menu_item,0x44,label_x,float,,createmenuitem and createmenubutton: x of the label
+menu_item,0x48,label_y,float,,createmenuitem and createmenubutton: y of the label
+menu_item,0x4c,label_size,float,,createmenuitem and createmenubutton: text size of the label
+menu_item,0x50,label_flags,uint32_t,,drawmenuitems passes it with 0x60 to drawtext; createmenubutton writes 5
+menu_item,0x54,num_info,int,,setmenuiteminfo adds up to four info lines
+menu_item,0x58,info,MenuInfo,4,setmenuiteminfo fills info[num_info]
+menu_item,0x1d8,x,float,,checkmenuitems tests the mouse from x to x + width
+menu_item,0x1dc,y,float,,checkmenuitems tests the mouse from y to y + height
+menu_item,0x1e0,text_size,float,,drawmenuitems text size of a field
+menu_item,0x1e4,text_flags,uint32_t,,createmenubutton align flags; drawmenuitems passes them to drawbitmap and drawtext
+menu_item,0x1e8,color,float,4,createmenuitem and createmenubutton red green blue alpha; setmenuitem option 20 halves red green blue
+menu_item,0x1f8,width,float,,checkmenuitems hit box width
+menu_item,0x1fc,height,float,,checkmenuitems hit box height
+menu_item,0x200,key,int,,checkmenuitems fires the item when this key goes down
+menu_item,0x204,key2,int,,checkmenuitems: when not 0 this key must be down too
+menu_item,0x208,repeat,int,,checkmenuitems fires while the key stays down and clears pressed first
+menu_item,0x20c,disabled,int,,checkmenuitems: no hover and no key
+menu_item,0x210,hover,int,,checkmenuitems: the mouse is over the item
+menu_item,0x214,hidden,int,,drawmenuitems skips the item; setmenuitem option 23 sets it
+menu_item,0x218,lit,int,,checkmenuitems: hover with a press or a set toggle or the chosen choice
+menu_item,0x21c,fade,float,,checkmenuitems moves it 1/8 of the way to -1 when lit and to 1 when not
+menu_item,0x220,pressed,int,,checkmenuitems sets it on a click or a key; the callback runs while it is set
+menu_item,0x224,pressed_previous,int,,checkmenuitems copies pressed at the end
+menu_item,0x228,mask,uint32_t,,the bit of a toggle or the value of a choice
+menu_item,0x22c,field_type,int,,drawmenuitems prints the value: 1 and 2 int; 3 float; other a string
+menu_item,0x230,length,int,,createmenuitem writes strlen of the label; setmenuitem writes the size of a text field
+menu_item,0x234,password,int,,drawmenuitems shows a star for each character; setmenuitem option 17 sets it
+menu_item,0x238,slider_min,int,,drawmenuitems and menuslider
+menu_item,0x23c,slider_max,int,,drawmenuitems and menuslider
+menu_item,0x240,slider_step,int,,menuslider
+menu_item,0x244,links,int,4,-1 at creation; setmenuitem option 13; drawmenuitems draws the item alone when links[0] is -1
+menu_item,0x254,spare,float,8,createmenuitem writes 0 1 1 1 1 0 0 0 and setmenuitem option 18 copies 0x20 bytes; no function reads it
+menu_item,0x274,cursor,int,,checkmenuitems copies it to the cursor of the font when the mouse is over the item
+menu_item,0x278,spare_278,int,,setmenuitem option 16 writes it; no function reads it
+menu_item,0x27c,value,int*,,the int of a toggle or a choice or a slider; the buffer of a text field
+menu_item,0x280,callback,void*,,checkmenuitems calls it while the item is pressed
+client_font,0xc,cursor,int,,checkmenuitems copies the cursor of the item under the mouse; setupgraphics clears it
+editor_view,0x0,x,float,,"buildingedit_setup and leveledit_setup: the viewport of the editor, 32"
+editor_view,0x4,y,float,,"the viewport: 32"
+editor_view,0x8,width,float,,"the viewport: 768"
+editor_view,0xc,height,float,,"the viewport: 576"
+editor_view,0x10,camera,vec3,,"the camera place: 12 0 9 for the building editor, 160 0 160 for the level editor"
+editor_view,0x1c,orientation,float,9,"the camera turns by pi/2 about its first row: it looks down"
+editor_view,0x40,zoom,float,,"12 for the building editor, 64 for the level editor"
+editor_view,0x44,scale,float,,"0.75"
+editor_tile,0x0,kind,int,,"the picker tiles: 0 building texture, 2 building block, 3 game texture, 4 game block"
+editor_tile,0x4,x,float,,
+editor_tile,0x8,y,float,,
+editor_tile,0xc,width,float,,"64"
+editor_tile,0x10,height,float,,"64"
+editor_tile,0x14,target,int*,,"a click on the tile writes its index here"
+editor_tile,0x18,start,int,,"building_editorloop writes 0: the first entry of the list of the tile"
+editor_tile,0x1c,count,int,,"building_editorloop: the entries of the list of the tile (the material or the block names of the building)"
+editor_tile,0x20,index,int,,"the index of the tile in its list"
+key_event,0x0,scancode,int,,"checksystemmessages: the SDL scancode of a key press"
+key_event,0x4,key,int,,"checksystemmessages: the SDL key code (the letter of the key)"
+key_event,0x8,mod,int,,"checksystemmessages: the SDL modifier bits. Bits 0 and 1 are the shift keys"
+joystick,0x0,instance,int,,"setupjoysticks: the SDL instance id"
+joystick,0x4,guid,uint8_t,16,"setupjoysticks: the SDL GUID"
+joystick,0x14,num_axes,int,,
+joystick,0x18,axes,float,16,"checkjoystick: each axis from -1 to 1"
+joystick,0x58,num_buttons,int,,
+joystick,0x5c,buttons,int,32,"checkjoystick: 1 while the button is down"
+joystick,0xdc,num_hats,int,,
+joystick,0xe0,hats,int,32,"checkjoystick: 4 flags for each hat: up, down, left, right"
+joystick,0x160,name,char,64,"setupjoysticks: the SDL name"
+joystick,0x1a0,haptic,void*,,"setupjoysticks: the SDL haptic device, or 0"
+building_editor,0x0,mode,int,,"buildingedit_render: 0 blocks, 1 walls, 2 areas, 3 markers"
+building_editor,0x4,unused_04,int,,"buildingedit_setup writes 0"
+building_editor,0x8,file,char,64,"buildingedit_menu copies the name of the building file here"
+building_editor,0x48,wall_direction,int,,"buildingedit_render: 0 a wall along x, else along z"
+building_editor,0x4c,tool,int,,"buildingedit_setup writes 9"
+building_editor,0x50,block_kind,int,,"building_editorloop: the block that E and a left click add: 0 a normal block, 1 an interior special block, 2 an outer special block. buildingedit_setup writes 0"
+building_editor,0x54,outer_block,int,,"building_editorloop: the outer special block of the block picker. buildingedit_setup writes 0"
+building_editor,0x58,inner_block,int,,"building_editorloop: the interior special block of the block picker. buildingedit_setup writes 0"
+building_editor,0x5c,turn,int,,"building_editorloop: the turn (0 to 3) of a new special block. Q adds 1"
+building_editor,0x60,cell_field_10,int,,"buildingedit_addblock copies it to the cell"
+building_editor,0x64,packed_parts,int,5,"buildingedit_addblock packs them into the cell"
+building_editor,0x78,outer_slots,int,8,"the texture slots of the outer layer; buildingedit_addblock copies the first six"
+building_editor,0x98,inner_slots,int,8,"the texture slots of the inner layer"
+building_editor,0xb8,extra_low,int,,"the low 4 bits of the cell outer_extra"
+building_editor,0xbc,extra_high,int,,"outer_extra = (extra_high << 4) + extra_low"
+building_editor,0xc0,cell_field_14,int,,"buildingedit_setup writes 1; buildingedit_addblock copies it to the cell"
+building_editor,0xc8,drag,int,,"buildingedit_render mode 0: a drag box shows while it is not 0"
+building_editor,0xcc,drag_start_x,int,,
+building_editor,0xd0,drag_start_z,int,,
+building_editor,0xd4,drag_end_x,int,,
+building_editor,0xd8,drag_end_z,int,,
+building_editor,0xdc,cursor_x,int,,
+building_editor,0xe0,floor,int,,"buildingedit_render draws the blocks of this floor"
+building_editor,0xe4,cursor_z,int,,
+building_editor,0xe8,area,int,,"building_checkeditor: the building area that a left click sets in the area mode"
+building,0x36154f8,material_textures,int,256,"the building editor pickers and buildingeditor_renderblock: the texture list index of each material name"
+building,0x36158f8,block_types,int,1024,"buildingedit_blockmenu fills it: the block type of each block name (the last game type with the same name); buildingeditor_drawblock adds the turn of a group block"
+level_editor,0x0,mode,int,,"leveleditor_loop: 0 streets, 1 sidewalk tiles, 2 buildings (the items and the title of each mode)"
+level_editor,0x4,tile_kind,int,,"leveleditor_loop: the Sidewalk buttons choose the tile kind, 0 to 8"
+level_editor,0x8,chosen_a,int,,"leveledit_setup and leveleditor_loop write -1: no chosen street end"
+level_editor,0xc,chosen_b,int,,"leveledit_setup and leveleditor_loop write -1: no second street end"
+level_editor,0x10,dragging,int,,"leveleditor_loop draws the drag box of the sidewalk mode while it is not 0"
+level_editor,0x14,drag_x0,int,,"leveleditor_loop: the first corner of the drag box"
+level_editor,0x18,drag_z0,int,,
+level_editor,0x1c,drag_x1,int,,"leveleditor_loop: the second corner of the drag box"
+level_editor,0x20,drag_z1,int,,
+level_editor,0x24,chosen_street,int,,"leveledit_setup writes -1. leveleditor_loop shows a name field for the chosen street"
+level_editor,0x28,street_lanes_a,int,,"leveledit_setup writes 3. leveleditor_addstreet copies it to lanes_a of a new street"
+level_editor,0x2c,street_lanes_b,int,,"leveledit_setup writes 3. leveleditor_addstreet copies it to lanes_b of a new street"
+level_editor,0x30,place_type,int,,"leveledit_setup writes 0. The building buttons choose the building type to place (B on the screen)"
+level_editor,0x34,place_turns,int,,"leveleditor_loop shows it as R: the turns of the building to place"
+level_editor,0x1b3850,types,LevelBuildingType,1024,"leveleditor_loop: the name and the size of each building file"
+game,0x25d4c,client_account_key,uint32_t,,"hostmenu copies the key of the account store here; joinmenu copies the key of the chosen server (the client place is +0x25d48)"
+bondvector_client,0x0,value,vec3,,"A solver vector occupies three floats in a sixteen-byte slot."
+bondhuman_client,0x0,vel,BondVectorClient,16,"Sixteen bone slots. Human records have a stride of 0x500."
+bondhuman_client,0x100,dv,BondVectorClient,16,"Sixteen bone slots. Human records have a stride of 0x500."
+bondhuman_client,0x200,ang_momentum,BondVectorClient,16,"Sixteen bone slots. Human records have a stride of 0x500."
+bondhuman_client,0x300,w,BondVectorClient,16,"Sixteen bone slots. Human records have a stride of 0x500."
+bondhuman_client,0x400,dw,BondVectorClient,16,"Sixteen bone slots. Human records have a stride of 0x500."
+material_client,0x0,prefix,uint32_t,,"Four-byte prefix before the surface parameters."
+material_client,0x4,parameters,float,4,"Four surface parameters before the flags."
+material_client,0x14,flags,int,,"Surface flags before the material name."
+material_client,0x18,name,char,64,"Material name. Records have a stride of 0x58."
+join_server,0x0,version,int,,"joinmenu: the version of the server, 8 bits in the pong"
+join_server,0x4,name,char,32,"joinmenu: the name of a new server, 0x20 bytes of the pong"
+join_server,0x24,account_key,int,,"joinmenu: the key in the pong; the join copies it to the game and createclientaccount"
+join_server,0x28,address,uint32_t,,"joinmenu: the sender address in host order"
+join_server,0x2c,port,uint16_t,,"joinmenu: the sender port in host order"
+join_server,0x30,players,int,,"joinmenu: the player count, 8 bits in the pong"
+join_server,0x38,max_players,int,,"joinmenu: the player limit, 8 bits in the pong"
+join_server,0x3c,ping,int,,"joinmenu: the pong gives back the send time; the record keeps the round trip in ms"
+join_server,0x40,game_type,int,,"joinmenu: 4 bits in the pong; 3 round, 4 world"
+join_address,0x0,address,uint32_t,,"joinmenu: an address to ping, host order"
+join_address,0x4,port,uint16_t,,"joinmenu: the port of the address"
+option,0x108,frame_overlay,int,,"the client mainmenu writes 0 at the start. While it is not 0, gameloop draws the frame color texture (the shadow map with L and the debug flag) over the screen"
+soundlist,0xa8,menu_test,int,4,"the client mainmenu plays one of them with debugit when the key 0x1e plus its index goes down"
+texturelist,0x110c,test_m16,int,,"model_viewer loads test_m16.png into it"
+modeltemp,0xb800c,tri_backup,MeshTri,8192,"model_viewer keeps the triangles here while setupmodel builds the menu head model, and then puts them back"
+modeltemp,0x10800c,patch_coords,vec3,24576,"createheadmodel2: the place of the three corners of each triangle in its Bezier patch, as weights of the patch corners"
+editor_entry,0x0,index,int,,"buildingedit_blockmenu and buildingedit_texturemenu: the number of the block or texture in the game list"
+editor_entry,0x4,name,char,64,"buildingedit_blockmenu and buildingedit_texturemenu: the name of the block or texture"
+model,0x34,center,vec3,,"createtypemodel: the mean of the particles of the object type. The vertices are relative to it"
+objecttype,0x734c,num_lines,int,,"createtypemodel copies this many lines to the model in work"
+objecttype,0x7350,lines,MeshLine,129,"createtypemodel: the lines of the model, two vertex indexes each"
+human,0x10,particle_id,int,,deleteparticle renames this reference when the last particle moves.
+object,0x78,rotation_sum,vec3,,getobjectrotation sums particle velocities along the three body-axis cross products.
+game,0x94,team0_scenario_state,int,,createevent_updatescenario packs this team state at bits 8 then 10 and 12 for later teams.
+scenario_event_data,0x0,first_low,int,,Low part of the first scenario event word.
+scenario_event_data,0x4,second_low,int,,Low part of the second scenario event word.
+scenario_event_data,0x8,second_high,int,,High part of the second scenario event word.
+scenario_event_data,0xc,third,int,,Third scenario event word.
+scenario_event_data,0x44,first_high,int,,High part of the first scenario event word.
+app_ticket,0x0,vtable,void*,,The callback base stores its virtual function table here.
+app_ticket,0x4,flags,uint8_t,,The callback base clears this byte.
+app_ticket,0x8,callback_type,int,,The encrypted ticket response uses callback type 154.
+app_ticket,0x10,call_low,uint32_t,,The low word of the pending asynchronous call.
+app_ticket,0x14,call_high,uint32_t,,The high word of the pending asynchronous call.
+app_ticket,0x18,receiver,void*,,The callback method receives this object in ECX.
+app_ticket,0x1c,method,void*,,The callback method takes a response and an I/O failure flag.
+app_ticket,0x20,ticket_callback,void*,,The encrypted ticket response method calls this function with the ticket bytes and their length.
+area_sector,0x8,input_heli_mouse,float,2,"Client: the smoothed mouse motion that steers a helicopter"
+blocktemp,0x76040,join_debug,int,3,"joinmenu writes it when debugit is set"
+debug,0x18010,sphere_count,int,,"Client: the debug spheres of this frame"
+debug,0x18014,spheres,DebugSphere,8191,"Client: the debug spheres that the frame draws"
+debug,0x50018,tick_start_ms,uint32_t,,"Client: the SDL time when the tick started"
+debug,0x50128,frame_time_index,uint32_t,,"Client: the next entry of frame_times, 0 to 31"
+debug,0x5012c,frame_times,int,32,"Client: the milliseconds that each of the last 32 ticks took"
+debug,0x5022c,frame_time_average,float,,"Client: the mean of frame_times"
+debug,0x50230,player_count,int,,"Client displaydebuginfo: the players that are not bots"
+debug,0x50234,counters,int,16,"The diagnostic counters that page 2 of displaydebuginfo shows. DEBUG_COUNTER_* in sr_debug_counters.h names the used entries"
+game,0x48,slow_tick,int,,"Client: 1 makes a tick last longer"
+game,0x54,relative_mouse,int,,"Client: 1 while the mouse moves the view"
+game,0x25d50,death_fade,float,,"Client: the fade after the death of the viewed human"
+game,0x25d54,mic_text_timer,float,,"Client: how long the microphone text shows"
+game,0x25d58,hide_hud,int,,"Client: 1 hides the HUD"
+game,0x25d5c,hide_messages,int,,"Client: 1 hides the chat messages"
+game,0x22fe0,scenario_events,ScenarioEventData,127,"Client: the event words of the scenarios. The last record of the client layout lies over spectator_human"
+level_editor,0x1c6850,view,EditorView,,"Client: the viewport and the camera of the level editor"
+server,0x54,address,uint32_t,,"Client: the address that the client joins"
+server,0x58,port,uint16_t,,"Client: the port that the client joins"
+speex,0x0,samples,float,160,"Client: the samples of the voice that the microphone gave"

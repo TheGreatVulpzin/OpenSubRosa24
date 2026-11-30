@@ -4,6 +4,7 @@
  */
 #include "render/frame.h"
 #include "client.h"
+#include "gl_slots.h"
 #include "render/atmosphere.h"
 #include "render/debug_draw.h"
 #include "render/frame_list.h"
@@ -22,12 +23,8 @@
 #include "textures/opengl.h"
 #include "util.h"
 #include "vectors.h"
-
-/* Game functions of other files. */
-#define setupperspectiveviewport CL_FN(0x506320, void(__cdecl *)(int, int, int, int, float, float, float))
-#define setupviewpoint CL_FN(0x5065d0, void(__cdecl *)(const vec3 *, const vec3 *))
-#define setupobjectrender CL_FN(0x5066b0, void(__cdecl *)(const vec3 *, const vec3 *))
-#define debug_rendercylinder CL_FN(0x469ea0, void(__cdecl *)(const vec3 *, const vec3 *))
+#include "render/view.h"
+#include "render/debug_cylinder.h"
 
 enum { CULL_FACE = 0xb44, DEPTH_LEQUAL = 0x203, FRONT_CW = 0x900, LIGHT0 = 0x4000,
        LIGHT_AMBIENT = 0x1200, LIGHT_DIFFUSE = 0x1201, LIGHT_POSITION = 0x1203,
@@ -39,30 +36,11 @@ enum { CULL_FACE = 0xb44, DEPTH_LEQUAL = 0x203, FRONT_CW = 0x900, LIGHT0 = 0x400
        ONE = 1, SRC_ALPHA = 0x302, ONE_MINUS_SRC_ALPHA = 0x303,
        PROGRAM_SECTOR = 0, PROGRAM_REFLECT = 2, PROGRAM_MODEL = 3,
        UNIFORM_CAMERA = 1, UNIFORM_WORLD = 4, UNIFORM_LIGHT = 5,
-       SLOT_ACTIVE_TEXTURE = 0x115874, SLOT_USE_PROGRAM = 0x115b18, SLOT_UNIFORM3 = 0x115b48,
-       SLOT_BIND_FRAMEBUFFER = 0x115bc8, SLOT_ATTACH_TEXTURE = 0x115bdc,
        VIEW_WIDTH = 0x400, VIEW_HEIGHT = 0x280, NUM_HUMANS = 0x200, NUM_ITEMS = 0x400,
        NUM_OBJECTS = 0x400, NUM_CITYOBJECTS = 0x400, NUM_BONES = 15, NUM_TEAMS = 5,
        OBJECT_HELICOPTER = 11, CITYOBJECT_ELEVATOR = 2, BOND_PARTICLES = 0, BOND_BONES = 9,
        GAMETYPE_RACE = 2, KEY_SHADOWS = 14, KEY_NAMES = 20 };
 
-GL_IMPORT(glDepthFunc, (uint32_t test), (test))
-GL_IMPORT(glClearColor, (float r, float g, float b, float a), (r, g, b, a))
-GL_IMPORT(glClearStencil, (int value), (value))
-GL_IMPORT(glStencilMask, (uint32_t mask), (mask))
-GL_IMPORT(glClear, (uint32_t mask), (mask))
-GL_IMPORT(glLightfv, (uint32_t light, uint32_t name, const float *value), (light, name, value))
-GL_IMPORT(glColor3f, (float r, float g, float b), (r, g, b))
-GL_IMPORT(glColor3fv, (const float *color), (color))
-GL_IMPORT(glPolygonMode, (uint32_t face, uint32_t mode), (face, mode))
-GL_IMPORT(glFrontFace, (uint32_t face), (face))
-GL_IMPORT(glEnableClientState, (uint32_t array), (array))
-GL_IMPORT(glDisableClientState, (uint32_t array), (array))
-GL_IMPORT(glNormal3fv, (const float *normal), (normal))
-GL_IMPORT(glTexCoord2f, (float u, float v), (u, v))
-GL_IMPORT(glVertex3fv, (const float *position), (position))
-GL_IMPORT(glPushMatrix, (void), ())
-GL_IMPORT(glPopMatrix, (void), ())
 
 typedef void(__stdcall *UseProgramFn)(uint32_t program);
 typedef void(__stdcall *ActiveTextureFn)(uint32_t unit);
@@ -70,21 +48,19 @@ typedef void(__stdcall *Uniform3Fn)(int location, int count, const float *value)
 typedef void(__stdcall *BindFramebufferFn)(uint32_t target, uint32_t framebuffer);
 typedef void(__stdcall *AttachTextureFn)(uint32_t, uint32_t, uint32_t, uint32_t, int);
 
-#define gl_slot(type, slot) (*(type *)(sr_base + (slot)))
-
 static void use_program(uint32_t program)
 {
-    gl_slot(UseProgramFn, SLOT_USE_PROGRAM)(program);
+    cl_glUseProgramObjectARB(program);
 }
 
 static void active_texture(uint32_t unit)
 {
-    gl_slot(ActiveTextureFn, SLOT_ACTIVE_TEXTURE)(unit);
+    cl_glActiveTextureARB(unit);
 }
 
 static void bind_framebuffer(uint32_t framebuffer)
 {
-    gl_slot(BindFramebufferFn, SLOT_BIND_FRAMEBUFFER)(FRAMEBUFFER, framebuffer);
+    cl_glBindFramebuffer(FRAMEBUFFER, framebuffer);
 }
 
 static void bind_image(int image)
@@ -96,13 +72,13 @@ static void bind_image(int image)
 static void frame_view(void)
 {
     setupperspectiveviewport(0, 0, VIEW_WIDTH, VIEW_HEIGHT, cl_data_view_near, cl_data_view_far, cl_data_view_fov);
-    setupviewpoint(&cl_data_camera_position, cl_data_camera_rotation);
+    setupviewpoint(&cl_data_audio_camera.pos, cl_data_audio_camera.rot);
 }
 
 /* Reset the profiler timers of the frame passes. */
 static void reset_timers(void)
 {
-    const TimerList *timers = &cl_data_timerlist;
+    const TimerListClient *timers = &sr_data_timerlist;
     resettimer(timers->raycast, "raycast");
     resettimer(timers->buildframelist, "framesetup");
     resettimer(timers->renderdepth, "renderdepth");
@@ -127,13 +103,13 @@ static void setup_view(void)
     cl_data_viewport_height = (float)cl_data_render_height;
     cl_data_view_near = 0.0625f;
     cl_data_view_far = 16384.0f;
-    cl_data_view_fov = cl_data_view_zoom;
+    cl_data_view_fov = cl_data_audio_camera.projection;
     cl_data_view_side_right = (vec3){0.7071f, 0.0f, 0.7071f};
-    projectvector(&cl_data_view_side_right, &cl_data_view_side_right, cl_data_camera_rotation);
+    projectvector(&cl_data_view_side_right, &cl_data_view_side_right, cl_data_audio_camera.rot);
     cl_data_view_side_left = (vec3){-0.7071f, 0.0f, 0.7071f};
-    projectvector(&cl_data_view_side_left, &cl_data_view_side_left, cl_data_camera_rotation);
+    projectvector(&cl_data_view_side_left, &cl_data_view_side_left, cl_data_audio_camera.rot);
     cl_data_world_position = (vec3){0.0f, 637.1f, 0.0f};
-    scaleaddvectors(&cl_data_world_position, &cl_data_world_position, &cl_data_camera_position, 0.0001f);
+    scaleaddvectors(&cl_data_world_position, &cl_data_world_position, &cl_data_audio_camera.pos, 0.0001f);
 }
 
 /* Point light 0 at the sun. The tilt is the angle from straight up. */
@@ -181,13 +157,13 @@ static void draw_opaque(void)
     use_program(0);
     use_program(cl_data_programs[PROGRAM_MODEL].program);
     rendermodellist(0);
-    for (i = 0; i < cl_data_sprite_model_count; ++i) {
+    for (i = 0; i < sr_data_numofsprite_models; ++i) {
         const SpriteModel *piece = &cl_data_sprite_models[i];
         if (!piece->active)
             continue;
         if (piece->kind == 0) {
             textures[0] = textures[1] = sr_data_texturelist.plain_orange;
-            rendermodel(sr_data_modellist.ammo_b[0], &piece->pos, piece->rot, 0, textures, white);
+            rendermodel(sr_data_modellist.bullet_flat[0], &piece->pos, piece->rot, 0, textures, white);
         }
         if (piece->kind == 1) {
             textures[0] = textures[1] = sr_data_texturelist.material[3];
@@ -318,7 +294,7 @@ static void draw_debug_lines(void)
 {
     int i;
     for (i = 0; i < sr_data_numofbonds; ++i) {
-        const Bond *bond = &cl_data_bonds[i];
+        const Bond *bond = &sr_data_bond[i];
         if (bond->type == BOND_BONES) {
             const Human *human = &sr_data_human[bond->owner];
             glVertex3fv(&human->bones[bond->bone_a].pos.x);
@@ -377,12 +353,12 @@ static void draw_name_tags(void)
         vec3 point;
         if (!human->active || human->player_id == -1)
             continue;
-        if (!(vectordistance(&cl_data_camera_position, &human->pos) < 32.0f))
+        if (!(vectordistance(&cl_data_audio_camera.pos, &human->pos) < 32.0f))
             continue;
         glPushMatrix();
         point = human->pos;
         point.y = (float)(point.y + 1.25);
-        setupobjectrender(&point, cl_data_camera_rotation);
+        setupobjectrender(&point, cl_data_audio_camera.rot);
         drawtext(sr_data_player[human->player_id].name, 0.0f, 0.0f, 0.5f, 0xc1, 1.0f, 1.0f, 1.0f, 1.0f);
         glPopMatrix();
     }
@@ -394,7 +370,7 @@ static void draw_race_checkpoints(void)
     const ClientGameView *game = (const ClientGameView *)&sr_data_game;
     int i;
     for (i = 0; i < game->num_checkpoints; ++i) {
-        if (cl_data_view_player == -1 || !(sr_data_player[cl_data_view_player].checkpoint_mask & (1u << (i & 31))))
+        if (cl_data_audio_camera.player == -1 || !(sr_data_player[cl_data_audio_camera.player].checkpoint_mask & (1u << (i & 31))))
             glColor4f(0.0f, 1.0f, 0.0f, 0.5f);
         else
             glColor4f(0.25f, 0.25f, 0.25f, 0.5f);
@@ -414,7 +390,7 @@ static void draw_sun(void)
 {
     vec3 point;
     vec3 color;
-    scaleaddvectors(&point, &cl_data_camera_position, (const vec3 *)cl_data_light_position, 2048.0f);
+    scaleaddvectors(&point, &cl_data_audio_camera.pos, (const vec3 *)cl_data_light_position, 2048.0f);
     normalizevector(&color, (const vec3 *)cl_data_light_diffuse);
     glColor3fv(&color.x);
     rendersphere(&point, 32.0f, 3);
@@ -426,9 +402,9 @@ static void draw_sector_alpha(void)
     const ProgramObject *program = &cl_data_programs[PROGRAM_REFLECT];
     int i;
     use_program(program->program);
-    gl_slot(Uniform3Fn, SLOT_UNIFORM3)(program->uniforms[UNIFORM_CAMERA], 1, &cl_data_camera_position.x);
-    gl_slot(Uniform3Fn, SLOT_UNIFORM3)(program->uniforms[UNIFORM_WORLD], 1, &cl_data_world_position.x);
-    gl_slot(Uniform3Fn, SLOT_UNIFORM3)(program->uniforms[UNIFORM_LIGHT], 1, cl_data_light_position);
+    cl_glUniform3fvARB(program->uniforms[UNIFORM_CAMERA], 1, &cl_data_audio_camera.pos.x);
+    cl_glUniform3fvARB(program->uniforms[UNIFORM_WORLD], 1, &cl_data_world_position.x);
+    cl_glUniform3fvARB(program->uniforms[UNIFORM_LIGHT], 1, cl_data_light_position);
     glEnableClientState(ARRAY_POSITION);
     glEnableClientState(ARRAY_NORMAL);
     glEnableClientState(ARRAY_TEXCOORD);
@@ -445,7 +421,7 @@ static void draw_alpha(void)
 {
     static const float white[3] = {1.0f, 1.0f, 1.0f};
     renderframeatmosphere(0.625f);
-    starttimer(cl_data_timerlist.renderalpha);
+    starttimer(sr_data_timerlist.renderalpha);
     frame_view();
     glEnable(GL_BLEND);
     glBlendFunc(ONE, ONE);
@@ -480,7 +456,7 @@ static void draw_alpha(void)
         rendermodelwire(sr_data_modellist.item[item->type], &item->pos, item->rot, (const unsigned *)white, 1.125f);
         glEnable(GL_TEXTURE_2D);
     }
-    stoptimer(cl_data_timerlist.renderalpha);
+    stoptimer(sr_data_timerlist.renderalpha);
 }
 
 /* Draw the shapes of the world debug view. */
@@ -507,9 +483,9 @@ static void draw_world_debug(int world_view)
         draw_debug_lines();
     glEnd();
     if (world_view)
-        for (i = 0; i < cl_data_debug_extra_count; ++i) {
-            glColor3fv(&cl_data_debug_spheres[i].color.x);
-            rendersphere(&cl_data_debug_spheres[i].pos, cl_data_debug_spheres[i].radius, 1);
+        for (i = 0; i < sr_data_debug.sphere_count; ++i) {
+            glColor3fv(&sr_data_debug.spheres[i].color.x);
+            rendersphere(&sr_data_debug.spheres[i].pos, sr_data_debug.spheres[i].radius, 1);
         }
     if (world_view)
         draw_debug_wheels();
@@ -531,7 +507,7 @@ static void draw_color(const ClientRenderOptions *options)
 {
     frame_view();
     if (options->framebuffer)
-        gl_slot(AttachTextureFn, SLOT_ATTACH_TEXTURE)(FRAMEBUFFER, COLOR_ATTACHMENT, GL_TEXTURE_2D,
+        cl_glFramebufferTexture2D(FRAMEBUFFER, COLOR_ATTACHMENT, GL_TEXTURE_2D,
             cl_data_texture[sr_data_texturelist.frame_color].gl_name, 0);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(CLEAR_COLOR);
