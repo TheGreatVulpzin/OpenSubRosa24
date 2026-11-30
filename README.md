@@ -27,6 +27,36 @@ Esse repositório foi feito com a ajuda de OpenAI Codex e Claude Code para a esc
 **(EN-US)**
 This repository was created with the help of OpenAI Codex and Claude Code for writing the code, decompiling, and setting up instrumentation. That said, I have to admit that I had to give the AI a lot of guidance to get it to do what I wanted...
 
+## State of the rewrite
+
+**(EN-US)**
+
+- **Done.** The server and the client are clean C code: about 56,000 lines in `src/`, with no address in a call, no hook macro and no image of the original executable.
+  The normal server and the native client build with one command (`tools\build_server.bat`, `tools\build_native.bat`) and CI builds both on each push and pull request.
+  The Ghidra output (`src/lifted/`, about 30,000 lines) stays as a frozen reference for the checks. The normal builds do not use it.
+- **How it was checked.** The gate runs each recorded call on the clean code and on the original executable, with the same memory, and compares the result bit by bit.
+  The counts are in `data/gate/*.baseline.json`, and a count must never drop. The recordings are short copies without personal data (`docs/gate_data.md`).
+- **Hand-made tests.** A function that no recording reaches has hand-made calls (`instrumentation/lift/synth_*.py`, `instrumentation/client/synth_*.py`).
+  They ran on earlier states of the code that are close to the current one. They did not run again on every last change.
+- **Not covered.** 619 of the 1284 client functions have no recorded call: the GLee library (a third party library), the image loaders for formats that the game does not open,
+  the loops of the editors and the voice test. The time of a frame was compared with the original only at the main menu.
+  The native client was played by one tester on an Alpha 24 server.
+- **Windows Defender.** A new, unsigned program can get a warning, as it happened once with the client zip. Compare the SHA-256 of the download with the `.sha256` file of the release.
+
+**(PT-BR)**
+
+- **Pronto.** O servidor e o client são código C limpo: cerca de 56 mil linhas em `src/`, sem endereço em chamada, sem macro de hook e sem imagem do executável original.
+  O servidor normal e o client nativo compilam com um comando (`tools\build_server.bat`, `tools\build_native.bat`) e o CI compila os dois a cada push e pull request.
+  A saída do Ghidra (`src/lifted/`, cerca de 30 mil linhas) fica como referência congelada para as verificações. Os builds normais não a usam.
+- **Como foi verificado.** O gate roda cada chamada gravada no código limpo e no executável original, com a mesma memória, e compara o resultado bit a bit.
+  As contagens estão em `data/gate/*.baseline.json`, e uma contagem nunca pode cair. As gravações são cópias curtas sem dados pessoais (`docs/gate_data.md`).
+- **Testes feitos à mão.** Uma função que nenhuma gravação alcança tem chamadas feitas à mão (`instrumentation/lift/synth_*.py`, `instrumentation/client/synth_*.py`).
+  Elas rodaram em estados anteriores do código, próximos do atual. Não rodaram de novo a cada última mudança.
+- **Sem cobertura.** 619 das 1284 funções do client não têm chamada gravada: a biblioteca GLee (de terceiros), os carregadores de imagem de formatos que o jogo não abre,
+  os loops dos editores e o teste de voz. O tempo de um frame só foi comparado com o original no menu principal.
+  O client nativo foi jogado por um testador em um servidor Alpha 24.
+- **Windows Defender.** Um programa novo e sem assinatura pode receber um aviso, como aconteceu uma vez com o zip do client. Compare o SHA-256 do download com o arquivo `.sha256` da release.
+
 ## Repository layout
 
 | Folder | Content |
@@ -38,6 +68,7 @@ This repository was created with the help of OpenAI Codex and Claude Code for wr
 | `analysis/` | Data taken from the original game binaries: function names, struct fields, globals. |
 | `tools/` | Scripts for names, types and file formats. |
 | `third_party/` | Tools of other people, kept for reference (the server manager). |
+| `data/gate/` | Short recordings of the server and the client for the gate, and the counts of the gate. No personal data. See `docs/gate_data.md`. |
 | `original/` | Your copy of the original game. See `original/README.md`. |
 
 ## Build
