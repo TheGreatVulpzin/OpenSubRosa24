@@ -67,6 +67,14 @@ static int rejoin(void)
     rejoin_state("joined");
     if (!shot("joined")) return 0;
     if ((!strcmp(scenario, "rejoinbuy") || !strcmp(scenario, "rejoinworld")) && !buy_something()) return 0;
+    if (getenv("SR_SMOKE_STRESS")) {
+        /* Walk for two seconds, then jump and leave while the player is in the air. */
+        SmokeFrame start = snapshot(), end;
+        if (!key_hold(KEY_W, 2000)) return 0;
+        end = snapshot();
+        fprintf(stderr, "SMOKE REJOIN walked moved=%d\n", memcmp(&start.position, &end.position, sizeof start.position) != 0);
+        if (!key_press(KEY_SPACE)) return 0;
+    }
     if (!leave_game(main_screen)) return 0;
     rejoin_state("after leave");
     if (!shot("after-leave")) return 0;

@@ -142,3 +142,4 @@ use `SR_NATIVE_SAMPLE=1` for a smoke run.
   `rejoinbuy` first picks a team, waits for the player, takes the debug money and buys a gun and a magazine (round game). `rejoinworld` runs the server with game type 4 (world game, no shop menu).
   The demo must show its own player with 50000 and a live body. A view that still names the player of the joined game shows the money of that game and no body. Set `SR_SMOKE_DEBUGIT=0` to run without the debug flag.
   The Direct IP field takes no port: the client uses the port of its options, so the server uses the default port.
+  Set `SR_SMOKE_STRESS=1` and the player also walks for two seconds, jumps and leaves while in the air.
