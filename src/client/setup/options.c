@@ -8,6 +8,7 @@
 #include "sr_runtime.h"
 #include "parser.h"
 #include "native/window_modes.h"
+#include "server.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -81,6 +82,7 @@ void __cdecl loadsaveoptions(int save)
     INT_SETTING(config, fullscreen, "fullscreen");
 #ifdef SR_CLIENT_NATIVE
     option_int(&cl_window_borderless, "borderless=", save, file);
+    option_string(sr_master_override, "masterserverip=", MASTER_OVERRIDE_SIZE - 1, save, file);
 #endif
     INT_SETTING(config, joystick, "joystick");
     INT_SETTING(config, sound, "sound");

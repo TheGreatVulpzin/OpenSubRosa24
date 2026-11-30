@@ -98,8 +98,13 @@ static void main_window(void)
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     fullscreen = cl_data_screen_fullscreen != 0;
 #ifdef SR_CLIENT_NATIVE
-    cl_data_audio_window = SDL_CreateWindow("OpenSubRosa " SR_VERSION_TEXT, WINDOW_PLACE, WINDOW_PLACE, cl_data_render_width,
-                                                    cl_data_render_height, cl_window_create_flags());
+    {
+        int width, height;
+
+        cl_window_create_size(&width, &height);
+        cl_data_audio_window = SDL_CreateWindow("OpenSubRosa " SR_VERSION_TEXT, WINDOW_PLACE, WINDOW_PLACE, width,
+                                                height, cl_window_create_flags());
+    }
 #else
     cl_data_audio_window = SDL_CreateWindow("OpenSubRosa " SR_VERSION_TEXT, WINDOW_PLACE, WINDOW_PLACE, cl_data_render_width,
                                                     cl_data_render_height,
@@ -107,7 +112,7 @@ static void main_window(void)
 #endif
     cl_data_gl_context = SDL_GL_CreateContext(cl_data_audio_window);
 #ifdef SR_CLIENT_NATIVE
-    /* The window may have another size than the one of the settings (the Borderless Window has the size of the desktop). */
+    /* The window may have another size than the one of the settings: a full screen window has the size of the desktop. */
     cl_window_read_size();
 #endif
     SDL_GL_SetSwapInterval(sr_data_option.swap_interval);

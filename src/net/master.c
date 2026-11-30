@@ -15,6 +15,7 @@
 #define FIONBIO_CODE 0x8004667e
 #define SO_ERROR_CODE 0x1007
 #define SOL_SOCKET_LEVEL 0xffff
+#define MASTER_PORT 0x6bc6 /* the port of the master server: 27590 */
 #define WAIT_STEPS 300 /* 300 steps of 100 ms for the send and for the answer */
 
 /* The WinSock records of a 32-bit build. */
@@ -37,6 +38,45 @@ typedef struct ServEnt {
     short port;
     char *proto;
 } ServEnt;
+
+/* The master server address that the player set in the options. Empty: the game asks the web page. */
+char sr_master_override[MASTER_OVERRIDE_SIZE];
+
+/* Use the address of the options: an IPv4 address or a name, and after a colon a port. Return 1 when
+ * it is valid. A text that is not valid leaves the master server as it is. */
+static int use_override(void)
+{
+    char text[MASTER_OVERRIDE_SIZE], *colon, *end;
+    uint32_t ip;
+    long port = MASTER_PORT;
+    size_t length;
+
+    while (sr_master_override[0] == ' ')
+        memmove(sr_master_override, sr_master_override + 1, strlen(sr_master_override));
+    strcpy(text, sr_master_override);
+    for (length = strlen(text); length > 0 && (text[length - 1] == ' ' || text[length - 1] == '\r'); length--)
+        text[length - 1] = '\0';
+    if (text[0] == '\0')
+        return 0;
+    colon = strchr(text, ':');
+    if (colon) {
+        *colon++ = '\0';
+        port = strtol(colon, &end, 10);
+        if (end == colon || *end != '\0' || port < 1 || port > 0xffff)
+            return 0;
+    }
+    ip = os_inet_addr(text);
+    if (ip == 0xffffffffu) {
+        HostEnt *host = (HostEnt *)os_gethostbyname(text);
+
+        if (!host || !host->addr_list || !host->addr_list[0])
+            return 0;
+        memcpy(&ip, host->addr_list[0], 4);
+    }
+    sr_masterserver.ip = _byteswap_ulong(ip);
+    sr_masterserver.port = (int16_t)port;
+    return 1;
+}
 
 /* Wait for the connection of a non-blocking socket. Returns 1 when it is open. */
 static int wait_connected(uintptr_t s)
@@ -92,7 +132,7 @@ static void parse_page(const char *buf)
     ms->port = (int16_t)count;
     if (ms->ip == 0xffffffffu) {
         ms->ip = _byteswap_ulong(os_inet_addr("216.55.186.104"));
-        ms->port = 0x6bc6;
+        ms->port = MASTER_PORT;
     }
     i++;
     while (i <= RECV_LIMIT - 1 && buf[i] != '\t')
@@ -119,6 +159,8 @@ int getmasterserverip(void)
     ServEnt *service;
     int count, n;
 
+    if (use_override())
+        return 1;
     sr_masterserver.ip = 0;
     s = os_socket(2, 1, 6);
     if (s == (uintptr_t)(uint32_t)-1)

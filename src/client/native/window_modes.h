@@ -16,10 +16,17 @@ int cl_window_mode_from_settings(void);
 int cl_window_mode_actual(void);
 /* The flags for SDL_CreateWindow. */
 uint32_t cl_window_create_flags(void);
-/* The render size is the size of the drawing area of the window. Call it after a change of the window. */
+/* Set the render size (the chosen resolution, or the size of the window). Call it after a change of the window. */
 void cl_window_read_size(void);
+/* The size for SDL_CreateWindow: the chosen size in the Window mode, else the size of the desktop. */
+void cl_window_create_size(int *width, int *height);
 /* Keep the mode and the size in the settings and change the window at once. */
 void cl_window_apply(int mode, int width, int height);
+/* The swap of the window. A frame at a smaller resolution than the window is stretched first. */
+void cl_window_swap(void *window);
+/* A mouse position in the window to a position in the frame of the game, and the other way. */
+void cl_window_mouse(int *x, int *y);
+void cl_window_to_window(int x, int y, int *window_x, int *window_y);
 #endif
 
 #endif /* CL_NATIVE_WINDOW_MODES_H */

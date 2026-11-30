@@ -5,6 +5,7 @@ EXPORTS
     SDL_FreeWAV
     SDL_GL_GetDrawableSize
     SDL_SetWindowDisplayMode
+    SDL_GetDesktopDisplayMode
     SDL_SetWindowBordered
     SDL_SetWindowPosition
     SDL_GetClipboardText

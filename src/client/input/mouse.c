@@ -5,6 +5,7 @@
 #include "input/mouse.h"
 #include "sr_runtime.h"
 #include "system_libs.h"
+#include "native/window_modes.h"
 
 #define MOUSE_INTEGER_LIMIT 2147483648.0
 
@@ -36,6 +37,9 @@ void checkmouse(void)
     SDL_PumpEvents();
     cl_data_input_mouse_previous = *mouse;
     buttons = SDL_GetMouseState(&mouse->x, &mouse->y);
+#ifdef SR_CLIENT_NATIVE
+    cl_window_mouse(&mouse->x, &mouse->y);
+#endif
     mouse->x = cl_ftoi((double)mouse->x * INPUT_WIDTH / cl_data_render_width);
     mouse->y = cl_ftoi((double)mouse->y * INPUT_HEIGHT / cl_data_render_height);
     mouse_buttons(buttons);
