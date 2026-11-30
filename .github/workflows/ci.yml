@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Repository rules (no game files, no passwords, no build output)
         run: python -I tools/ci/check_repo.py
+      - name: Short recordings of the gate hold no personal data
+        run: python -I instrumentation/recording/check_gate_data.py
       - name: Protocol tests
         run: python tools/net/test_srpacket.py
       - name: Python syntax of the tools

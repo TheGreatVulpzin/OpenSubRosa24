@@ -233,6 +233,10 @@ def main():
         out = out / 'all'
     out.mkdir(parents=True, exist_ok=True)
     baseline_file = out / 'baseline.json'
+    # The counts of the short recordings are versioned (docs/gate_data.md). A new checkout starts from them.
+    versioned = ROOT / 'data' / 'gate' / f'{a.target}{"-reset" if reset else ""}.baseline.json'
+    if not baseline_file.exists() and versioned.exists() and not a.all_calls:
+        baseline_file.write_text(versioned.read_text())
     baseline = json.loads(baseline_file.read_text()) if baseline_file.exists() else {}
     if a.rename_baseline:
         if not a.update:
@@ -356,6 +360,10 @@ def main():
     if a.update:
         baseline.update(results)
         baseline_file.write_text(json.dumps(baseline, indent=1, sort_keys=True))
+        if not a.all_calls:
+            runs = {r['name'] for r in t['recordings']}
+            runs |= {n + '+synth' for n in runs}
+            versioned.write_text(json.dumps({k: v for k, v in baseline.items() if k in runs}, indent=1, sort_keys=True))
         if t.get('clean_closure'):
             (baseline_file.parent / 'clean_hashes.json').write_text(json.dumps(clean_closure_hashes(), indent=1, sort_keys=True))
         print(f'baseline updated: {len(results)} run(s)')

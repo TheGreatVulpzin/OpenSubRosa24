@@ -1,0 +1,2583 @@
+{
+ "20261127-play": {
+  "funcs": {
+   "addcitystreet": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "addvectors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "addvoice": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "ai_car_nextwaypoint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 8,
+    "skipped": 0
+   },
+   "ai_playercar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 24,
+    "skipped": 0
+   },
+   "angulardistance": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "applydamageobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "area_block_createbuildinginterior": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_breakblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "area_createinteriorblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_createsblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_deleteblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_getblocktexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_getnextchunk": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_getnextsector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_interior_getblocklink": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "area_interior_getblocktexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_setblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "area_setblockcolor": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_setupsblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "bond_partpart": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "bondsimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bondtimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_buildfloorplan": {
+    "crashed": 0,
+    "different": 0,
+    "note": "1 call(s) same when run again from the snapshot",
+    "same": 7,
+    "skipped": 0
+   },
+   "building_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "building_rotatefloorplan": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_setupbuild": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_setupfloorplannewer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "buildsomeshit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "bulletsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bullettimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "calculatebarycentric": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "calculatefriction": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "calculateplayervoice": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "calculatepointscale": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "circleintersectarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "circleintersectlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "circleintersectlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "circleintersectnormalblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "circleintersectspecblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "circleintersecttriangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 7,
+    "skipped": 0
+   },
+   "createarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createbullet": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createevent_bullet": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createevent_bullethit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createevent_updateblock_quad": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createevent_updatestocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createitem": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createmission_threeway": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 10,
+    "skipped": 0
+   },
+   "createparticle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createplayer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createtrack": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createvehicle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "crossproduct": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "cs_pwrite": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "csradixsort": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "debug_resetlogfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "disablesocket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "dotproduct": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "economy_carmarket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "economy_gunmarket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "eventsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "findstring": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "generatetrinormal": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "getcpufrequency": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getenginetorque2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "geteulerangles2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getmasterserverip": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getobjectrotation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "getrandomvector2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "getrandomvector3d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "human_calcarmtorque": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 11,
+    "skipped": 0
+   },
+   "human_calculatearmangles": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 8,
+    "skipped": 0
+   },
+   "human_calculatelegangles": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "human_createmuscleball": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "human_itemsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 5,
+    "skipped": 0
+   },
+   "humansimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_addbill": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_billvalue": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_removeitemlink": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "itemlogic": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemtimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemweaponsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "leveleditor_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "lineintersectall": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersectarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 14,
+    "skipped": 0
+   },
+   "lineintersectcityobjecttype": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "lineintersecthuman": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersectlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 12,
+    "skipped": 0
+   },
+   "lineintersectlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersectnormalblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 5,
+    "skipped": 0
+   },
+   "lineintersectobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "lineintersectplane": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersectplanetwosided": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "lineintersectspecblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "lineintersectsphere": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersecttrack": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "lineintersecttrackrail": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "lineintersecttriangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersecttriangletwosided": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "linkitem": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 16,
+    "skipped": 0
+   },
+   "listfiles": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "loadsaveoptions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadtextfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_addteamcash": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logic_player": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "logic_playeractions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "logic_suits_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_teammissioncomplete": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "logicsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logicsimulation_round": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "multiply3x3matrices": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "multiplyquaternion": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "newspaper_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "normalizevector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "normalizevector2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objectenginesimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectsimulation_car": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 11,
+    "skipped": 0
+   },
+   "objecttimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objecttrainsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objecttype_addwheel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objecttype_calcquadweights": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectwheelcollision": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "objectwheelsimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "orientationtoquaternion": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "packevent": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "packobjectpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "packorientation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 8,
+    "skipped": 0
+   },
+   "packposition": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "particlesimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "particletimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "pbitread": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 5,
+    "skipped": 0
+   },
+   "pbitwrite": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 5,
+    "skipped": 0
+   },
+   "player_saveinventory": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "playerbuystock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "playerdeathtax": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "playersimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "playerteamkilltax": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "pointinsidebuilding": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "projectorientation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "projectvector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "recvpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "resetorientation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rotatevector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "saveaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scalevector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scenario_armhuman": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scenario_createcar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 8,
+    "skipped": 0
+   },
+   "scenario_getnumofmissions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sendpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "servercycle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 9,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "setitempositionhuman": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "setupbody": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupbuildingtypes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupcityobjecttypes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupobjecttypes_cars": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupobjecttypes_helicopters": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupobjecttypeweight": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "setupobjectypes_train": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "sphereintersectcityobjecttype": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sphereintersectlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sphereintersectlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "sphereintersectnormalblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sphereintersectobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "sphereintersectspecblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sphereintersecttriangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sphereintersecttrianglefull": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "stoptimer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "subtractvectors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   }
+  },
+  "secs": 120,
+  "total": {
+   "functions": 180,
+   "same": 522
+  }
+ },
+ "20261127-worldclock": {
+  "funcs": {
+   "addobjectrotation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "addvectors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "ai_assessthreats": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 5,
+    "skipped": 0
+   },
+   "ai_car_nextwaypoint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "ai_playercar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "area_createinteriorblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_createsblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bondsimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bondtimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "buildcityinterection": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 11,
+    "skipped": 0
+   },
+   "buildcitystreet": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "building_buildfloorplan": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "bulletsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bullettimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "circleintersectnormalblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "circleintersectspecblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "circleintersecttriangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "createhuman": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createmission_acquisition": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createplayer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createscenario_world": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "crossproduct": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "csradixsort": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "debug_resetlogfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "deletebond": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "deletehuman": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "disablesocket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "eventsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getcpufrequency": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getmasterserverip": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "human_buildmuscles": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "humansimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_addbill": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_billvalue": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_removebill": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "itemlogic": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemtimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "leveleditor_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "lineintersectarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "lineintersectlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "lineintersectlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "lineintersectobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersectplane": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "lineintersectplanetwosided": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "lineintersecttriangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadsaveoptions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logic_addteamcash": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "logic_cardealer_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_farbslist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 5,
+    "skipped": 0
+   },
+   "logic_gunstore_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_setteammanager": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logicsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logicsimulation_world": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "newspaper_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "normalizevector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objectenginesimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectsimulation_car": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objectsimulation_heli": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objecttimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objecttrainsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectwheelsimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "packevent": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "packobjectpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "packorientation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 8,
+    "skipped": 0
+   },
+   "packposition": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "particlesimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "particletimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "pbitread": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "pbitwrite": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "player_calcassets": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "playerai": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "playersimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "pointinsidebasesafe": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "pointinsidebuilding": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "recvpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rotateorientation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scenario_createchase": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scenario_createtraffic2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scenario_setmissioninactive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "server_playermessage": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 15,
+    "skipped": 0
+   },
+   "server_writelogfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 10,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "setupgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "sphereintersectarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sprintf_comma": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "vectordistance": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "vectorlength": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   }
+  },
+  "secs": 58,
+  "total": {
+   "functions": 93,
+   "same": 213
+  }
+ },
+ "20261128-bot-accounts": {
+  "funcs": {
+   "account_nameexists": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createaccount": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "deleteplayer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "geteulerangles2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadtextfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logicsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logicsimulation_round": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "newspaper_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "packangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "player_loadinventory": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 6,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "sphereintersectline": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   }
+  },
+  "secs": 24,
+  "total": {
+   "functions": 15,
+   "same": 33
+  }
+ },
+ "20261128-bot-company-missions": {
+  "funcs": {
+   "area_block_createbuildinginterior": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_createinteriorblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_createsblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_setupsblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "bond_bodybody": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "building_buildfloorplan": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "building_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "createarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createevent_updateiteminfo": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createitem": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "debug_resetlogfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "disablesocket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getcpufrequency": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getmasterserverip": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "item_addhumanlink": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "item_removehumanlink": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "leveleditor_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "listfiles": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "loadsaveoptions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadtextfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_cardealer_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logic_gunstore_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "logic_playeractions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_setteammanager": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logic_suits_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logicsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logicsimulation_world": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "newspaper_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "playerbuystock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "playersellstock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "recvpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "saveaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sendpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "server_writelogfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "servercycle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setupgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   }
+  },
+  "secs": 41,
+  "total": {
+   "functions": 42,
+   "same": 80
+  }
+ },
+ "20261128-bot-fast-rounds": {
+  "funcs": {
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logicsimulation_round": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "player_loadinventory": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scenario_createguards": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   }
+  },
+  "secs": 19,
+  "total": {
+   "functions": 7,
+   "same": 9
+  }
+ },
+ "20261128-bot-fast-rounds+synth": {
+  "funcs": {
+   "bond_bodybody": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 15,
+    "skipped": 0
+   },
+   "city_createelevator": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createcityobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 8,
+    "skipped": 0
+   },
+   "createevent_updatecarmarket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createmission_transaction": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "getint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "getobjectrotation3": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 14,
+    "skipped": 0
+   },
+   "item_physicssimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "item_sphereintersect": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 74,
+    "skipped": 0
+   },
+   "lineintersectcityobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 97,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadtextfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logic_addteamcash": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logic_createcar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "logicsimulation_round": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectwheelcollision2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 28,
+    "skipped": 0
+   },
+   "pbitwritenego": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 24,
+    "skipped": 0
+   },
+   "player_loadinventory": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "playerteamkilltax": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scenario_createguards": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   }
+  },
+  "secs": 46,
+  "total": {
+   "functions": 24,
+   "same": 288
+  }
+ }
+}

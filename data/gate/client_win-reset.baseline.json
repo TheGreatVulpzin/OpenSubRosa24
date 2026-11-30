@@ -1,0 +1,4178 @@
+{
+ "client-play-20261128-191941-debug": {
+  "funcs": {
+   "GLeeInit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeExtList_clean": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeGetExtStrPlat": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeGetExtensions": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 9: return 00000001/0180a001 (float 0/0), return or pointer memory differs",
+    "same": 0,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_color_buffer_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_draw_buffers": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_draw_instanced": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_fragment_program": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_fragment_program_shadow": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_fragment_shader": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_framebuffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_geometry_shader4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_half_float_pixel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_instanced_arrays": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_map_buffer_range": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_multisample": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_multitexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_occlusion_query": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_point_parameters": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_point_sprite": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_shader_objects": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_shading_language_100": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_compression": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_non_power_of_two": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_rectangle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_transpose_matrix": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_array_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_buffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_program": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_shader": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_window_pos": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ATI_separate_stencil": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_color": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_equation_separate": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_func_separate": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_minmax": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_compiled_vertex_array": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_direct_state_access": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_draw_buffers2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_draw_range_elements": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_fog_coord": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_framebuffer_blit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_framebuffer_multisample": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_framebuffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_geometry_shader4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_gpu_program_parameters": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_gpu_shader4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_multi_draw_arrays": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_secondary_color": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_stencil_two_side": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture3D": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_integer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_transform_feedback": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_NV_conditional_render": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_NV_primitive_restart": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_3": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_5": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_2_0": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_2_1": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_3_0": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_buffer_region": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_create_context": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_extensions_string": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_make_current_read": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_pbuffer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_pixel_format": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_EXT_extensions_string": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_EXT_swap_control": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_createinteriorblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_createsblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_interior_buildsectormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_submitsectormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_save": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "buildingedit_render": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "buildingeditor_drawblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "buildingeditor_drawquad": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "buildingeditor_renderblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "buildingeditor_renderblock2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "buildtrackmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "checkkeyboard": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "checksystemmessages": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "copyvector2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createcellphonemodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createfootmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createhairmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createheadmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createheadmodel3": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createhumanmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createkeymodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createrotormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createsound": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createspritemodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createsunglassmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "cs_sleep": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "debug_renderboundingbox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "debug_renderbox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "debug_resetlogfile": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 0: environment: lifted \"fopen dedlog.txt wb -> ok\", original \"fopen log.txt wb -> ok\"",
+    "same": 0,
+    "skipped": 0
+   },
+   "disablespeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "disabletwosidedstencil": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "displaydebuginfo": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "dotproduct2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "drawmap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "drawtextbox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "enablesocketclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "enablespeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "frame_drawvoiceicons": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatemenutextures": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_billboard": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_carpet": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_newspaper": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_randomvec": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getcpufrequency": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getinputs": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 127: return 00000001/00000000 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "getlanipaddress": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 151: environment: lifted \"(end)\", original \"gethostname 80000000\"",
+    "same": 0,
+    "skipped": 0
+   },
+   "getmasterserverip": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getonlineserverlist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getpaths": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "glstateshadowtwoside": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "landscape_buildsectorlods": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "landscape_generatedetail": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "leveleditor_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "leveleditor_save": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "listvideomodes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadaccountsclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "negvector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "newspaper_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "recvpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "render_areasectorshadow": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "render_buildareasectorshadow": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "rendercheckpoints": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "renderframeatmosphere": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "renderframedepth": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "rendermuzzleflashes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "rendersprites": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scaleaddvectors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sendpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupaudio": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupsounds": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupspheremodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "shutdownaudio": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "soundsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "sprite_model_simulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "stbi_jpeg_test_file": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 5: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 1
+   },
+   "steam_getid": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "steam_getname": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "steam_init": {
+    "crashed": 0,
+    "different": 1,
+    "note": "known: no Steam in the client",
+    "same": 0,
+    "skipped": 0
+   },
+   "steam_requestauthticket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "steam_requestticket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "steam_update": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "tiremark_render": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "vectordistance": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "vectorlength2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "zerovector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   }
+  },
+  "secs": 140,
+  "total": {
+   "functions": 161,
+   "same": 175
+  }
+ },
+ "client-play-20261129-141717": {
+  "funcs": {
+   "GLeeEnabled": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "GLeeInit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeExtList_add": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "__GLeeExtList_clean": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeExtList_init": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeGetExtStrPlat": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeGetExtensions": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 51: return 00000001/0176c401 (float 0/0), return or pointer memory differs",
+    "same": 0,
+    "skipped": 0
+   },
+   "__GLeeGetProcAddress": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "__GLeeGetVersionNumber": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_3DFX_texture_compression_FXT1": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_color_buffer_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_depth_buffer_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_draw_buffers": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_draw_instanced": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_framebuffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_framebuffer_sRGB": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_geometry_shader4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_half_float_vertex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_instanced_arrays": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_map_buffer_range": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_multisample": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_multitexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_occlusion_query": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_pixel_buffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_point_parameters": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_shader_objects": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_compression": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_compression_rgtc": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_texture_rg": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_transpose_matrix": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_array_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_buffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_program": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_vertex_shader": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ARB_window_pos": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_ATI_separate_stencil": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_abgr": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_bgra": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_color": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_equation_separate": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_func_separate": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_minmax": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_blend_subtract": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_clip_volume_hint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_compiled_vertex_array": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_direct_state_access": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_draw_buffers2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_draw_range_elements": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_fog_coord": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_framebuffer_blit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_framebuffer_multisample": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_framebuffer_object": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_geometry_shader4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_gpu_program_parameters": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_gpu_shader4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_multi_draw_arrays": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_packed_depth_stencil": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_packed_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_packed_pixels": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_rescale_normal": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_secondary_color": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_separate_specular_color": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_shadow_funcs": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_stencil_two_side": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_stencil_wrap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture3D": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_array": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_compression_s3tc": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_env_add": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_env_combine": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_filter_anisotropic": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_integer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_lod_bias": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_sRGB": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_shared_exponent": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_texture_swizzle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_EXT_transform_feedback": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_IBM_texture_mirrored_repeat": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_NV_blend_square": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_NV_conditional_render": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_NV_primitive_restart": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_NV_texgen_reflection": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_SGIS_generate_mipmap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_SGIS_texture_edge_clamp": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_SGIS_texture_lod": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_3": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_4": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_1_5": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_2_0": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_2_1": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_GL_VERSION_3_0": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_buffer_region": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_create_context": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_extensions_string": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_make_current_read": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_multisample": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_pbuffer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_pixel_format": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_ARB_pixel_format_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_EXT_depth_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_EXT_extensions_string": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_EXT_pixel_format_packed_float": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "__GLeeLink_WGL_EXT_swap_control": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "account_nameexists": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "addobjectrotation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "addvectors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "addwaisttomodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "ai_car_nextwaypoint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "ai_playercar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "appticket_cleanup": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_block_addfloor": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_block_createbuildinginterior": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_buildsectormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_createinteriorblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_createsblocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_getnextchunk": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_getnextsector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_getnextsectormesh": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "area_interior_buildsectormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_interior_getblocktexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_resetsector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_setupsblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "area_submitsectormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 3,
+    "skipped": 0
+   },
+   "bondsimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bondtimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "buildframelist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_addgaragedoor": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "building_buildfloorplan": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "building_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "building_rotatefloorplan": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_setupbuild": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "building_setupfloorplannewer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "buildingedit_setup": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "buildsomeshit": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "buildtrackmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bulletsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "bullettimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "calculateplayervoice": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "checkbigendian": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 4: return 20000000/50008f50 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "checkkeyboard": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "checkmenuitems": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "checksimulation": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 451: return 00000001/00000001 (float 0/0)",
+    "same": 1,
+    "skipped": 0
+   },
+   "checksystemmessages": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "circleintersectarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "circleintersectlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "circleintersectlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "cityobject_simulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "clearsectorlist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "compileprogramobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "copymodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "copyvector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "create_png_image": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 32: original crashed: exception c0000005 at 024d+74fc, address 1003a020",
+    "same": 0,
+    "skipped": 2
+   },
+   "createaccount": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createarea": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createboxmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createbriefcasemodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createbulletmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createcashmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createcellphonemodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createclientaccount": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createevent_updatedoor": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createevent_updatemission": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createevent_updatestocks": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createfootmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "creategunmodel2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createhairmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createheadmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createheadmodel3": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createhumanmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createkeymodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createlevel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createmenuitemempty": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createmission_acquisition": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 529: return 00000002/00000002 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "createmodel_cityobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createmodel_cityobject_elevator": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createmodel_cityobject_type": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createplayer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createrotormodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createscenario_driving": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createscenario_world": {
+    "crashed": 0,
+    "different": 1,
+    "note": "known: client follows the server code (createhuman)",
+    "same": 0,
+    "skipped": 0
+   },
+   "createsound": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createsoundobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "createspritemodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createsunglassmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "createtrack": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createtypemodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createvehicle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createwav": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "createwheelmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "crossproduct": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "cs_getline": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "cs_pwrite": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "cs_sleep": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "csradixsort": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "debug_addcross": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "debug_resetlogfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "decodespeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "deleteitem": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "deleteselectedtext": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "deletesound": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "disablesocket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "disablespeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "disabletwosidedstencil": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "do_png": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 22: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 2
+   },
+   "dotproduct": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "dotproduct2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "drawbitmap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawcircle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawcircleindicator": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawdisplay": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawhelp": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawhud": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawlinebox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawmap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "drawmenubutton2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawmenuitems": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawmenutextfield": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawmousecursor": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawplayerindicator": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawplayerinfo": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "drawtext": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "drawtextbox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "economy_carmarket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "economy_gunmarket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "enablesocketclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "enablesocketserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "enablespeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "encodespeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "eventsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "fixplayername": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "formattextbox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "frame_drawmessages": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "frame_drawvoiceicons": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatehumantexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "generatematerialtexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "generatematerialwindowtexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "generatemenutextures": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatemipmap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "generatetexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "generatetexture_billboard": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_carpet": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_newspaper": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetexture_randomvec": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "generatetrinormal": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "genrand_int32": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "get_marker": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 16: original crashed: exception c0000005 at 024d+2287, address 001f3e9c",
+    "same": 0,
+    "skipped": 2
+   },
+   "getaudioinput": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "getcpufrequency": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "geteulerangles2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getinputletter": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getinputs": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 411: return 00000000/00000000 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "getinputs_car": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getinputs_heli": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getinputs_human": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getinputs_phone": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getint": {
+    "crashed": 0,
+    "different": 1,
+    "note": "known: returns an uninitialized local when there is no number",
+    "same": 0,
+    "skipped": 0
+   },
+   "getlanipaddress": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 288: environment: lifted \"(end)\", original \"gethostname 80000000\"",
+    "same": 0,
+    "skipped": 0
+   },
+   "getmasterserverip": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getnexthuman": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getnextitem": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getnextobject": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getnextplayer": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getobjectrotation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "getonlineserverlist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getpaths": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getrandomfloat": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getskycolor": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "getsuncolors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "gettextinputposition": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "glstateshadowtwoside": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "humansimulation": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 428: return 20000000/00000e7f (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "init_genrand": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemlogic": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "itemtimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "landscape_buildmesh": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "landscape_buildsectorlods": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "landscape_buildsectormesh": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "landscape_generatedetail": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "landscape_generatenormaltexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "landscape_rendersector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "landscape_setheightf": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "leveledit_setup": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "leveleditor_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "listfiles": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "listvideomodes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadaccountsclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "loadblock": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadfont": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadimage": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadsaveoptions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadsource": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadtextfile": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadtexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadtexturesetalpha": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "loadwav": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_createcar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logic_gunstore_buy": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "logicsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "logicsimulation_round": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "menuset": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "menuslider": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "menutextbox": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "menutoggle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "model_createcash": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "movecamera2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "newspaper_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "normalizevector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objectenginesimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectsimulation_car": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "objectsimulation_heli": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objecttimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objecttype_calcquadweights": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "objectwheelsimulation2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "optionreadwriteint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "optionreadwritestring": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "os_time64": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "parse_png_file": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 18: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 2
+   },
+   "particlesimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "particletimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "pbitwrite": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "physicssimulation": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 416: return 00010000/00000da4 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "player_addaction_chat": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "player_addaction_menu": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "player_loadinventory": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "player_saveinventory": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "playerdeathtax": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "playermenu": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 478: return 00000000/0019f7c8 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_building_buy": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 481: return 00000000/0019f75c (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_building_main": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 479: return 00000000/0019f7bc (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_buy": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 526: return 00000000/0019f7bc (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_buy_ammo": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 547: return 00000035/0019f758 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_buy_equipment": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 548: return 00000035/0019f768 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_buy_weapons": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 545: return 00000035/0019f758 (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playermenu_team": {
+    "crashed": 0,
+    "different": 1,
+    "note": "call 515: return 00000015/0019f7bc (float 0/0)",
+    "same": 0,
+    "skipped": 0
+   },
+   "playersimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "preprocessspeex": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "recvpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "removeflieextentions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "render_areasectorshadow": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "render_buildareasectorshadow": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "render_raycast2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "render_sector_alpha": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "render_sector_interior": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 4,
+    "skipped": 0
+   },
+   "render_sector_interior_shadow2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "render_sectorlist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendercheckpoints": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "renderframe": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 403: original crashed: exception c0000005 at 024d+db0bf, address 4e4020a4",
+    "same": 0,
+    "skipped": 2
+   },
+   "renderframeatmosphere": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "renderframedepth": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 387: original crashed: exception c0000005 at 024d+db0bf, address 4e4020a4",
+    "same": 0,
+    "skipped": 1
+   },
+   "renderlandscape": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendermap": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendermodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendermodellist": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendermodelshadow": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendermuzzleflashes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "renderspritemodels": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "rendersprites": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "rendertrackmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "resetgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "resetmenuitems": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "resetsendpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "saveaccountsclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "saveaccountsserver": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scalevector": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scenario_createcar": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "scenario_createchase": {
+    "crashed": 0,
+    "different": 2,
+    "note": "known: client follows the server code (createhuman)",
+    "same": 0,
+    "skipped": 0
+   },
+   "scenario_createguards": {
+    "crashed": 0,
+    "different": 1,
+    "note": "known: client follows the server code (createhuman)",
+    "same": 0,
+    "skipped": 0
+   },
+   "scenario_createtraffic2": {
+    "crashed": 0,
+    "different": 1,
+    "note": "known: client follows the server code (createhuman)",
+    "same": 0,
+    "skipped": 0
+   },
+   "scenario_getnextmission": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scenario_getnumofmissions": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "scenario_isseekmission": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "selectnearitem": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "sendpacket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "server_playermessage": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "servercycle": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "serverrecv": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "serversend": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setcpuaffinity": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setmenuiteminfo": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setupaudio": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupbody": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupbuildingtypes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupbullettypes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupcityobjecttypes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupclient": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupframelandscapelod": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupgame": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupitemtypes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupmenuitems": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupmodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setupobjectrender": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setupobjecttypes_cars": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupobjecttypes_helicopters": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupobjectypes_train": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setuporthoviewport": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setupperspectiveviewport": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setupsounds": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupspheremodel": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setuptextdisplay": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setuptexture": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "setuptimers": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "setupviewpoint": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "shutdownaudio": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "soundsimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "sprintf_comma": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "sprite_model_simulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "spritesimulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "spritetimetolive": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "stbi_image_free": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "stbi_jpeg_test_file": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 17: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 1
+   },
+   "stbi_load": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "stbi_load_from_file": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 24: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 2
+   },
+   "stbi_png_load_from_file": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 23: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 2
+   },
+   "stbi_png_test_file": {
+    "crashed": 0,
+    "different": 0,
+    "note": "call 19: original crashed: exception c0000005 at 771FFB03, address 00000014",
+    "same": 0,
+    "skipped": 2
+   },
+   "stbi_zlib_decode_malloc": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "steam_getid": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "steam_getname": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "steam_init": {
+    "crashed": 0,
+    "different": 1,
+    "note": "known: no Steam in the client",
+    "same": 0,
+    "skipped": 0
+   },
+   "steam_update": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "subtractvectors": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "tempmesh_optimize": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "tempmesh_optimize2": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "tiremark_render": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "tiremark_simulation": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "unescapequotes": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "updateplayticket": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   },
+   "vectorlength": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 2,
+    "skipped": 0
+   },
+   "vectorlength2d": {
+    "crashed": 0,
+    "different": 0,
+    "note": "",
+    "same": 1,
+    "skipped": 0
+   }
+  },
+  "secs": 601,
+  "total": {
+   "functions": 433,
+   "same": 552
+  }
+ }
+}

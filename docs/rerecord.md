@@ -4,6 +4,10 @@ The recordings of `build/recordings` are not in git. Nine of them were lost on 2
 
 Never commit a recording. It holds player names, IP addresses and `config.txt`.
 
+After a recording, make a short copy for git: `min_calls.py`, then `trim_snapshot.py`, then the gate and `check_gate_data.py`.
+The copy keeps only the memory pages that the calls read and has no personal data. See `docs/gate_data.md`.
+The copies in `data/gate/` replace the lost recordings for the gate: the full recording is only needed for `gate.py --all-calls`.
+
 ## The launcher and the checklist
 
 The launcher (`build\launcher\opensubrosa24_launcher.exe`, build it with `tools\launcher\build.bat`) records the server and the client together. Turn on Debug Mode, choose the preset Harness Recording and open the tab Recording.

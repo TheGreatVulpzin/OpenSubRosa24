@@ -23,6 +23,19 @@ The folder of a recording is `data/gate/<target>/<recording>/`. The target file 
    The run takes about as long as two gate runs of the same recording.
 3. Run the gate. The counts must be the same as the counts of the full recording.
 
+## Counts and checks
+
+- `data/gate/<target>.baseline.json` (and `<target>-reset.baseline.json` for a target in reset mode) holds the "calls same" count
+  of each function, for each recording of `data/gate/`. A new checkout has no `build/gate/`: `gate.py` copies this file there
+  and compares against it. `gate.py --update` writes both copies. A run with `--all-calls` has no versioned copy.
+- `python -I instrumentation/recording/check_gate_data.py` checks every file of `data/gate/` for personal data.
+  CI runs it. It reads the call files by their hex values, so a name in a recorded string is found too.
+- `python -I tools/ci/check_repo.py` allows only `data/gate/<target>/<recording>/sv_snapshot.bin` as binary data.
+- CI cannot run the gate: the harness needs `original/`. The gate runs on a PC with the game files.
+
+To use the gate on a new PC: put the game files in `original/`, build with `tools\build_hook.bat`, then run
+`python -I instrumentation/lift/gate.py --target ded024d` and `--target client_win`. The counts must not drop.
+
 ## What the tool replaces
 
 `instrumentation/recording/scrub.py` replaces text with text of the same length, in the snapshot and in the calls.
@@ -41,9 +54,12 @@ Never copy a recording of other players into `data/gate/` without their consent.
 
 ## Results (2026-11-29)
 
-- Server: 5 recordings, 166 MB, the same "same" count as the full recordings in each of them.
-- Client: 2 recordings, 128 MB. The first client baseline comes from them.
-- With zlib the 7 snapshots are about 20 MB, so git stores about that.
+- Server: 5 recordings, 166 MB, the same "same" count as the full recordings in each of them (522, 213, 33, 80, 9, and 288 with the hand-made calls).
+- Client: 2 recordings, 128 MB: 552 and 175 calls "same" in 433 and 161 functions. The first client baseline comes from them.
+  A comparison with the full snapshot of the same recording gave the same count in every function, and the same code path in 591 of 593 calls
+  (the two others failed because a heap page that the call writes was missing: every heap page that a call touches stays now).
+- With zlib the 7 snapshots are about 20 MB, so git stores about that. Git compresses the files itself: a `.gz` copy would not be smaller.
+- Page counts: a call reads 14789 of 42221 data pages in the first client recording. Pages that calls only write are not needed.
 
 ## Limits
 

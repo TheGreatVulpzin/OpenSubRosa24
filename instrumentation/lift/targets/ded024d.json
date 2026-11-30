@@ -28,48 +28,31 @@
   "recordings_dir": "build/recordings",
   "recordings": [
     {
-      "name": "20261013-query"
+      "name": "20261127-play",
+      "dir": "data/gate/ded024d"
     },
     {
-      "name": "20261013-195210",
-      "quick": true
+      "name": "20261127-worldclock",
+      "dir": "data/gate/ded024d"
     },
     {
-      "name": "20261015-friend"
+      "name": "20261128-bot-accounts",
+      "dir": "data/gate/ded024d"
     },
     {
-      "name": "round-20261015-0141",
-      "synth": true,
-      "quick": "synth"
-    },
-    {
-      "name": "murilo-20261015-221033-normal"
-    },
-    {
-      "name": "murilo-20261015-221947-subvulpescode"
-    },
-    {
-      "name": "murilo-20261015-222536-subvulpescode"
-    },
-    {
-      "name": "vulpzin-20261017-194935-record"
-    },
-    {
-      "name": "20261127-play"
-    },
-    {
-      "name": "20261127-worldclock"
-    },
-    {
-      "name": "20261128-bot-accounts"
-    },
-    {
-      "name": "20261128-bot-company-missions"
+      "name": "20261128-bot-company-missions",
+      "dir": "data/gate/ded024d"
     },
     {
       "name": "20261128-bot-fast-rounds",
+      "dir": "data/gate/ded024d",
       "synth": true
     }
+  ],
+  "scrub_fields": [
+    {"what": "player name", "rva": 249486592, "stride": 9224, "count": 256, "offset": 4, "size": 32},
+    {"what": "account name", "rva": 256080744, "stride": 76, "count": 65536, "offset": 8, "size": 32},
+    {"what": "player address", "rva": 249486592, "stride": 9224, "count": 256, "offset": 72, "size": 4, "fill": "7f000001"}
   ],
   "synth": "instrumentation/recording/synth_calls.txt",
   "out_dir": "build/gate/ded024d"

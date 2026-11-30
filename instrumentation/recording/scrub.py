@@ -91,16 +91,19 @@ class Scrubber:
         out = data
         for s in self.secrets:
             # A name inside a longer word is not the name ("sub" in "subway").
-            word = re.compile(rb'(?<![A-Za-z0-9])' + re.escape(s) + rb'(?![A-Za-z0-9])')
+            # The case does not matter: the system writes the name of the PC in capitals and the game does not.
+            word = re.compile(rb'(?<![A-Za-z0-9])' + re.escape(s) + rb'(?![A-Za-z0-9])', re.I)
             found = len(word.findall(out))
             if found:
                 self.hits[s] += found
                 rep = self.map[s].encode('latin-1')
                 out = word.sub(lambda mo: rep, out)
-            wide = s.decode('latin-1').encode('utf-16-le')
-            if wide in out:
-                self.hits[s] += out.count(wide)
-                out = out.replace(wide, self.map[s].encode('latin-1').decode('latin-1').encode('utf-16-le'))
+            wide = re.compile(re.escape(s.decode('latin-1').encode('utf-16-le')), re.I)
+            found = len(wide.findall(out))
+            if found:
+                self.hits[s] += found
+                rep = self.map[s].encode('latin-1').decode('latin-1').encode('utf-16-le')
+                out = wide.sub(lambda mo: rep, out)
         # A "password=" line of the settings: the value stays the same length.
         out = PASSWORD.sub(lambda mo: mo.group(1) + b'x' * len(mo.group(2)), out)
 
