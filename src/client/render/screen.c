@@ -25,12 +25,18 @@ void __cdecl listvideomodes(void)
         SDL_GetDisplayMode(0, index, &mode);
         for (existing = 0; existing < cl_data_video_mode_count; ++existing) {
             VideoMode *stored = &cl_data_video_modes[existing];
+#ifdef SR_CLIENT_NATIVE
+            /* One entry for each size: the same size at another refresh rate is not a new mode. */
+            if (stored->width == mode.width && stored->height == mode.height)
+                break;
+#else
             if (stored->width == mode.width) {
                 /* A matching width replaces the height before the match test. */
                 stored->height = mode.height;
                 if (mode.height)
                     break;
             }
+#endif
         }
         if (existing == cl_data_video_mode_count) {
             VideoMode *stored = &cl_data_video_modes[cl_data_video_mode_count++];

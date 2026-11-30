@@ -16,6 +16,7 @@
 #include "account_actions.h"
 #include "packet.h"
 #include "sr_version.h"
+#include "native/window_modes.h"
 #include "player.h"
 #include "server.h"
 #include "input/key_events.h"
@@ -432,8 +433,18 @@ static void options_items(int *fullscreen, int *page, int *mode)
     setmenuitem(OPTION_KEY, KEY_ESCAPE);
     createmenubutton("Apply", 640.0f, 4.0f, 160.0f, 20.0f, 16.0f, 2, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_KEY, KEY_A);
+#ifdef SR_CLIENT_NATIVE
+    /* One choice of three window modes. The variable holds the mode (WINDOW_MODE_*). */
+    createmenubutton("Window", 4.0f, 28.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, fullscreen, WINDOW_MODE_WINDOW);
+    createmenubutton("Fullscreen", 4.0f, 48.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, fullscreen, WINDOW_MODE_FULLSCREEN);
+    createmenubutton("Borderless Window", 4.0f, 68.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, fullscreen, WINDOW_MODE_BORDERLESS);
+#else
     createmenubutton("Fullscreen", 4.0f, 64.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_TOGGLE, fullscreen, 1);
+#endif
     if (*page > 0) {
         createmenubutton("Up", 164.0f, y, 80.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
         setmenuitem(OPTION_CHOICE, page, *page - 1);
@@ -493,6 +504,23 @@ static void options_apply(int mode, int start_mode, int fullscreen)
 {
     int red;
 
+#ifdef SR_CLIENT_NATIVE
+    /* Every change applies at once, also between a window and a full screen. In the Borderless Window the
+     * resolution stays in the settings, and the render size is the size of the desktop. */
+    {
+        int width = mode == -1 ? sr_data_config.screenwidth : cl_data_video_modes[mode].width;
+        int height = mode == -1 ? sr_data_config.screenheight : cl_data_video_modes[mode].height;
+
+        (void)red;
+        sr_data_config.screenwidth = width;
+        sr_data_config.screenheight = height;
+        if (fullscreen != cl_window_mode_actual() ||
+            (fullscreen != WINDOW_MODE_BORDERLESS && (mode != start_mode || width != cl_data_render_width ||
+                                                       height != cl_data_render_height)))
+            cl_window_apply(fullscreen, width, height);
+        return;
+    }
+#endif
     sr_data_config.fullscreen = fullscreen;
     if (mode == -1)
         return;
@@ -540,7 +568,11 @@ void __cdecl optionsmenu(void)
     al[1] = alGetString(AL_VERSION);
     mode = options_current_mode();
     start_mode = mode;
+#ifdef SR_CLIENT_NATIVE
+    fullscreen = cl_window_mode_actual();
+#else
     fullscreen = sr_data_config.fullscreen;
+#endif
     options_input_names();
     resetmenuitems();
     while (cl_data_menu_items[0].pressed == 0 && cl_data_menu_items[1].pressed == 0 && cl_data_audio_menu_back == 0) {

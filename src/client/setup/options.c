@@ -7,6 +7,7 @@
 #include "sr_os.h"
 #include "sr_runtime.h"
 #include "parser.h"
+#include "native/window_modes.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -78,6 +79,9 @@ void __cdecl loadsaveoptions(int save)
     INT_SETTING(config, depthbits, "depthbits");
     INT_SETTING(config, stencilbits, "stencilbits");
     INT_SETTING(config, fullscreen, "fullscreen");
+#ifdef SR_CLIENT_NATIVE
+    option_int(&cl_window_borderless, "borderless=", save, file);
+#endif
     INT_SETTING(config, joystick, "joystick");
     INT_SETTING(config, sound, "sound");
     INT_SETTING(option, soundvolume, "soundvolume");
