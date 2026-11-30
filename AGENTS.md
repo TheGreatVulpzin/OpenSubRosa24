@@ -24,6 +24,10 @@ Write clean C for one step of a group plan. User gives plan file (`plans/group<N
 4. If you have clang, check syntax: `clang -m32 -fsyntax-only -Isrc/include -Isrc/common -Isrc/game -Isrc/net <file>`. This check proves nothing about the result.
 5. Make one commit per step, in English. Do not push. Message names group and step. Report lists functions, new names, each place where you were unsure of a rounding point.
 
+## Git and releases
+
+Read the section "Git and releases" of `CLAUDE.md`: work on a branch, never push, never tag. The owner opens the pull request and the release.
+
 ## What you do not do
 
 - Gate needs game binaries, MSVC build and recordings, not in repository. Machine has them: run `bash instrumentation/lift/step.sh [--rec <recording dir>] [--synth <name>,...] <function>,...` before the commit, put summary in report. Machine lacks them: user runs `step.sh` on your commit. Float difference in last bits = most common failure: follow each rounding point of plan exactly.
