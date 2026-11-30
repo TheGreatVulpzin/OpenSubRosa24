@@ -3,6 +3,9 @@ EXPORTS
     SDL_CreateWindow
     SDL_Delay
     SDL_FreeWAV
+    SDL_GetClipboardText
+    SDL_SetClipboardText
+    SDL_free
     SDL_GL_CreateContext
     SDL_GL_GetAttribute
     SDL_GL_SetAttribute
