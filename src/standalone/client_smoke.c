@@ -3,6 +3,8 @@
  * Frame snapshots let the worker read menu items without a concurrent write.
  * No game record receives a test write.
  */
+/* The driver defines SDL_GL_SwapWindow itself: system_libs.h must not rename it. */
+#define SR_SMOKE_DRIVER
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdint.h>
@@ -86,6 +88,9 @@ static unsigned screen_count;
 static unsigned (__cdecl *relative_state)(int *, int *);
 static void (__cdecl *drawable_size)(void *, int *, int *);
 static int fail(const char *reason);
+#ifdef SR_CLIENT_NATIVE
+void cl_window_to_window(int x, int y, int *window_x, int *window_y);
+#endif
 static uint32_t (__cdecl *window_id)(void *);
 static uint8_t keys[KEY_COUNT];
 static int capture_device;
@@ -464,6 +469,10 @@ static int click(const char *text)
     x = (int)((item->x + item->width * 0.5) * view.width / MENU_WIDTH);
     y = (int)((item->y + item->height * 0.5) * view.height / MENU_HEIGHT);
     if (x < 0 || x >= view.width || y < 0 || y >= view.height) return fail("button outside window");
+#ifdef SR_CLIENT_NATIVE
+    /* The frame may be smaller than the window: the game maps the window position back. */
+    cl_window_to_window(x, y, &x, &y);
+#endif
     fprintf(stderr, "SMOKE CLICK %s pixel=%d,%d menu=%.1f,%.1f,%.1f,%.1f\n",
             text, x, y, item->x, item->y, item->width, item->height);
     InterlockedExchange(&mouse_x, x);
@@ -625,6 +634,7 @@ static DWORD WINAPI smoke_worker(void *unused)
         else if (!strcmp(scenario, "buildings")) ok = buildings();
         else if (!strcmp(scenario, "level")) ok = level();
         else if (!strcmp(scenario, "windowmodes")) ok = windowmodes();
+        else if (!strcmp(scenario, "masterip")) ok = masterip();
         else if (!strcmp(scenario, "rejoin") || !strcmp(scenario, "rejoinbuy") || !strcmp(scenario, "rejoinworld")) ok = rejoin();
         else ok = model();
     }
@@ -645,7 +655,7 @@ int client_smoke_start(void)
 {
     scenario = getenv("SR_SMOKE");
     if (!scenario) return 1;
-    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld") && strcmp(scenario, "windowmodes"))
+    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld") && strcmp(scenario, "windowmodes") && strcmp(scenario, "masterip"))
         return fail("unknown scenario");
     {
         const char *directory = getenv("SR_SMOKE_OUTPUT");

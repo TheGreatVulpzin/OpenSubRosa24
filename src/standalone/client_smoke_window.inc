@@ -10,9 +10,11 @@ enum {
     WINDOW_SETTLE_MS = 1500
 };
 
+/* width and height 0 choose the size of the desktop. The window is the size of the desktop in the
+ * full screen modes, and the game draws at the chosen size. */
 typedef struct WindowCase {
     const char *name, *mode_button;
-    int use_desktop_size, width, height;
+    int width, height, window_is_desktop;
     unsigned flag_mask, flag_value;
 } WindowCase;
 
@@ -81,43 +83,47 @@ static void window_state(const char *stage)
             v.clip.left, v.clip.top, v.clip.right, v.clip.bottom, v.clip_valid ? "" : " (no clip data)");
 }
 
-/* One round: open the options, choose a mode and a size, apply, wait, then check the window. */
+/* One round: open the options, choose a mode and a size, apply, wait, then check the window. The clicks
+ * of the next round also check that the mouse position maps back to the frame when the frame is stretched. */
 static int window_case(const WindowCase *test)
 {
     SmokeFrame v = snapshot();
     char size_text[32], stage[96];
-    int want_width = test->use_desktop_size ? v.desktop_width : test->width;
-    int want_height = test->use_desktop_size ? v.desktop_height : test->height;
+    int want_width = test->width ? test->width : v.desktop_width;
+    int want_height = test->height ? test->height : v.desktop_height;
+    int window_width = test->window_is_desktop ? v.desktop_width : want_width;
+    int window_height = test->window_is_desktop ? v.desktop_height : want_height;
     int pass;
 
     if (!click("Options") || !wait_screen(options_screen, 10, 300, STEP_MS, "options")) return 0;
     if (!click(test->mode_button)) return 0;
-    if (test->width > 0 || test->use_desktop_size) {
-        snprintf(size_text, sizeof size_text, "%dx%d", want_width, want_height);
-        if (!click(size_text)) return 0;
-    }
+    snprintf(size_text, sizeof size_text, "%dx%d", want_width, want_height);
+    if (!click(size_text)) return 0;
     if (!click("Apply") || !wait_screen(main_screen, 10, WINDOW_SETTLE_MS, STEP_MS, "back to main")) return 0;
     snprintf(stage, sizeof stage, "after %s", test->name);
     window_state(stage);
     v = snapshot();
     pass = (v.window_flags & test->flag_mask) == test->flag_value &&
-           v.window_width == want_width && v.window_height == want_height &&
-           v.drawable_width == want_width && v.drawable_height == want_height &&
+           v.window_width == window_width && v.window_height == window_height &&
+           v.drawable_width == window_width && v.drawable_height == window_height &&
            v.width == want_width && v.height == want_height;
-    fprintf(stderr, "SMOKE ASSERT window-%s %s\n", test->name, pass ? "PASS" : "FAIL");
+    fprintf(stderr, "SMOKE ASSERT window-%s %s (frame %dx%d in window %dx%d)\n", test->name, pass ? "PASS" : "FAIL",
+            want_width, want_height, window_width, window_height);
     if (!desktop_shot(test->name) || !shot(test->name)) return 0;
     return pass || fail(test->name);
 }
 
 static int windowmodes(void)
 {
+    enum { MASK_WINDOW = SDL_FLAG_FULLSCREEN_DESKTOP | SDL_FLAG_BORDERLESS };
     static const WindowCase cases[] = {
-        {"window-800x600", "Window", 0, 800, 600, SDL_FLAG_FULLSCREEN_DESKTOP | SDL_FLAG_BORDERLESS, 0},
-        {"borderless", "Borderless Window", 1, 0, 0, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN_DESKTOP},
-        {"fullscreen-desktop-size", "Fullscreen", 1, 0, 0, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN},
-        {"window-after-fullscreen", "Window", 0, 800, 600, SDL_FLAG_FULLSCREEN_DESKTOP | SDL_FLAG_BORDERLESS, 0},
-        {"borderless-again", "Borderless Window", 1, 0, 0, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN_DESKTOP},
-        {"window-1280x720", "Window", 0, 1280, 720, SDL_FLAG_FULLSCREEN_DESKTOP | SDL_FLAG_BORDERLESS, 0}
+        {"window-800x600", "Window", 800, 600, 0, MASK_WINDOW, 0},
+        {"borderless-800x600", "Borderless Window", 800, 600, 1, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN_DESKTOP},
+        {"fullscreen-1024x768", "Fullscreen", 1024, 768, 1, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN},
+        {"fullscreen-desktop-size", "Fullscreen", 0, 0, 1, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN},
+        {"window-after-fullscreen", "Window", 800, 600, 0, MASK_WINDOW, 0},
+        {"borderless-desktop-size", "Borderless Window", 0, 0, 1, SDL_FLAG_FULLSCREEN_DESKTOP, SDL_FLAG_FULLSCREEN_DESKTOP},
+        {"window-1280x720", "Window", 1280, 720, 0, MASK_WINDOW, 0}
     };
     unsigned i;
 
@@ -125,5 +131,19 @@ static int windowmodes(void)
     if (!desktop_shot("start")) return 0;
     for (i = 0; i < sizeof cases / sizeof cases[0]; i++)
         if (!window_case(&cases[i])) return 0;
+    return 1;
+}
+
+/* The masterip scenario: type an address in the Master Server IP field, apply, and read the master server of
+ * the game. smoke.py then checks that config.txt holds the address. */
+static int masterip(void)
+{
+    if (!click("Options") || !wait_screen(options_screen, 10, 300, STEP_MS, "options")) return 0;
+    if (!click("Master Server IP") || !type_address("127.0.0.1:27599") || !key_press(KEY_RETURN)) return 0;
+    if (!shot("options-master-ip") || !click("Apply") || !wait_screen(main_screen, 10, 300, STEP_MS, "back to main")) return 0;
+    fprintf(stderr, "SMOKE MASTER ip=0x%08x port=%d\n", (unsigned)sr_data_masterserver.ip, (int)sr_data_masterserver.port);
+    if (sr_data_masterserver.ip != 0x7f000001u || sr_data_masterserver.port != 27599)
+        return fail("the master server is not the typed address");
+    fprintf(stderr, "SMOKE ASSERT masterip-use PASS\n");
     return 1;
 }
