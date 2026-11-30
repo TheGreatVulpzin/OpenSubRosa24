@@ -137,3 +137,8 @@ The native executable has no entry hook in its functions. The smoke driver finds
 (game, building editor, level editor, model viewer) from the stack of the main thread.
 `SR_SAMPLE=1` prints the position of the main thread once a second. The smoke driver clears `SR_SAMPLE`:
 use `SR_NATIVE_SAMPLE=1` for a smoke run.
+
+- `rejoin`, `rejoinbuy` and `rejoinworld` start a dedicated server of this repository (`build/hook/opensubrosa_server.exe`, folder `build/smoke_server`, port 27584), join it with the Direct IP field, leave with Esc and E, and start the demo.
+  `rejoinbuy` first picks a team, waits for the player, takes the debug money and buys a gun and a magazine (round game). `rejoinworld` runs the server with game type 4 (world game, no shop menu).
+  The demo must show its own player with 50000 and a live body. A view that still names the player of the joined game shows the money of that game and no body. Set `SR_SMOKE_DEBUGIT=0` to run without the debug flag.
+  The Direct IP field takes no port: the client uses the port of its options, so the server uses the default port.

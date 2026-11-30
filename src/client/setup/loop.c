@@ -123,6 +123,13 @@ static void game_start_players(void)
         return;
     createclientaccount(&cl_data_client_account_id[0], &cl_data_client_account_id[1], (int)g_game.client_account_key);
     player = createplayer();
+#ifdef SR_CLIENT_NATIVE
+    /* A local game views its own player. Only the state packets of a server set the view, so after a
+     * joined game the view still named the player of that game: the display showed its money and
+     * the camera followed nobody. */
+    if (player != -1)
+        g_view = player;
+#endif
     strcpy(g_player[player].name, sr_data_option.name);
     sr_fixplayername(player);
     if (g_game.gametype != GAME_ROUND)

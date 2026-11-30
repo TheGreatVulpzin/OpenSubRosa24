@@ -11,8 +11,37 @@ import struct
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENARIOS = {"menus": 360,"play": 600, "crash": 360, "buildings": 1800, "level": 360, "model": 300}
+SCENARIOS = {"menus": 360,"play": 600, "crash": 360, "buildings": 1800, "level": 360, "model": 300, "rejoin": 900, "rejoinbuy": 1200, "rejoinworld": 1200}
 READY_SECONDS = 15
+SMOKE_PORT = 27584  # the Direct IP field takes no port: the client uses the port of its options (the default)
+SMOKE_SERVER_NAME = "SmokeServer"
+
+
+def start_smoke_server(game_folder, gametype=3):
+    """A dedicated server for the rejoin scenario: a new folder with the data of the game folder and
+    a config of public defaults (a new admin password). Returns (process, folder)."""
+    import shutil
+    import secrets
+    folder = ROOT / "build/smoke_server"
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    exe = ROOT / "build/hook/opensubrosa_server.exe"
+    shutil.copy2(exe, folder / exe.name)
+    data = folder / "data"
+    data.mkdir()
+    shutil.copy2(game_folder / "data/city.sbc", data / "city.sbc")
+    for name in ("block", "building", "texture", "weapon"):
+        shutil.copytree(game_folder / "data" / name, data / name)
+    config = [f"servername={SMOKE_SERVER_NAME}", f"serverpassword={secrets.token_hex(8)}", f"port={SMOKE_PORT}",
+              "servermaxbytespersecond=100000", f"gametype={gametype}", "maxnumofplayers=16", "roundtime=7", "setcpuaffinity=0"]
+    (folder / "config.txt").write_text("\n".join(config) + "\n", encoding="ascii")
+    log = (folder / "server.out").open("w")
+    process = subprocess.Popen([str(folder / exe.name)], cwd=folder, stdout=log, stderr=subprocess.STDOUT)
+    time.sleep(5)
+    if process.poll() is not None:
+        raise SystemExit(f"the smoke server stopped at start (see {folder / 'server.out'})")
+    return process, folder
 
 
 def last_error(text):
@@ -237,7 +266,7 @@ def run_suite(exe, scenarios, output, timeout, points):
     env = os.environ.copy()
     for key in ("SR_SAMPLE", "SR_DENORM"):
         env.pop(key, None)
-    env.update(SR_TRACE=os.environ.get("SR_TRACE", "3"), SR_DEBUGIT="1", SR_SMOKE_SHOTS=points)
+    env.update(SR_TRACE=os.environ.get("SR_TRACE", "3"), SR_DEBUGIT=os.environ.get("SR_SMOKE_DEBUGIT", "1"), SR_SMOKE_SHOTS=points)
     env["PATH"] = str(ROOT / "build/client_deps") + os.pathsep + env.get("PATH", "")
     driver_present = b"SR_SMOKE" in exe.read_bytes()
     results, stalled = [], Counter()
@@ -268,7 +297,16 @@ def run_suite(exe, scenarios, output, timeout, points):
                     lines = [line for line in data.splitlines() if line.split(b"=", 1)[0] not in {*values, b"voiceboost"}]
                     lines.extend(key + b"=" + value for key, value in values.items())
                     settings.write_bytes(b"\r\n".join(lines) + b"\r\n")
-                result = run_process([str(exe), "--run"], scenario, folder, env, log, timeout or SCENARIOS[scenario])
+                server = None
+                if scenario in ("rejoin", "rejoinbuy", "rejoinworld"):
+                    server, _ = start_smoke_server(folder, 4 if scenario == "rejoinworld" else 3)
+                    env.update(SR_SMOKE_JOIN="127.0.0.1", SR_SMOKE_SERVER_NAME=SMOKE_SERVER_NAME)
+                try:
+                    result = run_process([str(exe), "--run"], scenario, folder, env, log, timeout or SCENARIOS[scenario])
+                finally:
+                    if server is not None and server.poll() is None:
+                        server.kill()
+                        server.wait(timeout=10)
                 if scenario == "play" and result["ok"] and not env.get("SR_SMOKE_ROUND_ONLY"):
                     try:
                         data = settings.read_bytes()
