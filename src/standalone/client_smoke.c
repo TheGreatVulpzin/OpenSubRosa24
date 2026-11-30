@@ -25,7 +25,7 @@ enum {
     EVENT_QUIT = 0x100, EVENT_KEY_DOWN = 0x300, EVENT_KEY_UP = 0x301,
     EVENT_MOTION = 0x400, EVENT_BUTTON_DOWN = 0x401, EVENT_BUTTON_UP = 0x402,
     KEY_A = 4, KEY_E = 8, KEY_K = 14, KEY_M = 16, KEY_S = 22, KEY_W = 26, KEY_R = 21, KEY_1 = 30, KEY_7 = 36,
-    KEY_RETURN = 40, KEY_ESCAPE = 41, KEY_TAB = 43, KEY_SPACE = 44,
+    KEY_RETURN = 40, KEY_ESCAPE = 41, KEY_TAB = 43, KEY_SPACE = 44, KEY_0 = 39, KEY_SEMICOLON = 51, KEY_PERIOD = 55,
     KEY_F1 = 58, KEY_INSERT = 73, KEY_HOME = 74, KEY_END = 77, KEY_SHIFT = 225, KEY_F = 9,
     MAX_DIMENSION = 8192,
     COLOR_BYTES = 1 << 21, PLAYER_LIMIT = SR_MAX_PLAYER, HUMAN_LIMIT = SR_MAX_HUMAN, ITEM_LIMIT = SR_MAX_ITEM,
@@ -473,6 +473,7 @@ static int key_hold(int scan, DWORD milliseconds)
     event.key.scan = scan;
     event.key.key = scan >= KEY_A && scan <= 29 ? 'a' + scan - KEY_A :
                     scan >= KEY_1 && scan <= KEY_1 + 8 ? '1' + scan - KEY_1 :
+                    scan == KEY_0 ? '0' : scan == KEY_PERIOD ? '.' : scan == KEY_SEMICOLON ? ';' :
                     scan == KEY_RETURN ? 13 : scan == KEY_ESCAPE ? 27 : (1 << 30) | scan;
     if (InterlockedCompareExchange(&extra_key, 0, 0) == KEY_SHIFT) event.key.mod = 1;
     InterlockedExchange(&scan_key, scan);
@@ -487,6 +488,7 @@ static int key_hold(int scan, DWORD milliseconds)
 
 static int key_press(int scan) { return key_hold(scan, 0); }
 #include "client_smoke_scenarios.inc"
+#include "client_smoke_rejoin.inc"
 
 static int menus(void)
 {
@@ -590,6 +592,7 @@ static DWORD WINAPI smoke_worker(void *unused)
         else if (!strcmp(scenario, "menus")) ok = menus();
         else if (!strcmp(scenario, "buildings")) ok = buildings();
         else if (!strcmp(scenario, "level")) ok = level();
+        else if (!strcmp(scenario, "rejoin") || !strcmp(scenario, "rejoinbuy") || !strcmp(scenario, "rejoinworld")) ok = rejoin();
         else ok = model();
     }
     InterlockedExchange(&buttons, 0);
@@ -609,7 +612,7 @@ int client_smoke_start(void)
 {
     scenario = getenv("SR_SMOKE");
     if (!scenario) return 1;
-    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model"))
+    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld"))
         return fail("unknown scenario");
     {
         const char *directory = getenv("SR_SMOKE_OUTPUT");
