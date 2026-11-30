@@ -238,8 +238,8 @@ Phase 4 left about 200 addresses for this phase: globals that only the client us
 | 7.1 | Names: matcher from the ELF and the Mach-O, GLee names from machine code, strict pass against the 024d, string pass, callee pass | done (2026-11-28): all 2907 functions have names (`analysis/client_win/functions.csv`). |
 | 7.2 | Globals and types: `analysis/client_win/*.csv`, structs the client adds | done: the globals of the client are plain source (`src/client/data`, `src/include/sr_client_storage.h`), each size and start value is checked against the original executable (`tools	est_client_storage.bat`). |
 | 7.3 | Lift target (`lift.py --target client_win`, done) and hook DLL for the client | done: 723 functions lifted, 473 more for the harness only, 5 compile errors left (2026-11-05) |
-| 7.4 | Recording of client sessions and harness | partly done: the gate target `client_win` works (harness, proxy, platform stubs). The three play recordings were lost on 2026-11-25. One menu recording is left (`client-menu-20261126-134906`, 160 functions, 367 calls the same, 0 crashed). The gate has no baseline: it needs a new play recording (`docs/rerecord.md`) and then `gate.py --target client_win --update`. |
-| 7.5 | Standalone client (platform layer for render, input, audio) | done: the native client (`opensubrosa_client_native.exe`) has no image and no `sr_import`, and calls the system libraries direct. The smoke test passes (menus, level, and with guard bytes also play, crash, buildings, model, 2026-11-28). A play scene is not compared with the first executable for frame time. |
+| 7.4 | Recording of client sessions and harness | done (2026-11-29): the gate target `client_win` works (harness, proxy, platform stubs). Two play recordings (one normal, one with the debug flag) give 433 and 161 functions tested, 552 and 175 calls the same, and the first baseline. 665 of 1284 functions have recorded calls. The rest is mostly the GLee library (284), image loaders for formats the game never opens, the editor loops and the voice test: they have no hook or no normal use, so no recording reaches them. The short copies of the recordings are in `data/gate/` (`docs/gate_data.md`). |
+| 7.5 | Standalone client (platform layer for render, input, audio) | done: the native client (`opensubrosa_client_native.exe`) has no image and no `sr_import`, and calls the system libraries direct. The smoke test passes (menus, level, and with guard bytes also play, crash, buildings, model, 2026-11-28). A play scene is not compared with the first executable for frame time. A real game with the native client on an Alpha 24 server worked for a tester (2026-11-30). |
 | 7.6 | Readable rewrite, group by group, as in Phase 6 | done: every function that is not third party has clean C (885 adopted functions, GLee from `third_party/glee`, no Steam). Open: the gate baseline of the client (see 7.4). |
 
 The server phases give the order. Steps 7.3 and 7.4 need tests on the Windows PC with the game running.
@@ -292,6 +292,10 @@ Result of C0 (2026-11-09): the server (0.24d) and the client (0.24b) are not the
 
 C0 comes first: it is the largest part and the test is ready (the gate compares each function with the original). Names for C11 come during the groups, because a name needs the context that the rewrite gives.
 
+
+## Releases
+
+The product is called OpenSubRosa. One tag `vX.Y.Z` makes one GitHub release with a server zip and a client zip (`docs/release.md`). The game shows the release tag in the main menu and in the window title. `v0.2.0` (2026-11-30) is the first release with the native client. The game data of the client comes from the release `client-data-0.24`, made from the official 0.24b files.
 
 ## After the decomp: OpenSubRosa and SubVulpes
 
