@@ -101,6 +101,10 @@ Download `OpenSubRosa-client-<version>.zip` from the [releases](https://github.c
 extract it into a new folder and open `opensubrosa_client.exe`. The main menu and the window title show the version of the release.
 Your settings and accounts stay in the same folder as the original client. How a release is made: [docs/release.md](docs/release.md).
 
+The options menu has three window modes (Window, Fullscreen, Borderless Window) and a resolution scale: a resolution smaller than your monitor is stretched to the monitor.
+On NVIDIA graphics cards the Snipping Tool, OBS or Parsec can show an old frame of the game. Set "Vulkan/OpenGL present method" to "Prefer layered on DXGI Swapchain" in the NVIDIA Control Panel (Manage 3D settings).
+Details and the switches of `config.txt`: [docs/client/window.md](docs/client/window.md).
+
 ## Run the server
 
 If you just want to run the server, download the [server package](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).

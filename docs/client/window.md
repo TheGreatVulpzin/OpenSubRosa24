@@ -38,6 +38,17 @@ When the driver has no `glBlitFramebuffer`, the game draws at the size of the wi
 - `layered=1`: the window gets the layered style (full opacity) before the OpenGL context exists.
 - The last three are tests for a PC where the capture of the game window shows an old frame (Snipping Tool, OBS, Parsec). The cause is the present path of the driver (NVIDIA: Vulkan/OpenGL present method). They are off by default and not proven to help.
 
+## Capture tools show an old frame (NVIDIA)
+
+On a PC with an NVIDIA card (seen on an RTX 3050, driver 621.24, Windows 11) the Snipping Tool and Print Screen show an old frame of the game,
+OBS records one frozen frame (and the sound of the game can crackle), and Parsec lags. It happens in all three window modes.
+PresentMon on that PC showed that 96 percent of the frames used `Hardware: Legacy Flip`: the driver sends the frame to the screen and Windows does not compose it.
+The cause is the present path of the OpenGL driver, not the game window.
+
+The fix for a player: in the NVIDIA Control Panel, Manage 3D settings, set "Vulkan/OpenGL present method" to "Prefer layered on DXGI Swapchain" (the name can change with the driver and the language).
+The tester confirmed that this fixes the capture. The keys `vsync`, `inset` and `layered` are tests for a fix inside the game. They are off by default, and no test shows yet that they help.
+Open: a fix that needs no driver setting. A present through a DirectX 11 swapchain (`WGL_NV_DX_interop2`) would force it, but it is a large change.
+
 ## Master Server IP
 
 The options menu has a text field **Master Server IP**. `config.txt` saves it as `masterserverip=`.
