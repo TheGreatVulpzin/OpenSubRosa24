@@ -18,8 +18,22 @@ A player finds a server on the same network without typing an address. This incl
 1. **A network with a big mask.** Radmin VPN uses `26.0.0.0/8` (the help page of Radmin names this range). The broadcast address of that network is `26.255.255.255`. An address such as `26.1.2.255` is not a broadcast address there, so the ping does not reach the other hosts.
 2. **The list of addresses.** `gethostbyname` gives the addresses of the host name. It may miss a virtual adapter, and it does not give the mask.
 3. **One port.** The scan uses the port of the options. A server on another port does not appear.
-4. **Broadcast permission.** The clean source has no call that sets `SO_BROADCAST` on the client socket. Windows can refuse a send to a broadcast address without it. This must be tested before any change (see "Tests").
-5. **The pong list has no limit.** Any host that sends a pong to the client socket adds a server. A host on the network (or on the internet, if it knows the port) can fill the list. This is a defect today, and the LAN work must fix it (see "Security").
+4. **Broadcast permission.** The clean source has no call that sets `SO_BROADCAST` on the client socket. The test of 2026-12-01 on Windows 10 shows that this is enough for the old scan: a send to the directed broadcast address of an adapter works with no flag. A send to the limited broadcast address `255.255.255.255` fails with error 10013 (access denied) without the flag. Part A therefore sets the flag when it uses `255.255.255.255`.
+5. **The pong list had no limit.** Any host that sends a pong to the client socket adds a server. `cl_data_join_servers` holds 1024 records, and the 1025th pong from a new sender wrote past the end of the array. A host on the network (or on the internet, if it knows the port) could do this. Fixed in the first change of this work: the list stops at its size.
+6. **The master list could write past its array.** A master list with up to 8191 addresses was accepted, and it starts after the LAN addresses (up to 16). The last entries wrote up to 15 records past `cl_data_join_addresses`. Fixed in the same change.
+7. **The server name had no end.** The pong gives 32 bytes of name and the code never wrote a 0 after them, so a name of 32 characters ran into the next fields of the record when drawn. Fixed in the same change: the last byte is 0.
+8. **The master list has no sender check.** The client accepts a master list from any sender. A host can replace the list of addresses to ping. The effect is small (one small ping every 10 ms to each address), so this is noted and not changed here.
+
+### What was measured on 2026-12-01
+
+The development PC has a Radmin VPN adapter. The values below come from the system and from the test of `SO_BROADCAST`:
+
+| Adapter | Address | Mask | Real broadcast address |
+| --- | --- | --- | --- |
+| Famatech Radmin VPN Ethernet Adapter | 26.156.107.164 | 255.0.0.0 | 26.255.255.255 |
+| Realtek PCIe GbE Family Controller | 192.168.4.2 | 255.255.255.0 | 192.168.4.255 |
+
+`gethostbyname` gives three addresses on this PC: the Radmin address, the Ethernet address and a link-local address (`169.254.x.x`). The old scan turns them into `26.156.107.255`, `192.168.4.255` and `169.254.83.255`. Only the second one is a broadcast address. The first one is an ordinary host address inside the Radmin network, so a ping to it does not reach the other members. This confirms problem 1 on a real machine.
 
 ## Design
 
@@ -54,7 +68,7 @@ The idea comes from the way Minecraft shows a LAN world: the host announces itse
 ## Security (zero trust)
 
 - A packet from the network is hostile input. The announcement and the pong are read with exact sizes, and a short or long packet is dropped.
-- The list of servers gets a limit (for example 512 entries). A pong or an announcement above the limit adds nothing. This also fixes problem 5.
+- The list of servers has a limit: its size (1024). A pong above the limit adds nothing. This is the fix of problem 5, and the scenario `joinflood` of the smoke test checks it.
 - The announcement adds a ping target and nothing else. It cannot set a name, a player count or an account key.
 - The client limits the announcements for each source address and the number of LAN targets (for example 64). It sends no more than one ping for each target in each round.
 - The server limits its announcements to the group. It never answers a packet from the group.
@@ -73,9 +87,9 @@ What nobody confirms: no source says whether Radmin VPN forwards UDP broadcast o
 ## Tests
 
 1. **Mask math.** A unit test with made-up adapter lists: `/24`, `/16`, `/8`, `/30`, a host with two adapters, loopback and a link-local address. It checks the broadcast address of each one.
-2. **Broadcast permission.** A small program that sends a ping to a broadcast address from a normal socket, with and without `SO_BROADCAST`, on this Windows. The result goes into this document.
+2. **Broadcast permission.** Done on 2026-12-01 (see problem 4). A normal socket sends to a directed broadcast address with no flag and needs `SO_BROADCAST` for `255.255.255.255`.
 3. **Local round.** The native server and the native client on one PC. The client finds the server by the loopback broadcast and by the multicast group.
-4. **Flood.** A script that sends 10000 pongs and announcements from many source ports. The list stays under its limit and the client stays fast.
+4. **Flood.** The scenario `joinflood` (`src/standalone/client_smoke_join.inc`) sends 1600 pongs, each from another port, to the open server list. The list stops at 1024, and the guard build reports no write past the array. Announcements get the same test when part B exists.
 5. **Two computers on Radmin VPN.** A server on one computer and a client on the other. Record: does the broadcast scan find the server, does the multicast announcement find it, and does the manual list find it.
 6. **A network with no broadcast.** The manual list alone finds the server.
 
@@ -98,6 +112,6 @@ SubVulpes takes this work from this repository. Part B has a server half in the 
 
 1. The multicast group address and the port.
 2. What the Broadcast toggle of the host screen does today.
-3. Whether Windows needs `SO_BROADCAST` for the sends of the scan.
+3. (Answered) Windows needs `SO_BROADCAST` only for `255.255.255.255`.
 4. Whether Radmin VPN forwards broadcast and multicast.
 5. Whether the announcement should also go out by IPv6. The game has IPv4 addresses only, so the plan says no.

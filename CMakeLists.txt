@@ -98,7 +98,7 @@ set_property(TARGET subvulpes-client-native PROPERTY MSVC_RUNTIME_LIBRARY "Multi
 
 # The same executable with the automatic input and frame checks of the smoke test.
 add_executable(subvulpes-client-native-smoke EXCLUDE_FROM_ALL src/standalone/client_native_main.c
-    src/platform/x87_math_client.c src/standalone/client_smoke.c third_party/glee/GLee.c $<TARGET_OBJECTS:client_native>)
+    src/platform/x87_math_client.c src/standalone/client_smoke.c src/standalone/client_smoke_net.c third_party/glee/GLee.c $<TARGET_OBJECTS:client_native>)
 target_include_directories(subvulpes-client-native-smoke PRIVATE src/include src/platform src/client src/client/native src/standalone third_party/glee)
 target_compile_options(subvulpes-client-native-smoke PRIVATE /arch:IA32 /W3 /utf-8)
 target_compile_definitions(subvulpes-client-native-smoke PRIVATE _CRT_SECURE_NO_WARNINGS SR_CLIENT_NATIVE SR_SMOKE)
@@ -132,7 +132,7 @@ foreach(variant "" "-smoke")
         src/platform/x87_math_client.c third_party/glee/GLee.c $<TARGET_OBJECTS:client_native_guard>)
     set(definitions _CRT_SECURE_NO_WARNINGS SR_CLIENT_NATIVE SR_STORAGE_GUARDS)
     if(variant STREQUAL "-smoke")
-        list(APPEND sources src/standalone/client_smoke.c)
+        list(APPEND sources src/standalone/client_smoke.c src/standalone/client_smoke_net.c)
         list(APPEND definitions SR_SMOKE)
     endif()
     set(target subvulpes-client-native-guard${variant})

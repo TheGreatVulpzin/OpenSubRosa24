@@ -622,6 +622,8 @@ void __cdecl optionsmenu(void)
 #define PACKET_PONG 1
 #define PACKET_MASTER_LIST '!'
 #define MASTER_LIMIT 0x2000
+#define JOIN_SERVER_MAX ((int)(sizeof cl_data_join_servers / sizeof cl_data_join_servers[0]))
+#define JOIN_ADDRESS_MAX ((int)(sizeof cl_data_join_addresses / sizeof cl_data_join_addresses[0]))
 #define DIRECT_IP_SIZE 0x18
 #define KEY_J 0x0d
 #define HOST_NAME_SIZE 0x80
@@ -862,7 +864,9 @@ static void read_server_state(JoinServer *s)
 }
 
 /* A pong updates the server of the sender address. A pong from a new sender adds a server
- * with its name and account key. The list has no size limit. */
+ * with its name and account key. The list holds JOIN_SERVER_MAX servers: when it is full, a
+ * pong from a new sender adds nothing. The last byte of the name is always 0, so a name of 32
+ * characters does not run into the next fields of the record. */
 static void join_read_pong(void)
 {
     JoinServer *s;
@@ -875,18 +879,21 @@ static void join_read_pong(void)
             return;
         }
     }
+    if (cl_data_join_server_count >= JOIN_SERVER_MAX)
+        return;
     s = &cl_data_join_servers[cl_data_join_server_count];
     s->address = swap32(recv_address);
     s->port = swap16(recv_port);
     read_server_state(s);
     cs_pread(s->name, 1, 0x20);
+    s->name[sizeof s->name - 1] = '\0';
     cs_pread(&s->account_key, 4, 1);
     cl_data_join_server_count++;
 }
 
 /* Read the packets that came. The master list replaces the addresses from the first master
- * address. A list of 0x2000 addresses or more adds nothing. Return 1 when the master list
- * came. */
+ * address. A list of 0x2000 addresses or more adds nothing, and neither does a list that does
+ * not fit after the LAN addresses. Return 1 when the master list came. */
 static int join_read_packets(void)
 {
     int master = 0;
@@ -902,7 +909,7 @@ static int join_read_packets(void)
             cl_data_join_address_count = cl_data_join_master_first;
             master = 1;
             cs_pread(&count, 4, 1);
-            if (count < MASTER_LIMIT)
+            if (count < MASTER_LIMIT && count <= JOIN_ADDRESS_MAX - cl_data_join_master_first)
                 for (i = 0; i < count; i++) {
                     cs_pread(&cl_data_join_addresses[cl_data_join_address_count].address, 4, 1);
                     cs_pread(&cl_data_join_addresses[cl_data_join_address_count].port, 2, 1);
