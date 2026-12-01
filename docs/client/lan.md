@@ -1,0 +1,103 @@
+# LAN discovery (plan)
+
+Status: plan, written 2026-12-01. Nothing in it is built. It is for the native client (`SR_CLIENT_NATIVE`) and the native server. The code that the gate checks does not change.
+
+## Goal
+
+A player finds a server on the same network without typing an address. This includes a virtual network such as Radmin VPN, Hamachi or ZeroTier. The servers that already exist (the original game and older builds) must still appear.
+
+## What exists today
+
+- `getlanipaddress` (`src/client/menu/front.c`) reads the addresses of this machine with `gethostbyname`, at most 16. It puts 255 in the last byte of each one and adds it to the address list with the game port. This assumes a network of 256 addresses.
+- `join_send_ping` sends one ping to the next address of the list every 10 ms. The list has the LAN addresses first and the master list after them.
+- A server that gets a ping (type 0) sends a pong (type 1) with its version, the nonce, the game type, the players, the maximum, its name and its account key (`docs/protocol.md`, sections 5.1 and 5.2).
+- `join_read_pong` adds a server to the list when a pong comes from a new address. The list has no size limit.
+
+## Problems found
+
+1. **A network with a big mask.** Radmin VPN uses `26.0.0.0/8` (the help page of Radmin names this range). The broadcast address of that network is `26.255.255.255`. An address such as `26.1.2.255` is not a broadcast address there, so the ping does not reach the other hosts.
+2. **The list of addresses.** `gethostbyname` gives the addresses of the host name. It may miss a virtual adapter, and it does not give the mask.
+3. **One port.** The scan uses the port of the options. A server on another port does not appear.
+4. **Broadcast permission.** The clean source has no call that sets `SO_BROADCAST` on the client socket. Windows can refuse a send to a broadcast address without it. This must be tested before any change (see "Tests").
+5. **The pong list has no limit.** Any host that sends a pong to the client socket adds a server. A host on the network (or on the internet, if it knows the port) can fill the list. This is a defect today, and the LAN work must fix it (see "Security").
+
+## Design
+
+Three parts. Each one can ship alone.
+
+### A. Scan with the real broadcast addresses (works with every server)
+
+1. List the adapters with `GetAdaptersAddresses`: the address and the mask of each one that is up. Skip loopback and addresses of the link-local range `169.254.0.0/16`.
+2. For each adapter compute the broadcast address: `address | ~mask`. Add it to the ping list with the game port.
+3. Set `SO_BROADCAST` on the socket if the test shows that Windows needs it.
+4. Send the ping from that adapter (bind to its address, or set the outgoing interface), so a send does not leave only by the first adapter.
+5. Keep the old `.255` entry as a second try, because it costs one ping.
+6. Try a small list of extra ports: the port of the options and the default port.
+
+This part needs no change in the server. It finds the original server too.
+
+### B. Host announcement (new servers only)
+
+The idea comes from the way Minecraft shows a LAN world: the host announces itself on a multicast group, and the clients only listen. This finds servers on any port with no scan.
+
+- The server sends one small UDP packet to a multicast group every 2 seconds, with a time to live of 1. It sends it on **each** adapter, not only on the first one. (Minecraft has a known bug on Windows: it sends only on the first adapter, so the discovery fails when the first adapter is a virtual one. See MC-289175.)
+- The client joins the group on each adapter and listens.
+- The group address and the port are our own. They must not be the ones of Minecraft (`224.0.2.60`, port 4445). M0 of this work picks them from the administratively scoped range `239.0.0.0/8` and checks that no common game uses them.
+- The packet is a hint, not data. It holds the magic `7DFP`, a type byte that the original server and client ignore, the protocol version and the game port. The client takes only the **source address** of the packet and the port, and adds that pair to the ping list. The normal ping and pong then give the name, the players and the ping. A faked announcement can add at most one ping target, so it can lie about nothing else.
+- The host announces only when the options say so. The host screen already has a Broadcast toggle (`src/client/menu/front.c`). M0 checks what it does today before this work reuses it.
+
+### C. Manual list
+
+- A key in `config.txt` (for example `lanhosts=`) holds up to 16 addresses, ranges or names, with an optional port. They go into the ping list. This helps a network that does not pass broadcast or multicast, and costs nothing when the key is empty.
+- The Direct IP field of the menu stays as it is.
+
+## Security (zero trust)
+
+- A packet from the network is hostile input. The announcement and the pong are read with exact sizes, and a short or long packet is dropped.
+- The list of servers gets a limit (for example 512 entries). A pong or an announcement above the limit adds nothing. This also fixes problem 5.
+- The announcement adds a ping target and nothing else. It cannot set a name, a player count or an account key.
+- The client limits the announcements for each source address and the number of LAN targets (for example 64). It sends no more than one ping for each target in each round.
+- The server limits its announcements to the group. It never answers a packet from the group.
+- Text from a pong (the name) is cut and cleaned before it is drawn.
+- A network that blocks broadcast or multicast only means no server is found. The player can still use the manual list and the Direct IP field.
+
+## Radmin VPN and other virtual networks
+
+What the sources confirm:
+
+- Radmin VPN uses the range `26.0.0.0/8` ([Radmin VPN help](https://radmin-vpn.sourceforge.io/help)).
+- Hamachi tunnels broadcast and multicast ([Wikipedia](https://www.wikipedia.org/wiki/LogMeIn_Hamachi)). Tailscale does not carry them.
+
+What nobody confirms: no source says whether Radmin VPN forwards UDP broadcast or multicast to the other members. A guide of a game booster says that Radmin does not guarantee LAN discovery in every game ([GearUP](https://www.gearupbooster.com/en/blog/lan-game-tools.html)). So the plan does not assume it. The two-computer test below decides, and the manual list stays as the fallback.
+
+## Tests
+
+1. **Mask math.** A unit test with made-up adapter lists: `/24`, `/16`, `/8`, `/30`, a host with two adapters, loopback and a link-local address. It checks the broadcast address of each one.
+2. **Broadcast permission.** A small program that sends a ping to a broadcast address from a normal socket, with and without `SO_BROADCAST`, on this Windows. The result goes into this document.
+3. **Local round.** The native server and the native client on one PC. The client finds the server by the loopback broadcast and by the multicast group.
+4. **Flood.** A script that sends 10000 pongs and announcements from many source ports. The list stays under its limit and the client stays fast.
+5. **Two computers on Radmin VPN.** A server on one computer and a client on the other. Record: does the broadcast scan find the server, does the multicast announcement find it, and does the manual list find it.
+6. **A network with no broadcast.** The manual list alone finds the server.
+
+The smoke driver (`docs/client/smoke.md`) gets a scenario for the local round when the code exists.
+
+## Order of work
+
+1. The tests 1 and 2, because they decide the design of part A.
+2. The limit on the pong list (problem 5). It is a fix and can go first, alone.
+3. Part A.
+4. Part C.
+5. Part B, with the server side.
+6. The two-computer test on Radmin VPN.
+
+## Notes for SubVulpes
+
+SubVulpes takes this work from this repository. Part B has a server half in the native server (the part that sends the announcement). Part A and part C are only in the client. A server with its own packet code needs to send the same announcement: one packet, with the version and the port.
+
+## Open questions
+
+1. The multicast group address and the port.
+2. What the Broadcast toggle of the host screen does today.
+3. Whether Windows needs `SO_BROADCAST` for the sends of the scan.
+4. Whether Radmin VPN forwards broadcast and multicast.
+5. Whether the announcement should also go out by IPv6. The game has IPv4 addresses only, so the plan says no.
