@@ -17,6 +17,7 @@
 #include "packet.h"
 #include "sr_version.h"
 #include "native/window_modes.h"
+#include "native/lan.h"
 #include "player.h"
 #include "server.h"
 #include "input/key_events.h"
@@ -730,8 +731,9 @@ typedef struct HostEntry {
 } HostEntry;
 
 /* Add the addresses of this machine (at most 16) to the address list, each with the last byte
- * 255 (the broadcast of its network) and the game port. The master list starts after them. */
-void __cdecl getlanipaddress(void)
+ * 255 (the broadcast of its network) and the game port. The master list starts after them. This
+ * is right only for a network of 256 addresses. */
+static void lan_addresses_by_name(void)
 {
     char name[HOST_NAME_SIZE];
     const HostEntry *host;
@@ -751,6 +753,48 @@ void __cdecl getlanipaddress(void)
     }
     cl_data_join_master_first = cl_data_join_address_count;
 }
+
+#ifdef SR_CLIENT_NATIVE
+#define IP_PARTS(a) (unsigned)((a) >> 24), (unsigned)((a) >> 16 & 0xff), (unsigned)((a) >> 8 & 0xff), (unsigned)((a) & 0xff)
+#define MAX_ADAPTERS 64
+
+/* Add the real broadcast address of each network of this machine (at most 16) to the address list,
+ * with the game port. The system gives the mask of each adapter, so a network of 16 million addresses
+ * (Radmin VPN) gets x.255.255.255. When the system gives no adapter, the addresses of the host name
+ * are used. The scan is written to lan_scan.log. The master list starts after the LAN addresses. */
+void __cdecl getlanipaddress(void)
+{
+    LanAdapter adapters[MAX_ADAPTERS];
+    LanTarget targets[MAX_LAN_ADDRESSES];
+    int found, count, i;
+
+    cl_lan_log_start();
+    found = cl_lan_find_adapters(adapters, MAX_ADAPTERS);
+    count = cl_lan_targets(adapters, found, targets, MAX_LAN_ADDRESSES);
+    cl_lan_log("port %d, adapters %d, broadcast targets %d", (int)sr_data_bsdsocket.port, found, count);
+    for (i = 0; i < found; i++)
+        cl_lan_log("adapter %u.%u.%u.%u mask %u.%u.%u.%u", IP_PARTS(adapters[i].address), IP_PARTS(adapters[i].mask));
+    if (count == 0) {
+        cl_lan_log("no target from the adapters: the addresses of the host name are used");
+        lan_addresses_by_name();
+        return;
+    }
+    for (i = 0; i < count; i++) {
+        JoinAddress *a = &cl_data_join_addresses[cl_data_join_address_count];
+
+        a->address = targets[i].broadcast;
+        a->port = (uint16_t)sr_data_bsdsocket.port;
+        cl_data_join_address_count++;
+        cl_lan_log("ping %u.%u.%u.%u (from %u.%u.%u.%u)", IP_PARTS(targets[i].broadcast), IP_PARTS(targets[i].local));
+    }
+    cl_data_join_master_first = cl_data_join_address_count;
+}
+#else
+void __cdecl getlanipaddress(void)
+{
+    lan_addresses_by_name();
+}
+#endif
 
 /* Draw one row of the server list: the ping, the players, the game type of a server of this
  * version, the version mark and the version. The version is white for this version and red
@@ -889,6 +933,10 @@ static void join_read_pong(void)
     s->name[sizeof s->name - 1] = '\0';
     cs_pread(&s->account_key, 4, 1);
     cl_data_join_server_count++;
+#ifdef SR_CLIENT_NATIVE
+    cl_lan_log("answer from %u.%u.%u.%u:%u name \"%s\" players %d of %d ping %d ms", IP_PARTS(s->address),
+               (unsigned)s->port, s->name, s->players, s->max_players, s->ping);
+#endif
 }
 
 /* Read the packets that came. The master list replaces the addresses from the first master

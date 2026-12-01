@@ -62,6 +62,10 @@ Three parts. Each one can ship alone.
 
 This part needs no change in the server. It finds the original server too.
 
+Status: built in the native client (`src/client/native/lan.c`, used by `getlanipaddress`). The code covers steps 1 and 2 and the first part of step 5 (the real broadcast address of each adapter). It does not set `SO_BROADCAST`, because the directed broadcast works without it (see problem 4), and it does not use `255.255.255.255`, the old `.255` form or extra ports. It writes `lan_scan.log` in the game folder: the port, the adapters with their masks, each address that it pings, and each server that answers with its address. When the system gives no adapter, the code uses the old method.
+
+Tests: the scenario `lanscan` starts a server on the same computer and checks that the list finds it. With `SR_SMOKE_LAN_ALL=1` it also checks that each network of the computer got an answer from the address of its own adapter. On the development PC the answers come from `26.156.107.164` (Radmin VPN) and `192.168.4.2`. With the old scan forced back, the Radmin network gets no answer and the check fails.
+
 ### B. Host announcement (new servers only)
 
 The idea comes from the way Minecraft shows a LAN world: the host announces itself on a multicast group, and the clients only listen. This finds servers on any port with no scan.
