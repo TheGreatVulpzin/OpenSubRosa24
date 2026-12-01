@@ -7,6 +7,8 @@
 #include "sr_os.h"
 #include "sr_runtime.h"
 #include "parser.h"
+#include "native/window_modes.h"
+#include "server.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -78,6 +80,15 @@ void __cdecl loadsaveoptions(int save)
     INT_SETTING(config, depthbits, "depthbits");
     INT_SETTING(config, stencilbits, "stencilbits");
     INT_SETTING(config, fullscreen, "fullscreen");
+#ifdef SR_CLIENT_NATIVE
+    option_int(&cl_window_borderless, "borderless=", save, file);
+    option_int(&cl_window_scale, "scale=", save, file);
+    option_int(&cl_window_dpi_aware, "dpiaware=", save, file);
+    option_int(&cl_window_inset, "inset=", save, file);
+    option_int(&cl_window_layered, "layered=", save, file);
+    option_int(&sr_data_option.swap_interval, "vsync=", save, file);
+    option_string(sr_master_override, "masterserverip=", MASTER_OVERRIDE_SIZE - 1, save, file);
+#endif
     INT_SETTING(config, joystick, "joystick");
     INT_SETTING(config, sound, "sound");
     INT_SETTING(option, soundvolume, "soundvolume");

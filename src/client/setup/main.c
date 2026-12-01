@@ -11,6 +11,7 @@
 #include "image/fonts.h"
 #include "sr_runtime.h"
 #include "sr_version.h"
+#include "native/window_modes.h"
 #include "audio/setup.h"
 #include "menu/draw.h"
 #include "menu/front.h"
@@ -96,10 +97,30 @@ static void main_window(void)
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, cl_data_render_stencil_bits);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     fullscreen = cl_data_screen_fullscreen != 0;
+#ifdef SR_CLIENT_NATIVE
+    {
+        int width, height;
+
+        cl_window_create_size(&width, &height);
+        cl_data_audio_window = SDL_CreateWindow("OpenSubRosa " SR_VERSION_TEXT, WINDOW_PLACE, WINDOW_PLACE, width,
+                                                height, cl_window_create_flags());
+    }
+#else
     cl_data_audio_window = SDL_CreateWindow("OpenSubRosa " SR_VERSION_TEXT, WINDOW_PLACE, WINDOW_PLACE, cl_data_render_width,
                                                     cl_data_render_height,
                                                     fullscreen ? SDL_WINDOW_FULLSCREEN_OPENGL : SDL_WINDOW_OPENGL);
+#endif
+#ifdef SR_CLIENT_NATIVE
+    cl_window_before_context();
+#endif
     cl_data_gl_context = SDL_GL_CreateContext(cl_data_audio_window);
+#ifdef SR_CLIENT_NATIVE
+    cl_window_after_create();
+#endif
+#ifdef SR_CLIENT_NATIVE
+    /* The window may have another size than the one of the settings: a full screen window has the size of the desktop. */
+    cl_window_read_size();
+#endif
     SDL_GL_SetSwapInterval(sr_data_option.swap_interval);
 }
 
@@ -130,6 +151,9 @@ int __cdecl client_main(void)
     cl_data_steam_active = 0;
     if (sr_data_config.joystick != 0)
         systems |= SDL_INIT_JOYSTICK;
+#ifdef SR_CLIENT_NATIVE
+    cl_window_before_init();
+#endif
     SDL_Init(systems);
     SDL_ShowCursor(0);
     listvideomodes();

@@ -13,6 +13,12 @@ so the settings of an old install stay.
 Verify the download: Get-FileHash .\OpenSubRosa-client-vVERSION.zip -Algorithm SHA256
 It must be the same as the line in the .sha256 file of the release.
 
+Window modes: the options menu has Window, Fullscreen and Borderless Window. Apply changes the window at once.
+A resolution that is smaller than your monitor is stretched to the monitor. The monitor keeps its own mode.
+NVIDIA graphics cards: if the Snipping Tool, OBS or Parsec show an old frame of the game, open the NVIDIA Control Panel,
+go to Manage 3D settings, and set "Vulkan/OpenGL present method" to "Prefer layered on DXGI Swapchain".
+The name can change with the driver and the language. Then start the game again.
+
 Portugues (BR)
 ==============
 OpenSubRosa e uma reescrita em C do client do Sub Rosa 0.24. Ele entra nos mesmos servidores do client original.
@@ -25,3 +31,9 @@ As configuracoes e contas ficam na mesma pasta do client original ("Sub Rosa" na
 entao as configuracoes de uma instalacao antiga continuam.
 Confira o download: Get-FileHash .\OpenSubRosa-client-vVERSION.zip -Algorithm SHA256
 O resultado deve ser igual a linha do arquivo .sha256 da release.
+
+Modos de janela: o menu de opcoes tem Window, Fullscreen e Borderless Window. Apply muda a janela na hora.
+Uma resolucao menor que a do seu monitor e esticada para o monitor. O monitor mantem o modo dele.
+Placas NVIDIA: se o Recortes, o OBS ou o Parsec mostrarem um quadro velho do jogo, abra o Painel de Controle da NVIDIA,
+va em Gerenciar configuracoes 3D e mude "Vulkan/OpenGL present method" para "Prefer layered on DXGI Swapchain".
+O nome pode mudar com o driver e com o idioma. Depois abra o jogo de novo.

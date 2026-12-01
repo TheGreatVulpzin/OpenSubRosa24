@@ -22,6 +22,11 @@ int __cdecl SDL_GL_GetAttribute(int, int *);
 int __cdecl SDL_GL_SetAttribute(int, int);
 int __cdecl SDL_GL_SetSwapInterval(int);
 void __cdecl SDL_GL_SwapWindow(void *);
+#if defined(SR_CLIENT_NATIVE) && !defined(SR_SMOKE_DRIVER)
+/* The native client stretches a frame of a lower resolution in this call (native/window_modes.c). */
+void cl_window_swap(void *);
+#define SDL_GL_SwapWindow cl_window_swap
+#endif
 uint32_t __cdecl SDL_GetTicks(void);
 void * __cdecl SDL_HapticOpenFromJoystick(void *);
 int __cdecl SDL_Init(uint32_t);

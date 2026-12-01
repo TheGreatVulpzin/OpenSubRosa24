@@ -16,6 +16,7 @@
 #include "account_actions.h"
 #include "packet.h"
 #include "sr_version.h"
+#include "native/window_modes.h"
 #include "player.h"
 #include "server.h"
 #include "input/key_events.h"
@@ -432,8 +433,18 @@ static void options_items(int *fullscreen, int *page, int *mode)
     setmenuitem(OPTION_KEY, KEY_ESCAPE);
     createmenubutton("Apply", 640.0f, 4.0f, 160.0f, 20.0f, 16.0f, 2, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_KEY, KEY_A);
+#ifdef SR_CLIENT_NATIVE
+    /* One choice of three window modes. The variable holds the mode (WINDOW_MODE_*). */
+    createmenubutton("Window", 4.0f, 28.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, fullscreen, WINDOW_MODE_WINDOW);
+    createmenubutton("Fullscreen", 4.0f, 48.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, fullscreen, WINDOW_MODE_FULLSCREEN);
+    createmenubutton("Borderless Window", 4.0f, 68.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, fullscreen, WINDOW_MODE_BORDERLESS);
+#else
     createmenubutton("Fullscreen", 4.0f, 64.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_TOGGLE, fullscreen, 1);
+#endif
     if (*page > 0) {
         createmenubutton("Up", 164.0f, y, 80.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
         setmenuitem(OPTION_CHOICE, page, *page - 1);
@@ -462,6 +473,11 @@ static void options_items(int *fullscreen, int *page, int *mode)
     setmenuitem(OPTION_TEXT, sr_data_option.servername, 0x28);
     createmenubutton("Invert Mouse", 512.0f, 360.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_TOGGLE, &sr_data_option.invertmouse, 1);
+#ifdef SR_CLIENT_NATIVE
+    /* The address of the master server. Empty: the game asks the web page of the master server. */
+    createmenubutton("Master Server IP", 512.0f, 400.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_TEXT, sr_master_override, MASTER_OVERRIDE_SIZE - 1);
+#endif
     createmenubutton("Sound Volume", 320.0f, 240.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_SLIDER, &sr_data_option.soundvolume, 0, 100, 10);
     createmenubutton("Music Volume", 320.0f, 280.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -493,6 +509,25 @@ static void options_apply(int mode, int start_mode, int fullscreen)
 {
     int red;
 
+#ifdef SR_CLIENT_NATIVE
+    /* Every change applies at once, also between a window and a full screen. In a full screen mode the
+     * window is the size of the desktop and the game draws at the chosen resolution. */
+    {
+        int width = mode == -1 ? sr_data_config.screenwidth : cl_data_video_modes[mode].width;
+        int height = mode == -1 ? sr_data_config.screenheight : cl_data_video_modes[mode].height;
+
+        int changed = fullscreen != cl_window_mode_actual() || width != sr_data_config.screenwidth ||
+                      height != sr_data_config.screenheight;
+
+        (void)red;
+        (void)start_mode;
+        sr_data_config.screenwidth = width;
+        sr_data_config.screenheight = height;
+        if (changed)
+            cl_window_apply(fullscreen, width, height);
+        return;
+    }
+#endif
     sr_data_config.fullscreen = fullscreen;
     if (mode == -1)
         return;
@@ -530,6 +565,11 @@ void __cdecl optionsmenu(void)
 {
     const char *gl[3], *al[3];
     int mode, start_mode, fullscreen, page = 0;
+#ifdef SR_CLIENT_NATIVE
+    char old_master[MASTER_OVERRIDE_SIZE];
+
+    strcpy(old_master, sr_master_override);
+#endif
 
     gl[0] = (const char *)glGetString(GL_VENDOR);
     gl[1] = (const char *)glGetString(GL_RENDERER);
@@ -540,7 +580,11 @@ void __cdecl optionsmenu(void)
     al[1] = alGetString(AL_VERSION);
     mode = options_current_mode();
     start_mode = mode;
+#ifdef SR_CLIENT_NATIVE
+    fullscreen = cl_window_mode_actual();
+#else
     fullscreen = sr_data_config.fullscreen;
+#endif
     options_input_names();
     resetmenuitems();
     while (cl_data_menu_items[0].pressed == 0 && cl_data_menu_items[1].pressed == 0 && cl_data_audio_menu_back == 0) {
@@ -558,8 +602,14 @@ void __cdecl optionsmenu(void)
     }
     if (sr_data_option.setcpuaffinity != 0)
         setcpuaffinity();
-    if (cl_data_menu_items[1].pressed != 0)
+    if (cl_data_menu_items[1].pressed != 0) {
         options_apply(mode, start_mode, fullscreen);
+#ifdef SR_CLIENT_NATIVE
+        /* A new address is in use at once. An empty one waits for the next start. */
+        if (strcmp(old_master, sr_master_override) != 0 && sr_master_override[0] != 0)
+            getmasterserverip();
+#endif
+    }
     resetmenuitems();
 }
 

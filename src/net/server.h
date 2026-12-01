@@ -30,6 +30,9 @@ void serverrecv(void);
 void servercycle(void);
 void disablesocket(int index);
 int getmasterserverip(void);
+/* The master server address that the player set ("address" or "address:port"). Empty: ask the web page. */
+#define MASTER_OVERRIDE_SIZE 0x30
+extern char sr_master_override[MASTER_OVERRIDE_SIZE];
 int server_playermessage(int player, char *text);
 void calculateplayervoice(int conn, int player);
 void serversend(void);
