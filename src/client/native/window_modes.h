@@ -9,6 +9,15 @@ enum { WINDOW_MODE_WINDOW, WINDOW_MODE_FULLSCREEN, WINDOW_MODE_BORDERLESS };
 
 /* The key "borderless" of config.txt: 1 with "fullscreen" 1 is the Borderless Window mode. */
 extern int cl_window_borderless;
+/* The key "scale" of config.txt: 1 (the default) keeps the monitor mode and stretches the frame in the two full
+ * screen modes. 0 gives the old way: Fullscreen changes the monitor to the chosen resolution, and the
+ * Borderless Window draws at the size of the desktop. */
+extern int cl_window_scale;
+/* The key "dpiaware" of config.txt: 1 (the default) asks Windows to give the game real pixels on a
+ * desktop with display scaling (125 percent and more). 0 leaves it to Windows, as the old SDL did. */
+extern int cl_window_dpi_aware;
+/* Call it before SDL_Init: it sets the SDL hints that the settings ask for. */
+void cl_window_before_init(void);
 
 /* The mode of the settings. Call it before the window exists. It also says which mode the window has. */
 int cl_window_mode_from_settings(void);

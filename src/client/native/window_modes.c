@@ -56,6 +56,7 @@ int __cdecl SDL_GetDesktopDisplayMode(int display, void *mode);
 void __cdecl SDL_SetWindowBordered(void *window, int bordered);
 void __cdecl SDL_SetWindowPosition(void *window, int x, int y);
 void __cdecl SDL_GL_SwapWindow(void *window);
+int __cdecl SDL_SetHint(const char *name, const char *value);
 
 /* OpenGL 1.1 calls that system_libs.h does not list, and the loader of the extension functions. */
 void __stdcall glGetIntegerv(unsigned name, int *values);
@@ -81,12 +82,20 @@ static struct {
 } gl;
 
 int cl_window_borderless;
+int cl_window_scale = 1;
+int cl_window_dpi_aware = 1;
 static int actual_mode;
 /* The size of the window in pixels, the place of the picture in it and the size of the picture. */
 static int output_width, output_height, dest_x, dest_y, dest_width, dest_height;
 static int scaled;
 static unsigned scale_framebuffer, scale_renderbuffer;
 static int target_width, target_height;
+
+void cl_window_before_init(void)
+{
+    if (cl_window_dpi_aware != 0)
+        SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
+}
 
 int cl_window_mode_from_settings(void)
 {
@@ -121,9 +130,12 @@ static void desktop_size(int *width, int *height)
 
 void cl_window_create_size(int *width, int *height)
 {
+    int mode;
+
     *width = sr_data_config.screenwidth;
     *height = sr_data_config.screenheight;
-    if (cl_window_mode_from_settings() != WINDOW_MODE_WINDOW)
+    mode = cl_window_mode_from_settings();
+    if (mode == WINDOW_MODE_BORDERLESS || (mode == WINDOW_MODE_FULLSCREEN && cl_window_scale != 0))
         desktop_size(width, height);
 }
 
@@ -194,7 +206,7 @@ void cl_window_read_size(void)
     output_height = height;
     render_width = width;
     render_height = height;
-    if (actual_mode != WINDOW_MODE_WINDOW) {
+    if (actual_mode != WINDOW_MODE_WINDOW && cl_window_scale != 0) {
         load_functions();
         render_width = sr_data_config.screenwidth;
         render_height = sr_data_config.screenheight;
@@ -244,7 +256,8 @@ void cl_window_apply(int mode, int width, int height)
     if (mode == WINDOW_MODE_BORDERLESS) {
         SDL_SetWindowFullscreen(window, SDL_FLAG_FULLSCREEN_DESKTOP);
     } else if (mode == WINDOW_MODE_FULLSCREEN) {
-        desktop_size(&request.width, &request.height);
+        if (cl_window_scale != 0)
+            desktop_size(&request.width, &request.height);
         SDL_SetWindowFullscreen(window, 0);
         SDL_SetWindowDisplayMode(window, &request);
         SDL_SetWindowSize(window, request.width, request.height);

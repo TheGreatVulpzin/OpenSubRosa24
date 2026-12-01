@@ -28,6 +28,12 @@ When the driver has no `glBlitFramebuffer`, the game draws at the size of the wi
 
 `system_libs.h` renames `SDL_GL_SwapWindow` to `cl_window_swap` in the native client. The smoke driver defines `SR_SMOKE_DRIVER` to keep the real name.
 
+## Switches in config.txt
+
+- `scale=1` (default): the stretch above. `scale=0`: the old way. Fullscreen changes the monitor to the chosen resolution, and the Borderless Window draws at the size of the desktop.
+- `dpiaware=1` (default): the game asks Windows for real pixels on a desktop with display scaling (SDL hint `SDL_WINDOWS_DPI_AWARENESS`). `dpiaware=0` leaves it to Windows.
+- Use them to find the cause of a slow frame on one PC: change one value, start the game, compare.
+
 ## Master Server IP
 
 The options menu has a text field **Master Server IP**. `config.txt` saves it as `masterserverip=`.

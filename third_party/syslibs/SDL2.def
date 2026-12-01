@@ -6,6 +6,7 @@ EXPORTS
     SDL_GL_GetDrawableSize
     SDL_SetWindowDisplayMode
     SDL_GetDesktopDisplayMode
+    SDL_SetHint
     SDL_SetWindowBordered
     SDL_SetWindowPosition
     SDL_GetClipboardText

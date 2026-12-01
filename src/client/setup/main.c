@@ -145,6 +145,9 @@ int __cdecl client_main(void)
     cl_data_steam_active = 0;
     if (sr_data_config.joystick != 0)
         systems |= SDL_INIT_JOYSTICK;
+#ifdef SR_CLIENT_NATIVE
+    cl_window_before_init();
+#endif
     SDL_Init(systems);
     SDL_ShowCursor(0);
     listvideomodes();
