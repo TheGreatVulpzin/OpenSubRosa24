@@ -628,6 +628,7 @@ static DWORD WINAPI smoke_worker(void *unused)
     if (!push_event || !drawable_size || !window_id) { fail("SDL2 test exports"); return 0; }
     ok = wait_screen(main_screen, INPUT_FRAMES, 0, START_MS, "startup menu");
     if (ok) {
+        window_state("at start");
         if (!strcmp(scenario, "play")) ok = play();
         else if (!strcmp(scenario, "crash")) ok = crash();
         else if (!strcmp(scenario, "menus")) ok = menus();

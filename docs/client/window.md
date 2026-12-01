@@ -33,6 +33,10 @@ When the driver has no `glBlitFramebuffer`, the game draws at the size of the wi
 - `scale=1` (default): the stretch above. `scale=0`: the old way. Fullscreen changes the monitor to the chosen resolution, and the Borderless Window draws at the size of the desktop.
 - `dpiaware=1` (default): the game asks Windows for real pixels on a desktop with display scaling (SDL hint `SDL_WINDOWS_DPI_AWARENESS`). `dpiaware=0` leaves it to Windows.
 - Use them to find the cause of a slow frame on one PC: change one value, start the game, compare.
+- `vsync=1`: the swap interval of the window (the default 0 is vsync off).
+- `inset=1`: the Borderless Window is a window with no border and no SDL full screen, one pixel lower than the desktop. The driver then does not treat it as a full screen.
+- `layered=1`: the window gets the layered style (full opacity) before the OpenGL context exists.
+- The last three are tests for a PC where the capture of the game window shows an old frame (Snipping Tool, OBS, Parsec). The cause is the present path of the driver (NVIDIA: Vulkan/OpenGL present method). They are off by default and not proven to help.
 
 ## Master Server IP
 

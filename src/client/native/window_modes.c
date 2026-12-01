@@ -19,6 +19,8 @@
 #include "sr_runtime.h"
 #include "system_libs.h"
 
+#include <string.h>
+
 #undef SDL_GL_SwapWindow
 
 #define SDL_FLAG_FULLSCREEN 0x1u
@@ -57,6 +59,25 @@ void __cdecl SDL_SetWindowBordered(void *window, int bordered);
 void __cdecl SDL_SetWindowPosition(void *window, int x, int y);
 void __cdecl SDL_GL_SwapWindow(void *window);
 int __cdecl SDL_SetHint(const char *name, const char *value);
+int __cdecl SDL_GetWindowWMInfo(void *window, void *info);
+
+/* The window style calls of the system (the layered test). */
+long __stdcall GetWindowLongA(void *window, int index);
+long __stdcall SetWindowLongA(void *window, int index, long value);
+int __stdcall SetLayeredWindowAttributes(void *window, unsigned key, unsigned char alpha, unsigned flags);
+
+#define SDL_FLAG_BORDERLESS 0x10u
+#define GWL_EXSTYLE_INDEX (-20)
+#define WS_EX_LAYERED_STYLE 0x80000L
+#define LWA_ALPHA_FLAG 2u
+
+/* The part of SDL_SysWMinfo that holds the window handle on Windows (the version, the kind, the handle). */
+typedef struct WindowInfo {
+    uint8_t major, minor, patch;
+    int subsystem;
+    void *handle;
+    uint8_t rest[248];
+} WindowInfo;
 
 /* OpenGL 1.1 calls that system_libs.h does not list, and the loader of the extension functions. */
 void __stdcall glGetIntegerv(unsigned name, int *values);
@@ -84,6 +105,8 @@ static struct {
 int cl_window_borderless;
 int cl_window_scale = 1;
 int cl_window_dpi_aware = 1;
+int cl_window_inset;
+int cl_window_layered;
 static int actual_mode;
 /* The size of the window in pixels, the place of the picture in it and the size of the picture. */
 static int output_width, output_height, dest_x, dest_y, dest_width, dest_height;
@@ -109,9 +132,17 @@ int cl_window_mode_actual(void)
     return actual_mode;
 }
 
+/* The Borderless Window as a plain window with no border, one pixel lower than the desktop. */
+static int inset_borderless(int mode)
+{
+    return mode == WINDOW_MODE_BORDERLESS && cl_window_inset != 0;
+}
+
 uint32_t cl_window_create_flags(void)
 {
     actual_mode = cl_window_mode_from_settings();
+    if (inset_borderless(actual_mode))
+        return SDL_FLAG_OPENGL | SDL_FLAG_BORDERLESS;
     if (actual_mode == WINDOW_MODE_BORDERLESS)
         return SDL_FLAG_OPENGL | SDL_FLAG_FULLSCREEN_DESKTOP;
     return SDL_FLAG_OPENGL | (actual_mode == WINDOW_MODE_FULLSCREEN ? SDL_FLAG_FULLSCREEN : 0u);
@@ -137,6 +168,8 @@ void cl_window_create_size(int *width, int *height)
     mode = cl_window_mode_from_settings();
     if (mode == WINDOW_MODE_BORDERLESS || (mode == WINDOW_MODE_FULLSCREEN && cl_window_scale != 0))
         desktop_size(width, height);
+    if (inset_borderless(mode))
+        *height -= 1;
 }
 
 static int usable_function(void *function)
@@ -253,7 +286,13 @@ void cl_window_apply(int mode, int width, int height)
 
     sr_data_config.fullscreen = mode != WINDOW_MODE_WINDOW;
     cl_window_borderless = mode == WINDOW_MODE_BORDERLESS;
-    if (mode == WINDOW_MODE_BORDERLESS) {
+    if (inset_borderless(mode)) {
+        desktop_size(&request.width, &request.height);
+        SDL_SetWindowFullscreen(window, 0);
+        SDL_SetWindowBordered(window, 0);
+        SDL_SetWindowSize(window, request.width, request.height - 1);
+        SDL_SetWindowPosition(window, 0, 0);
+    } else if (mode == WINDOW_MODE_BORDERLESS) {
         SDL_SetWindowFullscreen(window, SDL_FLAG_FULLSCREEN_DESKTOP);
     } else if (mode == WINDOW_MODE_FULLSCREEN) {
         if (cl_window_scale != 0)
@@ -271,6 +310,28 @@ void cl_window_apply(int mode, int width, int height)
     actual_mode = mode;
     cl_window_read_size();
     reactivategame();
+}
+
+/* The layered style, full opacity, before the context: a test for a driver that presents the window by itself. */
+void cl_window_before_context(void)
+{
+    WindowInfo info;
+
+    if (cl_window_layered == 0)
+        return;
+    memset(&info, 0, sizeof info);
+    info.major = 2;
+    if (!SDL_GetWindowWMInfo(cl_data_audio_window, &info) || info.handle == NULL)
+        return;
+    SetWindowLongA(info.handle, GWL_EXSTYLE_INDEX, GetWindowLongA(info.handle, GWL_EXSTYLE_INDEX) | WS_EX_LAYERED_STYLE);
+    SetLayeredWindowAttributes(info.handle, 0, 255, LWA_ALPHA_FLAG);
+}
+
+/* The Borderless Window of the inset test starts in the corner of the desktop. */
+void cl_window_after_create(void)
+{
+    if (inset_borderless(actual_mode))
+        SDL_SetWindowPosition(cl_data_audio_window, 0, 0);
 }
 
 /* Stretch the frame in the lower left corner of the back buffer to the window. The frame goes to a

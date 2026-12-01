@@ -16,6 +16,15 @@ extern int cl_window_scale;
 /* The key "dpiaware" of config.txt: 1 (the default) asks Windows to give the game real pixels on a
  * desktop with display scaling (125 percent and more). 0 leaves it to Windows, as the old SDL did. */
 extern int cl_window_dpi_aware;
+/* The keys "inset" and "layered" of config.txt (tests for a window that Windows captures as a stale frame).
+ * inset=1: the Borderless Window is a window with no border and no SDL full screen, one pixel lower than the
+ * desktop, so the driver does not treat it as a full screen. layered=1: the window gets the layered style
+ * (full opacity) before the OpenGL context exists. The key "vsync" sets the swap interval of the window. */
+extern int cl_window_inset;
+extern int cl_window_layered;
+/* Call it between SDL_CreateWindow and SDL_GL_CreateContext, and after the context. */
+void cl_window_before_context(void);
+void cl_window_after_create(void);
 /* Call it before SDL_Init: it sets the SDL hints that the settings ask for. */
 void cl_window_before_init(void);
 

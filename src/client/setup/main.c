@@ -110,7 +110,13 @@ static void main_window(void)
                                                     cl_data_render_height,
                                                     fullscreen ? SDL_WINDOW_FULLSCREEN_OPENGL : SDL_WINDOW_OPENGL);
 #endif
+#ifdef SR_CLIENT_NATIVE
+    cl_window_before_context();
+#endif
     cl_data_gl_context = SDL_GL_CreateContext(cl_data_audio_window);
+#ifdef SR_CLIENT_NATIVE
+    cl_window_after_create();
+#endif
 #ifdef SR_CLIENT_NATIVE
     /* The window may have another size than the one of the settings: a full screen window has the size of the desktop. */
     cl_window_read_size();
