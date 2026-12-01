@@ -33,6 +33,18 @@ The development PC has a Radmin VPN adapter. The values below come from the syst
 | Famatech Radmin VPN Ethernet Adapter | 26.156.107.164 | 255.0.0.0 | 26.255.255.255 |
 | Realtek PCIe GbE Family Controller | 192.168.4.2 | 255.255.255.0 | 192.168.4.255 |
 
+A native server ran on the same PC, and a query of the game (type 0) went to each address from the matching adapter. The result:
+
+| From | To | What it is | Answer |
+| --- | --- | --- | --- |
+| 192.168.4.2 | 192.168.4.255 | real broadcast address (Ethernet) | pong |
+| 192.168.4.2 | 255.255.255.255 | limited broadcast | pong |
+| 26.156.107.164 | 26.255.255.255 | real broadcast address (Radmin) | pong |
+| 26.156.107.164 | 255.255.255.255 | limited broadcast | pong |
+| 26.156.107.164 | 26.156.107.255 | target of the old scan (last byte 255) | no answer |
+
+The old target gets no answer, and the real broadcast address does. This is a local test: it proves the address math and that Windows delivers the packet to a server on the same PC. It does not prove that Radmin VPN sends the packet to the other members. The script `tools/net/lan_probe.ps1` tests that between two computers.
+
 `gethostbyname` gives three addresses on this PC: the Radmin address, the Ethernet address and a link-local address (`169.254.x.x`). The old scan turns them into `26.156.107.255`, `192.168.4.255` and `169.254.83.255`. Only the second one is a broadcast address. The first one is an ordinary host address inside the Radmin network, so a ping to it does not reach the other members. This confirms problem 1 on a real machine.
 
 ## Design
@@ -90,7 +102,7 @@ What nobody confirms: no source says whether Radmin VPN forwards UDP broadcast o
 2. **Broadcast permission.** Done on 2026-12-01 (see problem 4). A normal socket sends to a directed broadcast address with no flag and needs `SO_BROADCAST` for `255.255.255.255`.
 3. **Local round.** The native server and the native client on one PC. The client finds the server by the loopback broadcast and by the multicast group.
 4. **Flood.** The scenario `joinflood` (`src/standalone/client_smoke_join.inc`) sends 1600 pongs, each from another port, to the open server list. The list stops at 1024, and the guard build reports no write past the array. Announcements get the same test when part B exists.
-5. **Two computers on Radmin VPN.** A server on one computer and a client on the other. Record: does the broadcast scan find the server, does the multicast announcement find it, and does the manual list find it.
+5. **Two computers on Radmin VPN.** First step: run `tools/net/lan_probe.ps1` on both computers at the same time (`powershell -ExecutionPolicy Bypass -File lan_probe.ps1 -Seconds 30`). It sends a small beacon by the broadcast of each adapter, by `255.255.255.255` and by a multicast group, and it lists what came from the other computer and from which address. This answers the open question of this document. Second step, when the game code exists: a server on one computer and a client on the other. Record: does the broadcast scan find the server, does the multicast announcement find it, and does the manual list find it.
 6. **A network with no broadcast.** The manual list alone finds the server.
 
 The smoke driver (`docs/client/smoke.md`) gets a scenario for the local round when the code exists.
