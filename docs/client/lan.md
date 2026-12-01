@@ -98,7 +98,19 @@ What the sources confirm:
 - Radmin VPN uses the range `26.0.0.0/8` ([Radmin VPN help](https://radmin-vpn.sourceforge.io/help)).
 - Hamachi tunnels broadcast and multicast ([Wikipedia](https://www.wikipedia.org/wiki/LogMeIn_Hamachi)). Tailscale does not carry them.
 
-What nobody confirms: no source says whether Radmin VPN forwards UDP broadcast or multicast to the other members. A guide of a game booster says that Radmin does not guarantee LAN discovery in every game ([GearUP](https://www.gearupbooster.com/en/blog/lan-game-tools.html)). So the plan does not assume it. The two-computer test below decides, and the manual list stays as the fallback.
+What no source confirms: whether Radmin VPN forwards UDP broadcast or multicast to the other members. A guide of a game booster says that Radmin does not guarantee LAN discovery in every game ([GearUP](https://www.gearupbooster.com/en/blog/lan-game-tools.html)). So the plan did not assume it.
+
+### Two-computer test of 2026-12-01 (release `v0.3.1-rc1`)
+
+A server ran on the development PC (Radmin address `26.156.107.164`, Ethernet `192.168.4.2`). A second computer on another local network (`192.168.0.x`) and on the same Radmin network ran the client of the release and opened the server list. It typed no address. Its `lan_scan.log` shows:
+
+| Event | Value |
+| --- | --- |
+| Adapters | one Radmin adapter with mask `255.0.0.0`, one Ethernet adapter with mask `255.255.255.0` |
+| Pings | `26.255.255.255` (from the Radmin adapter) and `192.168.0.255` (from the Ethernet adapter) |
+| Answer | from `26.156.107.164:27584`, with the server name, 0 of 16 players, ping 62 ms |
+
+The two computers share no local network, so the answer came through Radmin. **Radmin VPN forwards a directed broadcast to the other members.** The scan of part A finds a server there with no address typed. The test did not join the server, and it did not test multicast.
 
 ## Tests
 
@@ -129,5 +141,5 @@ SubVulpes takes this work from this repository. Part B has a server half in the 
 1. The multicast group address and the port.
 2. What the Broadcast toggle of the host screen does today.
 3. (Answered) Windows needs `SO_BROADCAST` only for `255.255.255.255`.
-4. Whether Radmin VPN forwards broadcast and multicast.
+4. (Answered for broadcast) Radmin VPN forwards a directed broadcast. Multicast is not tested, so part B stays optional.
 5. Whether the announcement should also go out by IPv6. The game has IPv4 addresses only, so the plan says no.
