@@ -4,5 +4,7 @@
 
 void __cdecl loadwav(int sound, const char *path, float reference);
 void __cdecl createwav(int sound, float reference);
+int wav_accepts(int frequency, unsigned format, unsigned channels, unsigned length);
+int wav_format(unsigned format);
 
 #endif /* CL_AUDIO_WAV_H */

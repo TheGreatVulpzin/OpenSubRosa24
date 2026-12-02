@@ -3,6 +3,7 @@ EXPORTS
     SDL_CreateWindow
     SDL_Delay
     SDL_FreeWAV
+    SDL_RWFromMem
     SDL_GL_GetDrawableSize
     SDL_SetWindowDisplayMode
     SDL_GetDesktopDisplayMode

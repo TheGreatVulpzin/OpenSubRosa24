@@ -6,6 +6,7 @@
 
 #include "area.h"
 #include "block_mesh.h"
+#include "files.h"
 #include "logic.h"
 #include "sr_math.h"
 #include "sr_os.h"
@@ -30,6 +31,25 @@ static int cell_index(int floor, int row, int column)
     return (floor * 64 + row) * 64 + column;
 }
 
+/* A block word is zero, the floor slab, or a block of the list of the file: bit 31 set, bits 29 and
+ * 30 clear, two rotation bits at 24, and a list number below the list size. */
+static int block_word_ok(uint32_t word, int num_blocks, uint32_t extra)
+{
+    if (word == 0 || word == extra)
+        return 1;
+    return (word & 0xfcfffc00u) == 0x80000000u && (int)(word & 0x3ff) < num_blocks;
+}
+
+/* Say if the values of a cell are safe. Other code uses them as list numbers and shift counts. */
+static int cell_ok(const BuildingCell *cell, int num_blocks)
+{
+    return block_word_ok(cell->outer, num_blocks, 0x40000000u) &&
+           block_word_ok(cell->inner, num_blocks, 0xffffu) &&
+           (unsigned)cell->interior_bit18 < 16 && (unsigned)cell->wall_row < 16 &&
+           (unsigned)cell->wall_col < 16 && (unsigned)cell->interior_bit16 < 2 &&
+           (unsigned)cell->guard_dir < 5;
+}
+
 void building_load(const char *name, int header_only)
 {
     Building *b = &g_building;
@@ -41,7 +61,7 @@ void building_load(const char *name, int header_only)
     b->size_z = 24;
     b->floors = 4;
     memset(b->cells, 0, sizeof b->cells);
-    if (strnlen(name, 64) == 64 || strpbrk(name, "/\\") || strstr(name, ".."))
+    if (!sr_name_ok(name))
         goto missing;
     length = snprintf(path, sizeof path, "data/building/%s.sbb", name);
     if (length < 0 || length >= sizeof path)
@@ -60,6 +80,7 @@ void building_load(const char *name, int header_only)
             game_fread(&floors, 4, 1, sr_parser_file) != 1 ||
             (unsigned)size_x > 63 || (unsigned)size_z > 63 || (unsigned)floors > 63)
             goto reject;
+        file_name[63] = 0;
         if (header_only != 0) {
             memcpy(b->name, file_name, sizeof b->name);
             b->size_x = size_x;
@@ -78,6 +99,11 @@ void building_load(const char *name, int header_only)
         for (i = 0; i < num_blocks; i++)
             if (game_fread(blocks + i * 64, 1, 64, sr_parser_file) != 64)
                 goto reject;
+        /* A name that fills all 64 bytes would run on into the next one. */
+        for (i = 0; i < num_materials; i++)
+            materials[i * 64 + 63] = 0;
+        for (i = 0; i < num_blocks; i++)
+            blocks[i * 64 + 63] = 0;
         memcpy(b->name, file_name, sizeof b->name);
         b->size_x = size_x;
         b->size_z = size_z;
@@ -109,6 +135,16 @@ void building_load(const char *name, int header_only)
                     if (version > 9) {
                         game_fread(&cell->guard_dir, 4, 1, sr_parser_file);
                         game_fread(&cell->prize, 4, 1, sr_parser_file);
+                    }
+                    if (!cell_ok(cell, num_blocks)) {
+                        /* Use the default empty building. */
+                        memset(b->cells, 0, sizeof b->cells);
+                        b->size_x = 24;
+                        b->size_z = 24;
+                        b->floors = 4;
+                        b->num_materials = 0;
+                        b->num_blocks = 0;
+                        goto reject;
                     }
                 }
             }
@@ -147,7 +183,7 @@ void building_save(const char *name)
     Building *b = &g_building;
     char path[64];
     int version = 10, f, r, c, i, k, length;
-    if (strnlen(name, 64) == 64 || strpbrk(name, "/\\") || strstr(name, ".."))
+    if (!sr_name_ok(name))
         return;
     length = snprintf(path, sizeof path, "data/building/%s.sbb", name);
     if (length < 0 || length >= sizeof path)

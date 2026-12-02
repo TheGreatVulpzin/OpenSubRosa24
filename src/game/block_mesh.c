@@ -1,6 +1,7 @@
 /* Block files and temporary mesh builders. */
 #include "block_mesh.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -26,6 +27,9 @@
 #define g_cubetangent sr_data_cubetangent
 #define g_cubequad ((const int (*)[4])sr_data_cubequad)
 
+/* Limits of a block file: the size in cells, the steps of a surface, and the texture slots. */
+enum { BLOCK_MAX_SIZE = 16, BLOCK_MAX_STEPS = 64, BLOCK_SLOTS = 16 };
+
 typedef size_t(__cdecl *block_io_fn)(void *, size_t, size_t, void *);
 #define game_fread (*((block_io_fn *)&sr_data_file_read))
 #define game_fwrite (*((block_io_fn *)&sr_data_file_write))
@@ -39,7 +43,7 @@ void loadblock(const char *name)
     char path[64];
     BlockTemp *block = &pending;
     int version, i, k, length;
-    if (strnlen(name, 64) == 64 || strpbrk(name, "/\\") || strstr(name, ".."))
+    if (!sr_name_ok(name))
         return;
     length = snprintf(path, sizeof path, "data/block/%s.sbl", name);
     if (length < 0 || length >= sizeof path)
@@ -64,7 +68,9 @@ void loadblock(const char *name)
     READ_BLOCK(&block->wall_z0, 4, 1);
     READ_BLOCK(&block->wall_x1, 4, 1);
     READ_BLOCK(&block->num_surfaces, 4, 1);
-    if ((unsigned)block->num_surfaces > 1024)
+    /* The block must fit the cell grid, and the number of surfaces must fit the list. */
+    if ((unsigned)(block->size_x - 1) >= BLOCK_MAX_SIZE || (unsigned)(block->size_y - 1) >= BLOCK_MAX_SIZE ||
+        (unsigned)(block->size_z - 1) >= BLOCK_MAX_SIZE || (unsigned)block->num_surfaces > 1024)
         goto reject;
     for (i = 0; i < block->num_surfaces; i++) {
         BlockSurface *surface = &block->surfaces[i];
@@ -74,9 +80,18 @@ void loadblock(const char *name)
         READ_BLOCK(&surface->nv, 4, 1);
         READ_BLOCK(&surface->slot, 4, 1);
         READ_BLOCK(&surface->auto_side, 4, 1);
+        /* The degrees are 1 to 3, the steps are 1 to 64, and the slot is a texture slot. */
+        if ((unsigned)(surface->tu - 1) >= 3 || (unsigned)(surface->tv - 1) >= 3 ||
+            (unsigned)(surface->nu - 1) >= BLOCK_MAX_STEPS || (unsigned)(surface->nv - 1) >= BLOCK_MAX_STEPS ||
+            (unsigned)surface->slot >= BLOCK_SLOTS)
+            goto reject;
         for (k = 0; k < 16; k++) {
             float point[5];
+            int n;
             READ_BLOCK(point, 4, 5);
+            for (n = 0; n < 5; n++)
+                if (!isfinite(point[n]))
+                    goto reject;
             memcpy(&surface->ctrl[k], point, sizeof surface->ctrl[k]);
             memcpy(surface->uv[k], point + 3, sizeof surface->uv[k]);
         }
@@ -88,9 +103,16 @@ void loadblock(const char *name)
             goto reject;
         for (i = 0; i < block->num_boxes; i++) {
             BlockBox *box = &block->boxes[i];
+            int n;
             READ_BLOCK(box->verts, 4, 24);
             READ_BLOCK(box->slots, 4, 6);
             READ_BLOCK(&box->faces, 4, 1);
+            for (n = 0; n < 24; n++)
+                if (!isfinite(((const float *)box->verts)[n]))
+                    goto reject;
+            for (n = 0; n < 6; n++)
+                if ((unsigned)box->slots[n] >= BLOCK_SLOTS)
+                    goto reject;
         }
     }
     /* Keep fields that the file does not contain. */
@@ -183,6 +205,24 @@ void leveleditor_load(void)
         buildings = position;
         if ((size_t)num_buildings * building_stride != size - position)
             goto close;
+        /* A street joins two intersections of the list, and a name ends inside its field. */
+        for (i = 0; i < num_streets; i++) {
+            LevelStreet street;
+
+            memcpy(&street, pending + streets + (size_t)i * sizeof street, sizeof street);
+            if ((unsigned)street.a >= (unsigned)num_intersections || (unsigned)street.b >= (unsigned)num_intersections ||
+                memchr(street.name, 0, sizeof street.name) == NULL)
+                goto close;
+        }
+        /* A building turns 0 to 3 times, and the turn count drives a loop of the level builder. */
+        for (i = 0; i < num_buildings; i++) {
+            LevelBuilding building;
+
+            memset(&building, 0, sizeof building);
+            memcpy(&building, pending + buildings + (size_t)i * building_stride, building_stride);
+            if ((unsigned)building.turns > 3 || memchr(building.name, 0, sizeof building.name) == NULL)
+                goto close;
+        }
         g_level_editor.num_intersections = num_intersections;
         memcpy(g_level_editor.intersections, pending + intersections,
                num_intersections * sizeof(LevelIntersection));
@@ -671,6 +711,10 @@ void area_createinteriorblocks(void)
                 int base, q;
                 if (!(box->faces & (1u << face)))
                     continue;
+                /* A mesh that is full takes no more faces. */
+                if (g_tempmesh.num_verts + 4 > (int)(sizeof g_tempmesh.verts / sizeof g_tempmesh.verts[0]) ||
+                    g_tempmesh.num_quads + 1 > (int)(sizeof g_tempmesh.quads / sizeof g_tempmesh.quads[0]))
+                    break;
                 generatetrinormal(&n, &box->verts[g_cubequad[face][0]],
                                  &box->verts[g_cubequad[face][1]], &box->verts[g_cubequad[face][2]]);
                 base = g_tempmesh.num_verts;

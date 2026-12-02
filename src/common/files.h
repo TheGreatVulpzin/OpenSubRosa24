@@ -6,6 +6,10 @@
  * pattern, sorted by name. */
 void listfiles(const char *pattern, int list, int dirs);
 
+/* Say if a name is safe in a file path of the data folder (letters, digits, underscore, minus,
+ * dot and space; no device names). */
+int sr_name_ok(const char *name);
+
 /* Cuts each name of the list at its first dot. */
 void removeflieextentions(int list);
 

@@ -107,11 +107,14 @@ unsigned stbi_get32le(ImageReader *reader)
     return low + (stbi_get16le(reader) << 16);
 }
 
-/* Move the cursor by count bytes. The memory cursor has no bounds check. */
+/* Move the cursor by count bytes. The memory cursor stops at the end of the buffer, and a count
+ * that is below zero or past the end puts it there. */
 void stbi_skip(ImageReader *reader, int count)
 {
     if (reader->file == NULL) {
-        reader->cursor += count;
+        size_t left = reader->cursor < reader->end ? (size_t)(reader->end - reader->cursor) : 0;
+
+        reader->cursor = (count < 0 || (size_t)count > left) ? reader->end : reader->cursor + count;
         return;
     }
     os_fseek(reader->file, count, SEEK_CUR);
@@ -124,8 +127,14 @@ void stbi_getn(ImageReader *reader, void *data, size_t count)
         image_read(data, count, reader->file);
         return;
     }
-    memcpy(data, reader->cursor, count);
-    reader->cursor += count;
+    {
+        size_t left = reader->cursor < reader->end ? (size_t)(reader->end - reader->cursor) : 0;
+        size_t copy = count < left ? count : left;
+
+        memcpy(data, reader->cursor, copy);
+        memset((uint8_t *)data + copy, 0, count - copy);
+        reader->cursor += copy;
+    }
 }
 
 /* Read a byte array from a file. Return the number of bytes read. */
