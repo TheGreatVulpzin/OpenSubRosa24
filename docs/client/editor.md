@@ -2,7 +2,7 @@
 
 Files: `src/client/editor/building.c`, `building_loop.c`, `menus.c`. Header: `building.h`, `building_loop.h`, `menus.h`.
 
-The client opens the building editor only when the debug flag `debugit` is on. The client never sets the flag. For a test, set it with `subvulpes.ini` `[client] debugit=1` (the wsock32 proxy) or `SR_DEBUGIT=1` (the standalone client). Then the main menu shows **Editor**. It opens `buildingedit_menu` to choose a building, and F1 in the game opens `building_editorloop`.
+The client opens the building editor only when the debug flag `debugit` is on. The normal executable has no way to turn the flag on: it does not read `SR_DEBUGIT`. The debug executable (`overrosa_client_debug.exe`, target `subvulpes-client-native-debug`) turns the flag on at the start and cannot join a server (the connect screen does nothing), so it can start the game and the demo only. The smoke build reads `SR_DEBUGIT=1`. In each case the main menu shows **Editor**. It opens `buildingedit_menu` to choose a building, and F1 in the game opens `building_editorloop`.
 
 Before the first frame, the level builder makes the window texture and allocates the sector vertex buffer. It then submits the sector meshes and makes the track model. The building mode runs this final setup before it returns.
 

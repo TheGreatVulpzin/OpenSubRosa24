@@ -107,6 +107,18 @@ target_link_options(subvulpes-client-native-smoke PRIVATE /LARGEADDRESSAWARE /MA
 set_target_properties(subvulpes-client-native-smoke PROPERTIES OUTPUT_NAME opensubrosa_client_native_smoke)
 set_property(TARGET subvulpes-client-native-smoke PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
+# The debug executable: the editors and the model viewer are on, and it cannot join a server.
+# The normal executable has no debug switch.
+add_executable(subvulpes-client-native-debug EXCLUDE_FROM_ALL src/standalone/client_native_main.c
+    src/platform/x87_math_client.c third_party/glee/GLee.c $<TARGET_OBJECTS:client_native>)
+target_include_directories(subvulpes-client-native-debug PRIVATE src/include src/platform src/client src/client/native third_party/glee)
+target_compile_options(subvulpes-client-native-debug PRIVATE /arch:IA32 /W3 /utf-8)
+target_compile_definitions(subvulpes-client-native-debug PRIVATE _CRT_SECURE_NO_WARNINGS SR_CLIENT_NATIVE SR_DEBUG_BUILD)
+target_link_libraries(subvulpes-client-native-debug PRIVATE opengl32 user32 gdi32 ws2_32 iphlpapi shell32 ${CL_SYSLIBS})
+target_link_options(subvulpes-client-native-debug PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
+set_target_properties(subvulpes-client-native-debug PROPERTIES OUTPUT_NAME opensubrosa_client_debug)
+set_property(TARGET subvulpes-client-native-debug PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # The native client with a guard after each datum (SR_STORAGE_GUARDS). A write past the end of a datum
 # prints its name and where the main thread is. The smoke variant drives the same scenarios.
 # The guard data comes from build/guards. Make it first with: python -I instrumentation/client/gen_guards.py

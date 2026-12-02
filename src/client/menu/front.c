@@ -32,6 +32,7 @@
 #include "render/programs.h"
 #include "render/view.h"
 #include "setup/accounts.h"
+#include "setup/build_mode.h"
 #include "sr_os.h"
 #include "sr_runtime.h"
 #include "../../common/random.h"
@@ -146,6 +147,9 @@ void __cdecl connectmenu(void)
     int connected = 0;
     uint32_t last;
 
+    /* A build that cannot join a server sends nothing. */
+    if (client_join_blocked())
+        return;
     resetmenuitems();
     last = SDL_GetTicks();
     while (cl_data_menu_items[0].pressed == 0 && cl_data_audio_menu_back == 0 && !connected) {

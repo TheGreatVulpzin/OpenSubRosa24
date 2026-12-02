@@ -22,6 +22,9 @@
 void cl_storage_init(void);
 #endif
 int __cdecl client_main(void);
+#ifdef SR_DEBUG_BUILD
+void client_block_join(void);
+#endif
 
 HANDLE g_main_thread;
 
@@ -130,9 +133,15 @@ int main(void)
     cl_storage_init();
 #endif
     x87_init();
-    /* SR_DEBUGIT=1 shows the editors in the main menu. */
+#if defined(SR_DEBUG_BUILD)
+    /* The debug build always shows the editors in the main menu, and it cannot join a server. */
+    sr_data_debugit = 1;
+    client_block_join();
+#elif defined(SR_SMOKE)
+    /* The smoke test turns the editors on with SR_DEBUGIT=1. The normal build has no such switch. */
     if (getenv("SR_DEBUGIT") && atoi(getenv("SR_DEBUGIT")) != 0)
         sr_data_debugit = 1;
+#endif
     /* The smoke driver clears SR_SAMPLE, so SR_NATIVE_SAMPLE does the same for a smoke run. */
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main_thread, 0, FALSE,
                     DUPLICATE_SAME_ACCESS);

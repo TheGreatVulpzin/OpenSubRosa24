@@ -116,7 +116,7 @@ original executable fills past its end into idle data. Give the real size, or ad
 - `tools/re/map_address.py <exe>.map <file>` turns the `SAMPLE` and `CRASH` addresses of a log into function names.
   Put each `SAMPLE` line on its own line first.
 - `SR_SMOKE_HIDDEN=1` hides the window. `SR_NATIVE_SAMPLE=1` prints the main thread once a second in a smoke run.
-- `SR_DEBUGIT=1` shows the editors in the main menu. The smoke driver sets it.
+- `SR_DEBUGIT=1` shows the editors in the main menu. Only the smoke build reads it, and the smoke driver sets it. The normal executable ignores it.
 
 Compare the native executable with the first one on the same scenarios:
 
