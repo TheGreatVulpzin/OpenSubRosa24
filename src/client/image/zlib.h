@@ -4,6 +4,8 @@
 
 #include "sr_image_types.h"
 
+/* Set the most output that a stream may make. Zero means no limit. */
+void zlib_set_output_limit(size_t limit);
 int bitreverse16(uint32_t value);
 int stbi_bit_reverse(int value, int bits);
 int zbuild_huffman(ZlibHuffman *table, const uint8_t *sizes, int count);

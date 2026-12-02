@@ -10,7 +10,8 @@
 
 enum { ZLIB_FAST_BITS = 9, ZLIB_FAST_SIZE = 1 << ZLIB_FAST_BITS,
        ZLIB_CODE_BITS = 15, ZLIB_LENGTH_CODES = 288, ZLIB_DISTANCE_CODES = 32,
-       ZLIB_END_BLOCK = 256, ZLIB_FIRST_LENGTH = 257, ZLIB_PARTIAL_SIZE = 65536 };
+       ZLIB_END_BLOCK = 256, ZLIB_FIRST_LENGTH = 257, ZLIB_PARTIAL_SIZE = 65536,
+       ZLIB_LAST_LENGTH_SYMBOL = 29, ZLIB_LAST_DISTANCE_SYMBOL = 30, ZLIB_GROW_LIMIT = 1 << 30 };
 
 enum {
     ZLIB_ASSERT_CODE_COUNT = 0x11152c,
@@ -41,6 +42,15 @@ enum {
     ZLIB_ERROR_METHOD = 0x111bec
 };
 
+/* The most output that a stream may make, in bytes. Zero means no limit (the files of the game).
+ * A caller that decodes a file from outside sets it from the size that the header allows. */
+static size_t zlib_output_limit;
+
+void zlib_set_output_limit(size_t limit)
+{
+    zlib_output_limit = limit;
+}
+
 /* Reverse the low sixteen bits. */
 int bitreverse16(uint32_t value)
 {
@@ -57,11 +67,15 @@ int zbuild_huffman(ZlibHuffman *table, const uint8_t *sizes, int count)
     int next[ZLIB_CODE_BITS + 2];
     int code = 0, total = 0, length, symbol, slot, fast;
     memset(table->fast, 0xff, sizeof table->fast);
-    for (symbol = 0; symbol < count; symbol++)
+    for (symbol = 0; symbol < count; symbol++) {
+        if (sizes[symbol] > ZLIB_CODE_BITS)
+            return image_fail(ZLIB_ERROR_CODE_LENGTHS);
         frequency[sizes[symbol]]++;
+    }
     frequency[0] = 0;
     for (length = 1; length <= ZLIB_CODE_BITS; length++)
-        image_check(frequency[length] <= (1 << length), ZLIB_ASSERT_CODE_COUNT, ZLIB_CODE_SOURCE, 0x786);
+        if (frequency[length] > (1 << length))
+            return image_fail(ZLIB_ERROR_CODE_LENGTHS);
     for (length = 1; length <= ZLIB_CODE_BITS; length++) {
         next[length] = code;
         table->first_code[length] = (uint16_t)code;
@@ -135,7 +149,8 @@ int zhuffman_decode(ZlibBuffer *buffer, const ZlibHuffman *table)
         if (length == 16)
             return -1;
         slot = (reversed >> (16 - length)) - table->first_code[length] + table->first_symbol[length];
-        image_check(table->size[slot] == length, ZLIB_ASSERT_CODE_SIZE, ZLIB_DECODE_SOURCE, 0x7e9);
+        if (table->size[slot] != length)
+            return -1;
     }
     buffer->bits >>= length;
     buffer->num_bits -= length;
@@ -150,8 +165,15 @@ int expand(ZlibBuffer *buffer, int count)
     uint8_t *data;
     if (!buffer->expandable)
         return image_fail(ZLIB_ERROR_OUTPUT_LIMIT);
-    while ((int)size < used + count)
+    if (count < 0 || (zlib_output_limit && (size_t)used + (size_t)count > zlib_output_limit))
+        return image_fail(ZLIB_ERROR_OUTPUT_LIMIT);
+    if (size == 0)
+        size = 1;
+    while (size < (size_t)used + (size_t)count) {
+        if (size > ZLIB_GROW_LIMIT)
+            return image_fail(ZLIB_ERROR_OUTPUT_LIMIT);
         size *= 2;
+    }
     data = image_realloc(buffer->start, size);
     if (!data)
         return image_fail(ZLIB_ERROR_MEMORY);
@@ -187,11 +209,13 @@ int parse_huffman_block(ZlibBuffer *buffer)
         if (symbol == ZLIB_END_BLOCK)
             return 1;
         symbol -= ZLIB_FIRST_LENGTH;
+        if (symbol >= ZLIB_LAST_LENGTH_SYMBOL)
+            return image_fail(ZLIB_ERROR_LITERAL);
         count = length_base[symbol];
         if (length_bits[symbol])
             count += zreceive(buffer, length_bits[symbol]);
         symbol = zhuffman_decode(buffer, &buffer->distance);
-        if (symbol < 0)
+        if (symbol < 0 || symbol >= ZLIB_LAST_DISTANCE_SYMBOL)
             return image_fail(ZLIB_ERROR_DISTANCE_CODE);
         distance = distance_base[symbol];
         if (distance_bits[symbol])
@@ -224,16 +248,19 @@ int compute_huffman_codes(ZlibBuffer *buffer)
     index = 0;
     while (index < lengths + distances) {
         symbol = zhuffman_decode(buffer, &code);
-        image_check(symbol >= 0 && symbol < 19, ZLIB_ASSERT_CODE_RANGE, ZLIB_DYNAMIC_SOURCE, 0x840);
+        if (symbol < 0 || symbol >= 19)
+            return image_fail(ZLIB_ERROR_CODE_LENGTHS);
         if (symbol < 16) {
             sizes[index++] = (uint8_t)symbol;
             continue;
         }
+        if (symbol == 16 && index == 0)
+            return image_fail(ZLIB_ERROR_REPEAT);
         value = symbol == 16 ? sizes[index - 1] : 0;
-        if (symbol != 16 && symbol != 17)
-            image_check(symbol == 18, ZLIB_ASSERT_REPEAT, ZLIB_REPEAT_SOURCE, 0x84c);
         repeat = symbol == 16 ? zreceive(buffer, 2) + 3 :
                  symbol == 17 ? zreceive(buffer, 3) + 3 : zreceive(buffer, 7) + 11;
+        if (index + repeat > lengths + distances)
+            return image_fail(ZLIB_ERROR_REPEAT);
         memset(sizes + index, value, repeat);
         index += repeat;
     }

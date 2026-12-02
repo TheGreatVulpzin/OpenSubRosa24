@@ -65,6 +65,16 @@ static void bezier_surface(const float *points, const float *uvs, int steps_u, i
     float v = 0.0f;
     int row, col, k, c;
 
+    /* A surface that does not fit in the mesh adds nothing. */
+    if (steps_u > 0 && steps_v > 0 &&
+        ((long long)steps_u + 1) * ((long long)steps_v + 1) >
+            (long long)(sizeof g_tempmesh.verts / sizeof g_tempmesh.verts[0]) - g_tempmesh.num_verts)
+        return;
+    if (steps_u > 0 && steps_v > 0 &&
+        (long long)steps_u * steps_v >
+            (long long)(sizeof g_tempmesh.quads / sizeof g_tempmesh.quads[0]) - g_tempmesh.num_quads)
+        return;
+
     for (row = 0; row <= steps_v; row++) {
         float u = 0.0f;
         for (k = 0; k < 4; k++) {

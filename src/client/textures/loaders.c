@@ -49,18 +49,28 @@ int __cdecl loadimage(const char *path)
     int channels;
     unsigned char *data = image_file_load(path, &g_image.width, &g_image.height, &channels, 0);
     int row_size;
+    size_t total;
     int y;
     int x;
 
     if (data == NULL)
         return 0;
+    /* The shared image holds 4096 by 4096 pixels. A larger image is refused. */
+    if (g_image.width <= 0 || g_image.height <= 0 || channels < 1 || channels > 4 ||
+        (long long)g_image.width * g_image.height > (long long)(sizeof g_image.pixels / sizeof g_image.pixels[0])) {
+        stbi_image_free(data);
+        return 0;
+    }
     row_size = g_image.width * channels;
+    total = (size_t)row_size * g_image.height;
     for (y = 0; y < g_image.height; y++) {
         for (x = 0; x < g_image.width; x++) {
-            const unsigned char *pixel = data + y * row_size + x * channels;
+            size_t at = (size_t)y * row_size + (size_t)x * channels;
+            const unsigned char *pixel = data + at;
             unsigned red = pixel[0];
-            unsigned green = pixel[1];
-            unsigned blue = pixel[2];
+            /* A pixel with one or two channels reads the next pixel. The last one reads zero. */
+            unsigned green = at + 1 < total ? pixel[1] : 0;
+            unsigned blue = at + 2 < total ? pixel[2] : 0;
             unsigned alpha = channels == 4 ? pixel[3] : 0xff;
             uint32_t *out = &g_image.pixels[(g_image.height - 1 - y) * g_image.width + x];
 

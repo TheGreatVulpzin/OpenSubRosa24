@@ -18,6 +18,8 @@ enum {
     PNG_ANCILLARY = 0x20000000, PNG_PALETTE_SIZE = 256, PNG_ALPHA = 255,
     PNG_LOAD = 0, PNG_TEST = 1, PNG_INFO = 2,
     PNG_MAX_DIMENSION = 1 << 24, PNG_MAX_BYTES = 1 << 30,
+    /* A chunk is at most 2^31 - 1 bytes. The compressed data of all image chunks is at most 256 MB. */
+    PNG_MAX_CHUNK = 0x7fffffff, PNG_MAX_COMPRESSED = 1 << 28,
     PNG_NONE = 0, PNG_SUB = 1, PNG_UP = 2, PNG_AVERAGE = 3, PNG_PAETH = 4
 };
 
@@ -350,6 +352,8 @@ int parse_png_file(PngImage *image, int scan, unsigned requested)
     for (;;) {
         uint64_t chunk = get_chunk_header(reader);
         unsigned length = (unsigned)chunk, type = (unsigned)(chunk >> 32), index;
+        if (length > PNG_MAX_CHUNK)
+            return image_fail(PNG_ERROR_INPUT);
         if (first && type != PNG_IHDR)
             return image_fail(PNG_ERROR_FIRST_CHUNK);
         switch (type) {
@@ -406,6 +410,10 @@ int parse_png_file(PngImage *image, int scan, unsigned requested)
                 reader->channels = palette_channels;
                 return 1;
             }
+            if (length > PNG_MAX_COMPRESSED || used > PNG_MAX_COMPRESSED - length)
+                return image_fail(PNG_ERROR_COMPRESSED_MEMORY);
+            if (!reader->file && (reader->cursor > reader->end || length > (unsigned)(reader->end - reader->cursor)))
+                return image_fail(PNG_ERROR_INPUT);
             if (capacity < used + length) {
                 uint8_t *data;
                 if (!capacity)

@@ -10,7 +10,8 @@
 #include "sr_os.h"
 #include "sr_runtime.h"
 
-enum { AL_FORMAT_MONO8 = 0x1100, AL_FORMAT_MONO16 = 0x1101, AUDIO_S8 = 0x8008,
+enum { AL_FORMAT_MONO8 = 0x1100, AL_FORMAT_MONO16 = 0x1101, AUDIO_U8 = 0x0008, AUDIO_S8 = 0x8008,
+       AUDIO_S16LSB = 0x8010, WAV_MIN_RATE = 4000, WAV_MAX_RATE = 96000, WAV_MAX_SECONDS = 30,
        TONE_SAMPLES = 0x4000, NOISE_SAMPLES = 0x10000, SAMPLE_RATE = 44100, SAMPLE_RATE_HZ = 0xac44 };
 
 #define g_soundlist sr_data_soundlist
@@ -23,29 +24,60 @@ typedef struct WavSpec {
     uint8_t rest[25];
 } WavSpec;
 
-/* Load the file of the sound folder. Only a mono file loads. A file of 8 bit samples uses the
- * 8 bit format, and every other file uses the 16 bit format. The record keeps the reference
- * distance and the loaded flag becomes 1. The folder changes back only when it changed. */
+/* Say if a sound is safe to give to OpenAL. The sound must be mono, with 8 bit or 16 bit
+ * integer samples, a rate from 4000 to 96000 Hz, and a length from one sample to 30 seconds.
+ * The 16 bit samples must be little endian. */
+int wav_accepts(int frequency, unsigned format, unsigned channels, unsigned length)
+{
+    unsigned bytes;
+    unsigned long long limit;
+
+    if (channels != 1)
+        return 0;
+    if (format == AUDIO_U8 || format == AUDIO_S8)
+        bytes = 1;
+    else if (format == AUDIO_S16LSB)
+        bytes = 2;
+    else
+        return 0;
+    if (frequency < WAV_MIN_RATE || frequency > WAV_MAX_RATE)
+        return 0;
+    limit = (unsigned long long)frequency * bytes * WAV_MAX_SECONDS;
+    return length >= bytes && length <= limit;
+}
+
+/* The format of OpenAL for an accepted sound. */
+int wav_format(unsigned format)
+{
+    return (format == AUDIO_U8 || format == AUDIO_S8) ? AL_FORMAT_MONO8 : AL_FORMAT_MONO16;
+}
+
+/* Load the file of the sound folder. The loader refuses a sound that wav_accepts refuses. The
+ * record keeps the reference distance and the loaded flag becomes 1. The folder changes back
+ * only when it changed. */
 void __cdecl loadwav(int sound, const char *path, float reference)
 {
     SoundBuffer *record = &cl_data_sound_buffers[sound];
     int changed;
     void *file;
     WavSpec spec;
-    unsigned char *data;
-    unsigned length;
+    unsigned char *data = NULL;
+    unsigned length = 0;
 
     if (cl_data_audio_enabled == 0)
         return;
     changed = os_chdir("sound");
     file = SDL_RWFromFile(path, "rb");
-    if (SDL_LoadWAV_RW(file, 1, &spec, &data, &length) != NULL && spec.channels == 1) {
-        int format = (spec.format == 8 || spec.format == AUDIO_S8) ? AL_FORMAT_MONO8 : AL_FORMAT_MONO16;
+    if (file != NULL && SDL_LoadWAV_RW(file, 1, &spec, &data, &length) != NULL) {
+        if (wav_accepts(spec.frequency, spec.format, spec.channels, length)) {
+            /* A 16 bit sound with an odd length loses its last byte. */
+            int size = (int)(wav_format(spec.format) == AL_FORMAT_MONO16 ? (length & ~1u) : length);
 
-        alBufferData(record->buffer, format, data, (int)length, spec.frequency);
+            alBufferData(record->buffer, wav_format(spec.format), data, size, spec.frequency);
+            record->reference = reference;
+            record->loaded = 1;
+        }
         SDL_FreeWAV(data);
-        record->reference = reference;
-        record->loaded = 1;
     }
     if (changed == 0)
         os_chdir("..");
