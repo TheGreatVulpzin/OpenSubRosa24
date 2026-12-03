@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Client problem
+    url: https://github.com/TheGreatVulpzin/OverRosa/issues/new/choose
+    about: A bug in the OverRosa client goes to the OverRosa repository.
