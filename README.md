@@ -35,7 +35,7 @@ The native client is pretty much like the vanilla game (the original) with some 
 
 The server keeps the vanilla behavior. For plugins and admin tools, use [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
-## Our Documentation
+## Documentation
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki): run the game, host a server, build from source and verify the code.
 - [Wiki in Portuguese](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)
