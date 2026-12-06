@@ -13,20 +13,20 @@ O jogo Sub Rosa 0.24, descompilado com o Ghidra e reescrito em C. É bit-exact e
 
 <!-- Imagem principal: docs/images/client-menu.png -->
 
-## Início rápido
+## Início Rápido
 
 ### Jogar
 
-1. Baixe `OpenSubRosa-client-<version>.zip` em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
+1. Baixe o mais recente (`OpenSubRosa-client-<version>.zip`) em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extraia o zip em uma pasta nova.
 3. Abra `opensubrosa_client.exe`.
 4. Entre em um servidor da lista.
 
-O client nativo mantém o comportamento original. Para mais recursos, use o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
+O client nativo é praticamente igual ao jogo vanilla (o original) com algumas mudanças de qualidade de vida (QoL). Para mais recursos, recomendamos o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
-### Hospedar um servidor
+### Hospedar um Servidor
 
-1. Baixe `OpenSubRosa-server-<version>.zip` em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
+1. Baixe o mais recente (`OpenSubRosa-server-<version>.zip`) em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extraia o zip em uma pasta nova.
 3. Abra `opensubrosa_launcher.exe`.
 4. Em **Server settings**, defina o nome do servidor, a porta e a senha de admin. Clique em **Save**.
@@ -35,14 +35,14 @@ O client nativo mantém o comportamento original. Para mais recursos, use o [Ove
 
 O servidor mantém o comportamento original. Para plugins e ferramentas de admin, use o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
-## Documentação
+## Nossa Documentação
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR): rodar o jogo, hospedar um servidor, compilar e verificar o código.
 - [Wiki em inglês](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki)
 - [docs/](docs/README.md): como o jogo funciona. Somente em inglês.
 - [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases)
 
-## Projetos relacionados
+## Projetos Relacionados
 
 - [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes): base de servidor com plugins e ferramentas de admin.
 - [SubVulpes Workshop](https://github.com/TheGreatVulpzin/SubVulpes-Workshop): plugins e mods para o SubVulpes.
@@ -54,10 +54,13 @@ Relatos de bug e pull requests são bem-vindos. Leia o [CONTRIBUTING.md](CONTRIB
 
 ## Licença
 
-O código escrito para este projeto usa a GNU General Public License v3.0. Veja [LICENSE](LICENSE).
-A licença cobre apenas o código escrito para este projeto. Ela não cobre o jogo Sub Rosa. Os assets e binários pertencem aos criadores originais.
+O código escrito para este projeto está licenciado sob a GNU General Public License v3.0. Veja [LICENSE](LICENSE).
 
-## Aviso legal
+Esta licença cobre apenas o código escrito para este projeto.
+
+Ela não cobre o jogo Sub Rosa, seus assets ou seus binários. Eles pertencem aos criadores originais.
+
+## Aviso Legal
 
 Sub Rosa pertence à Cryptic Sea. Este repositório não contém binários ou assets originais.
 Você precisa da sua própria cópia do jogo para usar algumas ferramentas.
