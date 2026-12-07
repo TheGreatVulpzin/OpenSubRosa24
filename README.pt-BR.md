@@ -11,7 +11,7 @@
 
 <!-- Screenshot ou logo: docs/images/client-menu.png -->
 
-**Recompilação do Client e do Servidor do Sub Rosa**
+**Uma Recompilação do Client e do Servidor do Sub Rosa**
 
 OpenSubRosa é uma recompilação do Sub Rosa 0.24b. O jogo foi descompilado, reescrito em C e compilado de novo. O código original também era em C.
 Ele traz mudanças de qualidade de vida (QoL), como uma escala de tela melhor.
@@ -24,9 +24,9 @@ Também inclui ferramentas de instrumentação para o trabalho de recompilação
 1. Baixe o client mais recente (`OpenSubRosa-client-<version>.zip`) em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extraia o zip em uma pasta nova.
 3. Abra `opensubrosa_client.exe`.
-4. Use o **Join** para entrar em um servidor, ou teste o jogo no **Demo** ou no **Demo 2**.
+4. Experimente o **Join** para entrar em um servidor, ou teste o jogo no **Demo** ou no **Demo 2**.
 
-Para mais recursos, use o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
+Para mais recursos, experimente o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
 ### Ou Hospedar um Servidor?
 
@@ -37,7 +37,7 @@ Para mais recursos, use o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa
 5. Em **Server**, clique em **Start**. O painel mostra o log ao vivo.
 6. Abra a porta UDP (27584 por padrão) no firewall do Windows e no roteador.
 
-Para plugins e ferramentas de admin, use o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
+Para plugins e ferramentas de admin, experimente o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
 ## Desenvolvimento
 
