@@ -1,4 +1,4 @@
-**Português (BR):** [Leia o README em português aqui!](README.pt-BR.md)
+[Leia o README em português aqui! / Read the README in Portuguese here!](README.pt-BR.md)
 
 # OpenSubRosa
 
@@ -8,14 +8,18 @@
 ![Language: C](https://img.shields.io/badge/language-C-A8B9CC?logo=c&logoColor=white)
 ![Platform: Windows x86](https://img.shields.io/badge/platform-Windows%20x86-lightgrey)
 ![Decompiled with Ghidra](https://img.shields.io/badge/decompiled%20with-Ghidra-red)
+![Last commit](https://img.shields.io/github/last-commit/TheGreatVulpzin/OpenSubRosa24)
+![Version: 0.24 forever](https://img.shields.io/badge/version-0.24%20forever-ff69b4)
 
 <!-- Screenshot or logo: docs/images/client-menu.png -->
 
-### A Recompilation of the Sub Rosa Client and Server
+### Sub Rosa Client and Server recompiled!!
 
-OpenSubRosa is a recompilation of Sub Rosa 0.24b. The game was decompiled, rewritten in C and compiled again. The original source code was also in C.
-It provides quality-of-life (QoL) changes, such as better screen scaling.
-It also includes instrumentation tools for the recompilation work, such as the gate, the harness and the benchmark. The gate compares every recorded call with the original game and gives the same result, bit for bit.
+OpenSubRosa is a recompilation of Sub Rosa 0.24b/0.24d. The game was decompiled, rewritten in C (like the original). It provides QoL(Quality-Of-Life) changes, such as better screen scaling and more!
+
+It also includes instrumentation tools for the recompilation work, such as the gate, the harness and the benchmark.
+
+The gate compared our code against every recorded call with the original game and gave the same result, bit for bit.
 
 ## Quick Start
 
@@ -24,7 +28,7 @@ It also includes instrumentation tools for the recompilation work, such as the g
 1. Download the latest client (`OpenSubRosa-client-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extract the zip into a new folder.
 3. Open `opensubrosa_client.exe`.
-4. Press **Join** to enter a server, or test the game on **Demo** or **Demo 2**.
+4. Click **Join** to enter a server, or test the game on **Demo** or **Demo 2**.
 
 For more features, try [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
@@ -64,4 +68,4 @@ This license covers only the code written for this project. It does not cover Su
 
 ## AI Disclaimer
 
-This repository was created with the help of OpenAI Codex, Claude Code and DeepSeek Harness for the code, the decompilation and the instrumentation. I had to give the AI a lot of guidance to get what I wanted.
+This repository was created with the help of OpenAI Codex, Claude Code and DeepSeek Harness for the code, the decompilation and the instrumentation. Howeverrr, I had to give the AI a lot of guidance to get what I wanted...
