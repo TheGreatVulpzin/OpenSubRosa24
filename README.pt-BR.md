@@ -15,9 +15,7 @@
 
 OpenSubRosa é uma recompilação do Sub Rosa 0.24b. O jogo foi descompilado, reescrito em C e compilado de novo. O código original também era em C.
 Ele traz mudanças de qualidade de vida (QoL), como uma escala de tela melhor.
-Também inclui ferramentas de instrumentação para o trabalho de recompilação, como o gate, o harness e o benchmark. O gate compara cada chamada gravada com o executável original e dá o mesmo resultado, bit a bit.
-
-Se você quiser recursos além do jogo original, como plugins e suporte a mods, veja o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa) (client) e o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes) (servidor).
+Também inclui ferramentas de instrumentação para o trabalho de recompilação, como o gate, o harness e o benchmark. O gate compara cada chamada gravada com o jogo original e dá o mesmo resultado, bit a bit.
 
 ## Início Rápido
 
@@ -26,7 +24,9 @@ Se você quiser recursos além do jogo original, como plugins e suporte a mods, 
 1. Baixe o client mais recente (`OpenSubRosa-client-<version>.zip`) em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extraia o zip em uma pasta nova.
 3. Abra `opensubrosa_client.exe`.
-4. Entre em um servidor da lista.
+4. Use o **Join** para entrar em um servidor, ou teste o jogo no **Demo** ou no **Demo 2**.
+
+Para mais recursos, use o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
 ### Ou Hospedar um Servidor?
 
@@ -37,18 +37,24 @@ Se você quiser recursos além do jogo original, como plugins e suporte a mods, 
 5. Em **Server**, clique em **Start**. O painel mostra o log ao vivo.
 6. Abra a porta UDP (27584 por padrão) no firewall do Windows e no roteador.
 
+Para plugins e ferramentas de admin, use o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
+
 ## Desenvolvimento
 
-- [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR): rodar o jogo, compilar e verificar o código.
+- [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)
 - [Wiki em inglês](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki)
-- [docs/](docs/README.md): como o jogo funciona. Somente em inglês.
-- Leia o [CONTRIBUTING.md](CONTRIBUTING.md) para contribuir. Para problemas de segurança, leia o [SECURITY.md](SECURITY.md).
+- [Como Compilar](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Como-Compilar)
+- [Como Testar](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Como-Testar)
+- [Documentação Estendida](docs/README.md)
+- [Como Contribuir](CONTRIBUTING.md)
 
 ## Projetos Relacionados
 
-- [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes): base de servidor com plugins e ferramentas de admin.
-- [SubVulpes Workshop](https://github.com/TheGreatVulpzin/SubVulpes-Workshop): plugins e mods para o SubVulpes.
-- [OverRosa](https://github.com/TheGreatVulpzin/OverRosa): client com recursos extras e assets personalizados.
+| Projeto | Descrição |
+| --- | --- |
+| [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes) | Base de servidor com plugins e ferramentas de admin. |
+| [SubVulpes Workshop](https://github.com/TheGreatVulpzin/SubVulpes-Workshop) | Plugins e mods para o SubVulpes. |
+| [OverRosa](https://github.com/TheGreatVulpzin/OverRosa) | Client com recursos extras e assets personalizados. |
 
 ## Licença
 
