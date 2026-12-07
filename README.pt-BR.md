@@ -1,3 +1,5 @@
+**English:** [Read the README in English here!](README.md)
+
 # OpenSubRosa
 
 [![CI](https://github.com/TheGreatVulpzin/OpenSubRosa24/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGreatVulpzin/OpenSubRosa24/actions/workflows/ci.yml)
@@ -7,24 +9,26 @@
 ![Platform: Windows x86](https://img.shields.io/badge/platform-Windows%20x86-lightgrey)
 ![Decompiled with Ghidra](https://img.shields.io/badge/decompiled%20with-Ghidra-red)
 
-**Português (BR)** | [English](README.md)
+<!-- Screenshot ou logo: docs/images/client-menu.png -->
 
-O jogo Sub Rosa 0.24, descompilado com o Ghidra e reescrito em C. É bit-exact em relação ao original em cada chamada gravada e compatível com os clients e servidores originais. Também inclui correções de segurança.
+**Recompilação do Client e do Servidor de Sub Rosa**
 
-<!-- Imagem principal: docs/images/client-menu.png -->
+OpenSubRosa é uma recompilação e reescrita completa do Sub Rosa 0.24b em C (o código original era em C).
+Também traz mudanças de qualidade de vida (QoL), como melhor escala de tela.
+Também inclui ferramentas de instrumentação para o trabalho de recompilação, como o gate, o harness e o benchmark. O gate dá o mesmo resultado do original em cada chamada gravada, bit a bit.
+
+Se você quer mais recursos além do jogo original, como plugins e suporte a mods, veja o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa) (client) e o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes) (servidor).
 
 ## Início Rápido
 
-### Jogar
+### Só Quer Jogar?
 
 1. Baixe o mais recente (`OpenSubRosa-client-<version>.zip`) em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extraia o zip em uma pasta nova.
 3. Abra `opensubrosa_client.exe`.
 4. Entre em um servidor da lista.
 
-O client nativo é praticamente igual ao jogo vanilla (o original) com algumas mudanças de qualidade de vida (QoL). Para mais recursos, recomendamos o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
-
-### Hospedar um Servidor
+### Ou Hospedar um Servidor?
 
 1. Baixe o mais recente (`OpenSubRosa-server-<version>.zip`) em [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extraia o zip em uma pasta nova.
@@ -33,14 +37,12 @@ O client nativo é praticamente igual ao jogo vanilla (o original) com algumas m
 5. Em **Server**, clique em **Start**. O painel mostra o log ao vivo.
 6. Libere a porta UDP (27584 por padrão) no firewall do Windows e no roteador.
 
-O servidor mantém o comportamento original. Para plugins e ferramentas de admin, use o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
+## Desenvolvimento
 
-## Documentação
-
-- [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR): rodar o jogo, hospedar um servidor, compilar e verificar o código.
+- [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR): rodar o jogo, compilar e verificar o código.
 - [Wiki em inglês](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki)
 - [docs/](docs/README.md): como o jogo funciona. Somente em inglês.
-- [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases)
+- Contribuir: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md).
 
 ## Projetos Relacionados
 
@@ -48,23 +50,11 @@ O servidor mantém o comportamento original. Para plugins e ferramentas de admin
 - [SubVulpes Workshop](https://github.com/TheGreatVulpzin/SubVulpes-Workshop): plugins e mods para o SubVulpes.
 - [OverRosa](https://github.com/TheGreatVulpzin/OverRosa): client com recursos extras e assets personalizados.
 
-## Contribuir
-
-Relatos de bug e pull requests são bem-vindos. Leia o [CONTRIBUTING.md](CONTRIBUTING.md). Para problemas de segurança, leia o [SECURITY.md](SECURITY.md).
-
 ## Licença
 
-O código escrito para este projeto está licenciado sob a GNU General Public License v3.0. Veja [LICENSE](LICENSE).
+OpenSubRosa está licenciado sob a GNU General Public License v3.0. Veja [LICENSE](LICENSE) para detalhes.
 
-Esta licença cobre apenas o código escrito para este projeto.
-
-Ela não cobre o jogo Sub Rosa, seus assets ou seus binários. Eles pertencem aos criadores originais.
-
-## Aviso Legal
-
-Sub Rosa pertence à Cryptic Sea. Este repositório não contém binários ou assets originais.
-Você precisa da sua própria cópia do jogo para usar algumas ferramentas.
-Este projeto não é feito pela Cryptic Sea nem afiliado a ela.
+Esta licença cobre apenas o código escrito para este projeto. Ela não cobre o Sub Rosa. Os assets e binários originais pertencem à Cryptic Sea.
 
 ## Aviso de IA
 
