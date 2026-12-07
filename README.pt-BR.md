@@ -15,9 +15,9 @@
 
 ### Client e Servidor de Sub Rosa recompilados!!
 
-OpenSubRosa é uma recompilação do Sub Rosa 0.24b/0.24d. O jogo foi descompilado, reescrito em C (como o original). Ele traz mudanças de QoL(Quality-Of-Life), como uma escala de tela melhor e mais!
+OpenSubRosa é uma recompilação do Sub Rosa 0.24b/0.24d. O jogo foi descompilado e reescrito em C (como o original). Ele traz mudanças de QoL(Quality-Of-Life), como uma escala de tela melhor e muito mais!
 
-Também inclui ferramentas de instrumentação para o trabalho de recompilação, como o gate, o harness e o benchmark.
+Também inclui ferramentas de instrumentação que foram usadas para o trabalho de recompilação, como o gate, o harness e o benchmark.
 
 O gate comparou nosso código com cada chamada gravada do jogo original e deu o mesmo resultado, bit a bit.
 
@@ -43,6 +43,7 @@ Para mais recursos, experimente o [OverRosa](https://github.com/TheGreatVulpzin/
 
 Para plugins, uma UI melhor e ferramentas de admin, experimente o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
+Para mais informações sobre hospadagem e para jogar, cheque nossa Wiki [aqui](ttps://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)!
 ## Desenvolvimento
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)
