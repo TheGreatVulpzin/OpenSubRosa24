@@ -43,6 +43,7 @@ For more features, try [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
 For plugins, better UI and admin tools, try [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
+For more info about playing the game or setting up a server, check our wiki [here](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki))!
 ## Development
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki)
