@@ -13,36 +13,36 @@
 
 **Recompilation of the Sub Rosa Client and Server**
 
-OpenSubRosa is a fully recompiled and rewritten version of Sub Rosa 0.24b in C (the original source code was in C).
-It provides quality of life (QoL) changes, like better screen scaling.
-It also includes instrumentation tools for the recompilation work, like the gate, the harness and the benchmark. The gate gives the same result as the original on every recorded call, bit for bit.
+OpenSubRosa is a recompilation of Sub Rosa 0.24b. The game was decompiled, rewritten in C and compiled again. The original source code was also in C.
+It provides quality-of-life (QoL) changes, such as better screen scaling.
+It also includes instrumentation tools for the recompilation work, such as the gate, the harness and the benchmark. The gate compares every recorded call with the original executable and gives the same result, bit for bit.
 
-If you want more features beyond the original game, such as plugins and mod support, check out [OverRosa](https://github.com/TheGreatVulpzin/OverRosa) (client) and [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes) (server).
+If you want features beyond the original game, such as plugins and mod support, see [OverRosa](https://github.com/TheGreatVulpzin/OverRosa) (client) and [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes) (server).
 
 ## Quick Start
 
 ### Just Want to Play?
 
-1. Download the latest (`OpenSubRosa-client-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
+1. Download the latest client (`OpenSubRosa-client-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extract the zip into a new folder.
 3. Open `opensubrosa_client.exe`.
 4. Join a server from the list.
 
 ### Or Host a Server?
 
-1. Download the latest (`OpenSubRosa-server-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
+1. Download the latest server (`OpenSubRosa-server-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extract the zip into a new folder.
 3. Open `opensubrosa_launcher.exe`.
 4. In **Server settings**, set the server name, the port and the admin password. Click **Save**.
 5. In **Server**, click **Start**. The panel shows the live log.
-6. Allow the UDP port (27584 by default) in the Windows firewall and in your router.
+6. Open the UDP port (27584 by default) in the Windows firewall and in your router.
 
 ## Development
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki): run the game, build from source and verify the code.
 - [Wiki in Portuguese](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)
 - [docs/](docs/README.md): how the game works. English only.
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) to contribute. For a security problem, read [SECURITY.md](SECURITY.md).
 
 ## Related Projects
 
