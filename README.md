@@ -11,7 +11,7 @@
 
 <!-- Screenshot or logo: docs/images/client-menu.png -->
 
-**A Recompilation of the Sub Rosa Client and Server**
+### A Recompilation of the Sub Rosa Client and Server
 
 OpenSubRosa is a recompilation of Sub Rosa 0.24b. The game was decompiled, rewritten in C and compiled again. The original source code was also in C.
 It provides quality-of-life (QoL) changes, such as better screen scaling.
@@ -24,7 +24,7 @@ It also includes instrumentation tools for the recompilation work, such as the g
 1. Download the latest client (`OpenSubRosa-client-<version>.zip`) from [Releases](https://github.com/TheGreatVulpzin/OpenSubRosa24/releases).
 2. Extract the zip into a new folder.
 3. Open `opensubrosa_client.exe`.
-4. Try **Join** to enter a server, or test the game on **Demo** or **Demo 2**.
+4. Press **Join** to enter a server, or test the game on **Demo** or **Demo 2**.
 
 For more features, try [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
