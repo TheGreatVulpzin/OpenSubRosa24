@@ -41,7 +41,7 @@ For more features, try [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 5. In **Server**, click **Start**. The panel shows the live log.
 6. Open the UDP port (27584 by default) in the Windows firewall and in your router.
 
-For plugins and admin tools, try [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
+For plugins, better UI and admin tools, try [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
 ## Development
 

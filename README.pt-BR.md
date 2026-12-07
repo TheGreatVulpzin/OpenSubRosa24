@@ -41,7 +41,7 @@ Para mais recursos, experimente o [OverRosa](https://github.com/TheGreatVulpzin/
 5. Em **Server**, clique em **Start**. O painel mostra o log ao vivo.
 6. Abra a porta UDP (27584 por padrão) no firewall do Windows e no roteador.
 
-Para plugins e ferramentas de admin, experimente o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
+Para plugins, uma UI melhor e ferramentas de admin, experimente o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
 ## Desenvolvimento
 
