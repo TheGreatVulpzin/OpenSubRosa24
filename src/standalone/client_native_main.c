@@ -120,10 +120,26 @@ static LONG WINAPI crash_report(EXCEPTION_POINTERS *info)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+#ifdef SR_GUI_SUBSYSTEM
+/* A program of the windows subsystem has no console, so its output has no place. Write it to a file, unless the caller gave a pipe or a file. */
+static void log_to_file(void)
+{
+    const HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    if (out == NULL || out == INVALID_HANDLE_VALUE) {
+        freopen("opensubrosa_client.log", "w", stdout);
+        freopen("opensubrosa_client.log", "a", stderr);
+    }
+}
+#endif
+
 int main(void)
 {
     unsigned control;
 
+#ifdef SR_GUI_SUBSYSTEM
+    log_to_file();
+#endif
     SetUnhandledExceptionFilter(crash_report);
     setvbuf(stdout, NULL, _IONBF, 0);
     /* The game uses 53 bit x87 math. */
