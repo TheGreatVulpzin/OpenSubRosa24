@@ -181,3 +181,12 @@ Download fails: session needs network access to `crypticsea.gart.sh` and `github
 ## Plan
 
 See `docs/plano.md`.
+
+## The three projects
+
+Changes travel in one direction: OpenSubRosa24 (OSR) to OverRosa (OR) to SubVulpes (SVS). The plan and the tools are in the OR repository (`docs/modular.md` S11, `docs/base.md`, `docs/changes-for-hosts.md`).
+
+- **This repository is OSR**, the base game code. OR and SVS take it as their base. A change here reaches them by a merge: OR runs `tools/sync_check.py` first, then `git merge upstream/main`. Tags of this repository (such as `v0.3.x`) are not tags of OR.
+- Keep the files that OR changed (OR lists them in `docs/base-delta.md`) as stable as you can, and make a fix in small commits. A big move or rename of a file makes every update harder.
+- **OR** is the modified client. It adds loading of server assets, the host module (`src/host`) and wider tables, and it keeps the vanilla packets as they are.
+- **SVS** is the modified server. It keeps a copy of the host module of OR. Do not change a public header of the game in a way that breaks them without a note to the owner.
