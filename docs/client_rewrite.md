@@ -72,7 +72,7 @@ The clean client code must be as tidy as the clean server code. Models: `src/gam
 - Never edit `src/lifted/client/lifted_client.c` or `lifted_table.c` by hand. Never add a text rule to `lift.py`.
 - Do not commit the two generated files in a group branch. Run `git checkout -- src/lifted/client` before each commit. The integrator runs the pipeline after the merge and commits them once.
 - Comments: ASD-STE100, no emojis, no dashes as punctuation. Before each commit run `grep -n -i "original\|lifted\|rewritten\|024d\|harness" <files you wrote>`. It must find nothing.
-- Commit messages in English. No AI co-author line. No push, no tag.
+- Commit messages in English. No push, no tag.
 - Never run the gate, the bench or a build while the user plays the game.
 
 ## Parallel work
