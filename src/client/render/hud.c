@@ -3,6 +3,7 @@
 #include "render/hud.h"
 
 #include "client.h"
+#include "input/bindings.h"
 #include "render/draw2d.h"
 #include "render/indicators.h"
 #include "render/map.h"
@@ -111,7 +112,7 @@ static void draw_labels(int player, const Human *human)
     if (g_voice_mode == VOICE_YELL)
         drawtext("Yell", 4.0f, 612.0f, 24.0f, LABEL_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f);
     if (entry->menu != 0)
-        drawtext("Press Tab for Menu", 4.0f, 24.0f, 24.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+        drawtext("Press /s for Menu", 4.0f, 24.0f, 24.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f, binding_name(ACTION_MENU));
 }
 
 /* The items of the two hands. The hand that the keyboard selects is white and larger. */
@@ -131,10 +132,10 @@ static void draw_hands(const Player *player)
             int magazine = (int)code >> 8;
             float x;
 
-            if (hand == 0 && g_keyboard[KEY_LEFT_SHIFT] == 0) {
+            if (hand == 0 && !action_held(ACTION_OTHER_HAND)) {
                 red = green = blue = 1.0f;
                 size = 18.0f;
-            } else if (hand == 1 && g_keyboard[KEY_LEFT_SHIFT] != 0) {
+            } else if (hand == 1 && action_held(ACTION_OTHER_HAND)) {
                 red = green = blue = 1.0f;
                 size = 18.0f;
             }

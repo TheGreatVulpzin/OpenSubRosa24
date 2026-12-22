@@ -45,6 +45,7 @@ EXPORTS
     SDL_ShowCursor
     SDL_GetMouseState
     SDL_GetRelativeMouseState
+    SDL_GetKeyFromScancode
     SDL_GetKeyboardState
     SDL_PumpEvents
     SDL_GetNumDisplayModes

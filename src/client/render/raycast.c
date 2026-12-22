@@ -140,6 +140,11 @@ static int cast_rays(void)
             dir.x = (float)(((float)column - 64.0) * 0.0078125);
             dir.y = (float)(((float)row - 40.0) * 0.0078125);
             dir.z = -0.5f;
+            /* The cone of the rays has 90 degrees, and opens more for a wider view. */
+            if (cl_data_audio_camera.projection > 1.0f) {
+                dir.x *= cl_data_audio_camera.projection;
+                dir.y *= cl_data_audio_camera.projection;
+            }
             normalizevector(&dir, &dir);
             scalevector(&dir, &dir, 0.699999988079071f);
             projectvector(&step, &dir, cl_data_audio_camera.rot);

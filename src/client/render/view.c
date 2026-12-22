@@ -6,6 +6,8 @@
 #include "sr_runtime.h"
 #include "textures/opengl.h"
 
+int cl_fov = FOV_DEFAULT;
+
 #define g_width cl_data_render_width
 #define g_height cl_data_render_height
 #define g_fonts cl_data_fonts

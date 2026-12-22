@@ -52,3 +52,12 @@ Loading sets the voice key to V before it reads the file. Saving uses the curren
 ## Account identifiers
 
 `CSteamID` clears an account identifier of 64 bits and returns its address. `ConvertToUint64` returns all 64 bits of the identifier.
+
+The native client has the field **Player Name** in the options menu, for the key `name=`. The name has at most 30 letters, all of them ASCII, because the packets carry 7 bits for each letter.
+The field takes no `/`, because it starts a format code in a text of the game. The menu removes the spaces at the ends, and keeps the old name when the field is empty.
+It saves a new name when the menu closes. The server gets the name when the player joins, so in a game the new name counts at the next join.
+
+The options menu of the native client also has these two settings:
+
+- **Field of View** (the key `fov=`, 60 to 120, 90 by default): the angle of the view from side to side in degrees. 90 is the angle of the original game. The zoom makes the angle of the option smaller.
+- **Key Bindings** (the keys `bind_<action>=`): the key of each action (`docs/client/input.md`).

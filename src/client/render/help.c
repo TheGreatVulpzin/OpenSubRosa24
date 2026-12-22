@@ -3,6 +3,7 @@
 #include "render/help.h"
 
 #include "client.h"
+#include "input/bindings.h"
 #include "render/text.h"
 #include "sr_runtime.h"
 #include "render/world_view.h"
@@ -24,11 +25,9 @@ enum {
     HUD_STATE_NONE = 0
 };
 
-/* Write one help line at a row. */
-static void help_line(const char *text, float y)
-{
-    drawtext(text, (float)HELP_X, y, (float)HELP_SIZE, HELP_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f);
-}
+/* Write one help line at a row. The names of the keys go after the row. */
+#define help_line(text, y, ...) \
+    drawtext(text, (float)HELP_X, y, (float)HELP_SIZE, HELP_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f, ##__VA_ARGS__)
 
 /* Tell if the item is a gun. */
 static int item_is_gun(int item)
@@ -47,27 +46,27 @@ static float gun_lines(const Human *body, const Player *player, float y)
 
     if (body->inventory[1].count < 1) {
         if (right_state == HUD_STATE_LOADED) {
-            help_line("Press Shift+R to unload magazine", y);
+            help_line("Press /s+/s to unload magazine", y, binding_name(ACTION_OTHER_HAND), binding_name(ACTION_RELOAD));
             y = (float)(y + HELP_LINE);
         }
         if (right_state == HUD_STATE_NONE) {
-            help_line("Press Shift+2-5 to put a magazine in your left hand", y);
+            help_line("Press /s+/s-/s to put a magazine in your left hand", y, binding_name(ACTION_OTHER_HAND), binding_name(ACTION_SLOT_2), binding_name(ACTION_SLOT_5));
             y = (float)(y + HELP_LINE);
         }
     } else if (sr_items[left_item].type - 1 == sr_items[right_item].type) {
         if (right_state < 1) {
             if (left_state < 1)
-                help_line("Press Shift+Tilde to drop empty magazine", y);
+                help_line("Press /s+/s to drop empty magazine", y, binding_name(ACTION_OTHER_HAND), binding_name(ACTION_DROP));
             else
-                help_line("Press Shift+R to load magazine", y);
+                help_line("Press /s+/s to load magazine", y, binding_name(ACTION_OTHER_HAND), binding_name(ACTION_RELOAD));
             y = (float)(y + HELP_LINE);
         } else {
             if (left_state < 1)
-                help_line("Press Shift+Tilde to drop magazine", y);
+                help_line("Press /s+/s to drop magazine", y, binding_name(ACTION_OTHER_HAND), binding_name(ACTION_DROP));
             else {
                 help_line("The gun already has a magazine loaded", y);
                 y = (float)(y + HELP_LINE);
-                help_line("Press Shift+2-5 to put away this magazine", y);
+                help_line("Press /s+/s-/s to put away this magazine", y, binding_name(ACTION_OTHER_HAND), binding_name(ACTION_SLOT_2), binding_name(ACTION_SLOT_5));
             }
             y = (float)(y + HELP_LINE);
         }
@@ -94,7 +93,7 @@ void __cdecl drawhelp(void)
         return;
     body = &sr_humans[human];
     if (0 < body->inventory[1].count && item_is_gun(body->inventory[1].items[0])) {
-        help_line("Press F to swap your weapon to your right hand", y);
+        help_line("Press /s to swap your weapon to your right hand", y, binding_name(ACTION_SWAP));
         y = 136.0f;
     }
     if (0 < body->inventory[0].count) {
@@ -104,15 +103,15 @@ void __cdecl drawhelp(void)
         if (item_is_gun(right_item))
             y = gun_lines(body, &sr_players[player], y);
         if (right_type == ITEM_BRIEFCASE) {
-            help_line("Left-click to open briefcase", y);
+            help_line("/s to open briefcase", y, binding_name(ACTION_FIRE));
             y = (float)(y + HELP_LINE);
         }
         if (right_type == ITEM_OPEN_BRIEFCASE) {
-            help_line("Left-click to close briefcase", y);
+            help_line("/s to close briefcase", y, binding_name(ACTION_FIRE));
             if (body->inventory[1].count < 1)
-                help_line("Press Shift+R to unload item from briefcase", (float)(y + HELP_LINE));
+                help_line("Press /s+/s to unload item from briefcase", (float)(y + HELP_LINE), binding_name(ACTION_OTHER_HAND), binding_name(ACTION_RELOAD));
             else
-                help_line("Press Shift+R to load item into briefcase", (float)(y + HELP_LINE));
+                help_line("Press /s+/s to load item into briefcase", (float)(y + HELP_LINE), binding_name(ACTION_OTHER_HAND), binding_name(ACTION_RELOAD));
         }
     }
 }

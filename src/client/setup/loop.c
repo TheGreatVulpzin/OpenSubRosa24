@@ -244,13 +244,25 @@ static void frame_textures(void)
             area_resetsector(i);
 }
 
+/* The width of the view at a distance of 1, on each side: the tangent of half of the angle of the option, less the zoom. At 90 degrees with no
+ * zoom it is 1. */
+static float camera_projection(float zoom)
+{
+    float wide = 1.0f;
+#ifdef SR_CLIENT_NATIVE
+    if (cl_fov != FOV_DEFAULT)
+        wide = (float)tan((double)(cl_fov < FOV_MIN ? FOV_MIN : cl_fov > FOV_MAX ? FOV_MAX : cl_fov) * (3.14159265358979 / 360.0));
+#endif
+    return (float)((1.0 - zoom) * wide);
+}
+
 /* Turn the camera from a yaw and a pitch, at a distance behind its place. */
 static void camera_from_angles(const InputCamera *from, int back)
 {
     vec3 *rot = cl_data_audio_camera.rot;
 
     cl_data_audio_camera.pos = from->pos;
-    cl_data_audio_camera.projection = 1.0f;
+    cl_data_audio_camera.projection = camera_projection(0.0f);
     resetorientation(rot);
     rotateorientation(rot, &rot[1], from->yaw);
     rotateorientation(rot, rot, from->pitch);
@@ -273,7 +285,7 @@ static void frame_camera_free(void)
         resetorientation(cl_data_audio_camera.rot);
         rotateorientation(cl_data_audio_camera.rot, &cl_data_audio_camera.rot[1], ((InputCamera *)sr_data_camera)[0].yaw);
         rotateorientation(cl_data_audio_camera.rot, cl_data_audio_camera.rot, ((InputCamera *)sr_data_camera)[0].pitch);
-        cl_data_audio_camera.projection = 1.0f;
+        cl_data_audio_camera.projection = camera_projection(0.0f);
         zerovector((unsigned int *)&cl_data_audio_camera.vel);
         return;
     }
@@ -341,7 +353,7 @@ static void frame_camera_head(int index)
     rotateorientation(rot, &rot[1], human->axis);
     rotateorientation(rot, rot, (float)(human->pitch * 0.5));
     rotateorientation(rot, rot, (float)(human->pitch * 0.5));
-    cl_data_audio_camera.projection = (float)(1.0 - g_player[g_view].zoom);
+    cl_data_audio_camera.projection = camera_projection(g_player[g_view].zoom);
     rot[0] = head->rot[0];
     rot[1] = head->rot[1];
     rot[2] = head->rot[2];

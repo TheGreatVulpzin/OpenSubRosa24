@@ -15,7 +15,7 @@
 
 enum { NUM_PLANES = 5, NUM_CORNERS = 8 };
 
-/* Write the five plane normals: straight ahead, left, right, up and down. */
+/* Write the five plane normals: straight ahead, left, right, up and down. The planes hold a view of 90 degrees, and open more for a wider one. */
 static void make_planes(void)
 {
     static const float directions[NUM_PLANES][3] = {
@@ -24,6 +24,8 @@ static void make_planes(void)
 
     for (plane = 0; plane < NUM_PLANES; ++plane) {
         g_planes[plane] = *(const vec3 *)directions[plane];
+        if (plane > 0 && g_camera.projection > 1.0f)
+            g_planes[plane].z = g_camera.projection;
         normalizevector(&g_planes[plane], &g_planes[plane]);
     }
 }

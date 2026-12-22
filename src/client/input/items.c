@@ -3,6 +3,7 @@
  * Cash consumes wheel events. Door controls turn a hand target around its hinge.
  */
 #include "input/items.h"
+#include "input/bindings.h"
 #include "input/keyboard.h"
 #include "input/mouse.h"
 #include "client.h"
@@ -54,7 +55,7 @@ void getinputs_money(int player, int item)
         player_addaction_item(player, item, 0);
     for (; mouse->wheel_down > 0; mouse->wheel_down--)
         player_addaction_item(player, item, 1);
-    if (input_pressed(KEY_R))
+    if (action_pressed(ACTION_RELOAD))
         player_addaction_item(
             player, item, sr_items[item].num_bills + CASH_BILL_ACTION);
 }

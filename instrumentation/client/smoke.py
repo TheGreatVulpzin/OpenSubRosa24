@@ -11,7 +11,7 @@ import struct
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENARIOS = {"menus": 360,"play": 600, "crash": 360, "buildings": 1800, "level": 360, "model": 300, "rejoin": 900, "rejoinbuy": 1200, "rejoinworld": 1200, "windowmodes": 600, "masterip": 360, "joinflood": 360, "lanscan": 360, "badfiles": 300, "fuzzfiles": 7200}
+SCENARIOS = {"menus": 360,"play": 600, "crash": 360, "buildings": 1800, "level": 360, "model": 300, "rejoin": 900, "rejoinbuy": 1200, "rejoinworld": 1200, "windowmodes": 600, "masterip": 360, "playername": 360, "keys": 600, "joinflood": 360, "lanscan": 360, "badfiles": 300, "fuzzfiles": 7200}
 READY_SECONDS = 15
 SMOKE_PORT = 27584  # the Direct IP field takes no port: the client uses the port of its options (the default)
 SMOKE_SERVER_NAME = "SmokeServer"
@@ -307,16 +307,17 @@ def run_suite(exe, scenarios, output, timeout, points):
                     if server is not None and server.poll() is None:
                         server.kill()
                         server.wait(timeout=10)
-                if scenario == "masterip" and result["ok"]:
-                    # The options file must hold the address that the scenario typed.
+                if scenario in ("masterip", "playername") and result["ok"]:
+                    # The options file must hold the text that the scenario typed.
+                    line = b"masterserverip=127.0.0.1:27599" if scenario == "masterip" else b"name=Jo Fox 7"
                     try:
-                        valid = b"masterserverip=127.0.0.1:27599" in (folder / "Sub Rosa/config.txt").read_bytes().splitlines()
+                        valid = line in (folder / "Sub Rosa/config.txt").read_bytes().splitlines()
                     except OSError:
                         valid = False
                     with log.open("a", encoding="utf-8") as output_log:
-                        output_log.write(f"SMOKE ASSERT masterip-save {'PASS' if valid else 'FAIL'}\n")
+                        output_log.write(f"SMOKE ASSERT {scenario}-save {'PASS' if valid else 'FAIL'}\n")
                     if not valid:
-                        result.update(ok=False, error="the master server address was not saved in config.txt")
+                        result.update(ok=False, error=f"{scenario}: the typed text was not saved in config.txt")
                 if scenario == "play" and result["ok"] and not env.get("SR_SMOKE_ROUND_ONLY"):
                     try:
                         data = settings.read_bytes()

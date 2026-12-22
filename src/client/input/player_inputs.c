@@ -4,6 +4,7 @@
  * Keyboard input can be blocked independently of mouse movement.
  */
 #include "input/player_inputs.h"
+#include "input/bindings.h"
 #include "input/keyboard.h"
 #include "input/items.h"
 #include "client.h"
@@ -47,7 +48,7 @@ enum {
 /* Return the first item of the selected hand, or -1 for an empty hand. */
 static int selected_item(const Human *human)
 {
-    const InventorySlot *hand = &human->inventory[cl_data_keyboard[KEY_SHIFT] != 0];
+    const InventorySlot *hand = &human->inventory[action_held(ACTION_OTHER_HAND) != 0];
     return hand->count > 0 ? hand->items[0] : -1;
 }
 
@@ -92,12 +93,12 @@ static INPUT_INLINE void item_buttons(int player_index, Player *player, int item
         getinputs_phone(player_index, item);
     } else {
         for (key = 0; key < INVENTORY_KEYS; key++)
-            if (cl_data_keyboard[KEY_1 + key])
+            if (slot_held(key))
                 player->input_buttons |= INPUT_SLOT_1 << key;
     }
-    if (cl_data_keyboard[KEY_E]) player->input_buttons |= INPUT_USE;
-    if (cl_data_keyboard[KEY_R]) player->input_buttons |= INPUT_RELOAD;
-    if (cl_data_keyboard[KEY_F]) player->input_buttons |= INPUT_DROP;
+    if (action_held(ACTION_USE)) player->input_buttons |= INPUT_USE;
+    if (action_held(ACTION_RELOAD)) player->input_buttons |= INPUT_RELOAD;
+    if (action_held(ACTION_SWAP)) player->input_buttons |= INPUT_DROP;
 }
 
 /* Fill on-foot controls. A missing human clears only movement and action fields. */
@@ -148,7 +149,7 @@ void getinputs_human(int player_index)
     if (player->move_mode == MOVE_RAISED) player->zoom_target = HUMAN_ZOOM_RAISED;
     player->zoom = (float)(((double)player->zoom_target - player->zoom) * 0.125 * 0.5 + player->zoom);
     sensitivity = (float)(1.0 - player->zoom);
-    if (!cl_data_input_mouse.right) {
+    if (!look_held()) {
         if (item != -1 && sr_items[item].type == ITEM_DOOR)
             getinputs_door(player_index);
         else
@@ -171,16 +172,16 @@ void getinputs_human(int player_index)
     if (player->crouch_toggle) player->input_buttons |= INPUT_CROUCH;
     if (cl_data_audio_input_blocked)
         return;
-    if (cl_data_keyboard[KEY_W]) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] + 1.0);
-    if (cl_data_keyboard[KEY_S]) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] - 1.0);
-    if (cl_data_keyboard[KEY_A]) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] - 1.0);
-    if (cl_data_keyboard[KEY_D]) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] + 1.0);
-    if (cl_data_input_mouse.left && !cl_data_input_fire_blocked) player->input_buttons |= INPUT_FIRE;
-    if (cl_data_keyboard[KEY_SPACE]) player->input_buttons |= INPUT_JUMP;
-    if (cl_data_keyboard[KEY_SHIFT]) player->input_buttons |= INPUT_SHIFT;
-    if (cl_data_keyboard[KEY_GRAVE]) player->input_buttons |= INPUT_GRAVE;
-    if (cl_data_keyboard[KEY_DELETE]) player->input_buttons |= INPUT_LEAVE;
-    if (input_pressed(KEY_CONTROL)) player->crouch_toggle ^= 1;
+    if (action_held(ACTION_FORWARD)) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] + 1.0);
+    if (action_held(ACTION_BACK)) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] - 1.0);
+    if (action_held(ACTION_LEFT)) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] - 1.0);
+    if (action_held(ACTION_RIGHT)) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] + 1.0);
+    if (fire_held() && !cl_data_input_fire_blocked) player->input_buttons |= INPUT_FIRE;
+    if (action_held(ACTION_JUMP)) player->input_buttons |= INPUT_JUMP;
+    if (action_held(ACTION_OTHER_HAND)) player->input_buttons |= INPUT_SHIFT;
+    if (action_held(ACTION_DROP)) player->input_buttons |= INPUT_GRAVE;
+    if (action_held(ACTION_LEAVE)) player->input_buttons |= INPUT_LEAVE;
+    if (action_pressed(ACTION_CROUCH)) player->crouch_toggle ^= 1;
     item_buttons(player_index, player, item);
 }
 
@@ -205,7 +206,7 @@ void getinputs_car(int player_index)
         getinputs_money(player_index, item);
     vehicle_zoom(player, CAR_ZOOM_LIMIT);
     sensitivity = (float)(1.0 - player->zoom);
-    if (!cl_data_input_mouse.right) {
+    if (!gear_held()) {
         view_move(&player->yaw, &player->input_pitch, sensitivity);
         if (player->input_axes[AXIS_GEAR] < CAR_GEAR_FIRST_SPLIT)
             player->input_axes[AXIS_GEAR] = 0.0f;
@@ -230,11 +231,11 @@ void getinputs_car(int player_index)
         }
     }
     view_limit(&player->yaw, &player->input_pitch, INPUT_PI);
-    if (cl_data_input_mouse.right) player->input_buttons |= INPUT_LOOK;
+    if (gear_held()) player->input_buttons |= INPUT_LOOK;
     if (!cl_data_audio_input_blocked) {
-        if (cl_data_keyboard[KEY_W]) {
+        if (action_held(ACTION_FORWARD)) {
             player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] + DRIVE_RATE);
-        } else if (cl_data_keyboard[KEY_S]) {
+        } else if (action_held(ACTION_BACK)) {
             player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] - DRIVE_RATE);
         } else if (CAR_FORWARD_RETURN <= player->input_axes[AXIS_FORWARD]) {
             player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] - CAR_FORWARD_RETURN);
@@ -243,7 +244,7 @@ void getinputs_car(int player_index)
         } else {
             player->input_axes[AXIS_FORWARD] = 0.0f;
         }
-        if (cl_data_keyboard[KEY_A]) {
+        if (action_held(ACTION_LEFT)) {
             if (-CAR_STEER_BOUND < player->input_axes[AXIS_STEER])
                 player->input_axes[AXIS_STEER] = (float)(player->input_axes[AXIS_STEER] - CAR_STEER_RATE);
             else
@@ -253,7 +254,7 @@ void getinputs_car(int player_index)
         } else {
             if (player->input_axes[AXIS_STEER] < 0.0f) player->input_axes[AXIS_STEER] = 0.0f;
         }
-        if (cl_data_keyboard[KEY_D]) {
+        if (action_held(ACTION_RIGHT)) {
             if (player->input_axes[AXIS_STEER] < CAR_STEER_BOUND)
                 player->input_axes[AXIS_STEER] = (float)(player->input_axes[AXIS_STEER] + CAR_STEER_RATE);
             else
@@ -263,13 +264,13 @@ void getinputs_car(int player_index)
         } else {
             if (0.0f < player->input_axes[AXIS_STEER]) player->input_axes[AXIS_STEER] = 0.0f;
         }
-        if (cl_data_input_mouse.left && !cl_data_input_fire_blocked) player->input_buttons |= INPUT_FIRE;
-        if (cl_data_keyboard[KEY_SPACE]) player->input_buttons |= INPUT_JUMP;
-        if (cl_data_keyboard[KEY_CONTROL]) player->input_buttons |= INPUT_CROUCH;
-        if (cl_data_keyboard[KEY_SHIFT]) player->input_buttons |= INPUT_SHIFT;
-        if (cl_data_keyboard[KEY_GRAVE]) player->input_buttons |= INPUT_GRAVE;
+        if (fire_held() && !cl_data_input_fire_blocked) player->input_buttons |= INPUT_FIRE;
+        if (action_held(ACTION_JUMP)) player->input_buttons |= INPUT_JUMP;
+        if (action_held(ACTION_CROUCH)) player->input_buttons |= INPUT_CROUCH;
+        if (action_held(ACTION_OTHER_HAND)) player->input_buttons |= INPUT_SHIFT;
+        if (action_held(ACTION_DROP)) player->input_buttons |= INPUT_GRAVE;
         item_buttons(player_index, player, item);
-        if (cl_data_keyboard[KEY_DELETE]) player->input_buttons |= INPUT_LEAVE;
+        if (action_held(ACTION_LEAVE)) player->input_buttons |= INPUT_LEAVE;
     }
     if (player->input_axes[AXIS_FORWARD] < -1.0f) player->input_axes[AXIS_FORWARD] = -1.0f;
     if (1.0f < player->input_axes[AXIS_FORWARD]) player->input_axes[AXIS_FORWARD] = 1.0f;
@@ -303,14 +304,14 @@ void getinputs_heli(int player_index)
     if (cl_data_input_cursor)
         return;
     sensitivity = (float)(1.0 - player->zoom);
-    if (!mouse->right || mouse->left) {
+    if (!look_held() || fire_held()) {
         sr_data_area_sector.input_heli_mouse[0] = heli_decay(sr_data_area_sector.input_heli_mouse[0]);
         sr_data_area_sector.input_heli_mouse[1] = heli_decay(sr_data_area_sector.input_heli_mouse[1]);
         sr_data_area_sector.input_heli_mouse[0] = (float)((double)(float)mouse->dx * 0.125 * 0.5 + sr_data_area_sector.input_heli_mouse[0]);
         sr_data_area_sector.input_heli_mouse[1] = (float)((double)(float)mouse->dy * 0.125 * 0.5 + sr_data_area_sector.input_heli_mouse[1]);
         player->input_axes[AXIS_SHIFT] = (float)((double)player->input_axes[AXIS_SHIFT] + sr_data_area_sector.input_heli_mouse[0]);
         player->input_axes[AXIS_GEAR] = (float)((double)player->input_axes[AXIS_GEAR] - sr_data_area_sector.input_heli_mouse[1]);
-        if (!mouse->left) {
+        if (!fire_held()) {
             player->yaw = (float)((double)player->yaw * 0.875);
             player->input_pitch = (float)((double)player->input_pitch * 0.875);
         }
@@ -321,18 +322,18 @@ void getinputs_heli(int player_index)
     }
     vehicle_zoom(player, HELI_ZOOM_LIMIT);
     if (!cl_data_audio_input_blocked) {
-        if (cl_data_keyboard[KEY_W]) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] + DRIVE_RATE);
-        if (cl_data_keyboard[KEY_S]) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] - DRIVE_RATE);
-        if (cl_data_keyboard[KEY_A]) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] - 1.0);
-        if (cl_data_keyboard[KEY_D]) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] + 1.0);
-        if (mouse->left && !cl_data_input_fire_blocked) player->input_buttons |= INPUT_FIRE;
-        if (cl_data_keyboard[KEY_SPACE]) player->input_buttons |= INPUT_JUMP;
-        if (cl_data_keyboard[KEY_CONTROL]) player->input_buttons |= INPUT_CROUCH;
-        if (cl_data_keyboard[KEY_SHIFT]) player->input_buttons |= INPUT_SHIFT;
+        if (action_held(ACTION_FORWARD)) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] + DRIVE_RATE);
+        if (action_held(ACTION_BACK)) player->input_axes[AXIS_FORWARD] = (float)((double)player->input_axes[AXIS_FORWARD] - DRIVE_RATE);
+        if (action_held(ACTION_LEFT)) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] - 1.0);
+        if (action_held(ACTION_RIGHT)) player->input_axes[AXIS_STEER] = (float)((double)player->input_axes[AXIS_STEER] + 1.0);
+        if (fire_held() && !cl_data_input_fire_blocked) player->input_buttons |= INPUT_FIRE;
+        if (action_held(ACTION_JUMP)) player->input_buttons |= INPUT_JUMP;
+        if (action_held(ACTION_CROUCH)) player->input_buttons |= INPUT_CROUCH;
+        if (action_held(ACTION_OTHER_HAND)) player->input_buttons |= INPUT_SHIFT;
         for (key = 0; key < INVENTORY_KEYS; key++)
-            if (cl_data_keyboard[KEY_1 + key]) player->input_buttons |= INPUT_SLOT_1 << key;
-        if (cl_data_keyboard[KEY_E]) player->input_buttons |= INPUT_USE;
-        if (cl_data_keyboard[KEY_R]) player->input_buttons |= INPUT_RELOAD;
+            if (slot_held(key)) player->input_buttons |= INPUT_SLOT_1 << key;
+        if (action_held(ACTION_USE)) player->input_buttons |= INPUT_USE;
+        if (action_held(ACTION_RELOAD)) player->input_buttons |= INPUT_RELOAD;
         if (cl_data_keyboard[KEY_PAD_0]) player->input_buttons |= INPUT_PAD_0;
         for (key = 1; key < HELI_PAD_KEYS; key++)
             if (cl_data_keyboard[KEY_PAD_1 + key - 1]) player->input_buttons |= INPUT_PAD_0 << key;

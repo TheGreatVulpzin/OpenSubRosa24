@@ -8,6 +8,8 @@
 #include "sr_runtime.h"
 #include "parser.h"
 #include "native/window_modes.h"
+#include "input/bindings.h"
+#include "render/view.h"
 #include "server.h"
 #include "setup/ab_switch.h"
 #include "setup/bond_islands.h"
@@ -65,6 +67,7 @@ void __cdecl loadsaveoptions(int save)
         option->occlusion = 1;
 #ifdef SR_CLIENT_NATIVE
         cl_multithreading = 1;
+        cl_fov = FOV_DEFAULT;
 #endif
         loadtextfile("config.txt");
     } else {
@@ -95,6 +98,10 @@ void __cdecl loadsaveoptions(int save)
     option_int(&sr_data_option.swap_interval, "vsync=", save, file);
     option_int(&cl_multithreading, "multithreading=", save, file);
     option_int(&cl_solver_threads, "solverthreads=", save, file);
+    option_int(&cl_fov, "fov=", save, file);
+    if (cl_fov < FOV_MIN || cl_fov > FOV_MAX)
+        cl_fov = cl_fov < FOV_MIN ? FOV_MIN : FOV_MAX;
+    bindings_load_save(save, file);
     option_int(&cl_shadow_models, "shadowmodels=", save, file);
     option_int(&cl_shadow_buildings, "shadowbuildings=", save, file);
     option_int(&cl_shadow_interiors, "shadowinteriors=", save, file);

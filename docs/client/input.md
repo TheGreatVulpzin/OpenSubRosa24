@@ -90,6 +90,20 @@ The body must have positive health to select movement controls. A body on foot s
 - `getinputletter` reads the next key press of the frame. Backspace and Delete give `LETTER_DELETE` (10), Return and Escape give `LETTER_DONE` (11), Tab gives `LETTER_NEXT` (12) or, with shift, `LETTER_PREVIOUS` (13). Insert switches the overwrite mode. Home, End and the arrows move the cursor of the text, and without shift the selection ends at the cursor. A letter with shift becomes the shifted letter of a US keyboard. The harness cannot call it: the table has no signature for it.
 - `setupjoysticks` opens at most 16 joysticks and reads their id, GUID, name, counts and haptic device. `checkjoystick` copies the state to `joysticks_previous` and reads the axes (-1 to 1), the buttons and four flags for each hat. No code of the client calls the two functions.
 
+## Key bindings
+
+The native client has a table with the key of each action (`bindings.c`). The game asks for the action (`action_held`, `action_pressed`), never for the key. The other builds use the fixed keys, and the macros of `bindings.h` give the same code as a direct read.
+
+- A binding is an SDL scancode: the place of the key, not its letter. So the start values keep their places on an AZERTY keyboard, and the menu shows the letter of the layout. A number from 1000 to 1004 is a mouse button: left, middle, right, 4 and 5.
+- `config.txt` has one line for each action, such as `bind_forward=26`. A number that is not a key gives the start value.
+- Two actions can have the same key. The menu shows them in red. The free look (on foot and in a helicopter) and the gears (in a car) start on the right button. They never work at the same time, so they do not get red.
+- The key of the chat opens it. In the chat, Return always sends the text and Escape cancels it.
+- The menu does not accept Escape or F1 to F12. The digits of the phone, the keypad of the helicopter, the slow and fast keys of the free camera, the debug keys, the menus and the editors have fixed keys.
+- The voice key has its own place in the voice options (`voicekey=`, `voicemb=`).
+- The help lines on the screen show the name of the key that the player chose.
+
+Other games and engines use the same parts. Godot names the [physical key](https://docs.godotengine.org/en/stable/classes/class_inputeventkey.html) as the one for movement keys, and shows the letter of the layout. SDL made [scancodes](https://discourse.libsdl.org/t/scancodes-vs-keycodes/18036) for the same reason. The [Xbox guideline 107](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107) asks for a change of every control in the game, with an action that can go to any input, and for help lines that show the new key.
+
 ## Functions
 
 | File | Functions |
@@ -101,3 +115,4 @@ The body must have positive health to select movement controls. A body on foot s
 | `player_inputs.c` | `getinputs_human`, `getinputs_car`, `getinputs_heli` |
 | `debug.c` | `debug_getinputs` |
 | `dispatch.c` | `getinputs` |
+| `bindings.c` | `binding_held`, `binding_pressed`, `binding_name`, `bindingsmenu` |

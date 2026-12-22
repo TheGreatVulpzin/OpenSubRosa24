@@ -2,6 +2,7 @@
 #include "render/map.h"
 
 #include "client.h"
+#include "input/bindings.h"
 #include "render/draw2d.h"
 #include "render/indicators.h"
 #include "render/text.h"
@@ -39,9 +40,8 @@ enum {
  * the city, with the corner of the city at 128 units. */
 enum {
     OVERLAY_SIZE = 512,
-    /* 0x40: the name of a road is plain text, never a format. */
-    OVERLAY_TEXT_FLAGS_SAME_X = 0x145,
-    OVERLAY_TEXT_FLAGS = 0x45,
+    OVERLAY_TEXT_FLAGS_SAME_X = 0x105,
+    OVERLAY_TEXT_FLAGS = 5,
     TEAM_SLOTS = 8,
     TEAMS_ON_MAP = 5,
     MAX_PLAYERS = 256,
@@ -224,5 +224,9 @@ void __cdecl drawmap(int player)
                             (float)((sr_data_human[player].pos.z - 128.0) * 0.25 + 0.0), 4.0f, 1.0f, 1.0f, 1.0f,
                             0.75f, sr_data_human[player].axis);
     setuptextdisplay();
+#ifdef SR_CLIENT_NATIVE
+    drawtext("Press /s to toggle info", 512.0f, 0.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, binding_name(ACTION_INFO));
+#else
     drawtext("Press C to toggle info", 512.0f, 0.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
+#endif
 }

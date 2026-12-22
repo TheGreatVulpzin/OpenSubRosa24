@@ -20,11 +20,13 @@
 #include "native/lan.h"
 #include "player.h"
 #include "server.h"
+#include "input/bindings.h"
 #include "input/key_events.h"
 #include "editor/building.h"
 #include "math/small_vectors.h"
 #include "menu/draw.h"
 #include "menu/items.h"
+#include "options.h"
 #include "render/draw2d.h"
 #include "render/glext.h"
 #include "render/lists.h"
@@ -382,6 +384,7 @@ void __cdecl hostmenu(void)
 /* --- optionsmenu --- */
 
 #define MODE_PAGE 8
+#define PLAYER_NAME_MAX 30 /* the letters of a name in config.txt (see options.c) */
 #define KEY_A 4
 #define AL_VENDOR 0xb001
 #define AL_VERSION 0xb002
@@ -430,7 +433,7 @@ static int options_current_mode(void)
 /* Make the items of one frame. The mode list shows a page of eight modes. Only modes of 640
  * pixels or more and 32 bits show. The test of a mode reads the record before the test of the
  * count, so the last page reads records past the list. */
-static void options_items(int *fullscreen, int *page, int *mode)
+static void options_items(int *fullscreen, int *page, int *mode, int *open_keys)
 {
     float y = 124.0f;
     int i;
@@ -472,6 +475,12 @@ static void options_items(int *fullscreen, int *page, int *mode)
             y = (float)(y + 20.0);
         }
     }
+#ifdef SR_CLIENT_NATIVE
+    /* The server gets the name when the player joins, so in a game a new name counts at the next join. */
+    createmenubutton(sr_data_game.running != 0 ? "Player Name (next join)" : "Player Name", 512.0f, 200.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f,
+                     1.0f, 1.0f);
+    setmenuitem(OPTION_TEXT, sr_data_option.name, PLAYER_NAME_MAX);
+#endif
     createmenubutton("Port", 512.0f, 240.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_INT, &sr_data_option.port, 8);
     createmenubutton("Bandwidth", 512.0f, 280.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -484,6 +493,13 @@ static void options_items(int *fullscreen, int *page, int *mode)
     /* The address of the master server. Empty: the game asks the web page of the master server. */
     createmenubutton("Master Server IP", 512.0f, 400.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_TEXT, sr_master_override, MASTER_OVERRIDE_SIZE - 1);
+    createmenubutton("Key Bindings", 512.0f, 440.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_CHOICE, open_keys, 1);
+    /* The angle from side to side in degrees. It counts at once. */
+    createmenubutton("Field of View", 320.0f, 200.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_SLIDER, &cl_fov, FOV_MIN, FOV_MAX, FOV_STEP);
+#else
+    (void)open_keys;
 #endif
     createmenubutton("Sound Volume", 320.0f, 240.0f, 160.0f, 20.0f, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_SLIDER, &sr_data_option.soundvolume, 0, 100, 10);
@@ -581,16 +597,62 @@ static void options_apply(int mode, int start_mode, int fullscreen)
     reactivategame();
 }
 
+#ifdef SR_CLIENT_NATIVE
+/* A slash starts a format code in a text of the game, so a typed slash goes away at once. While the field is open, its text is in the text
+ * input, and the ends of the selection stay at their letters. */
+static void options_drop_slashes(void)
+{
+    char *typed = cl_data_textinput_text;
+    char *slash;
+
+    if (strchr(sr_data_option.name, '/') == NULL || strcmp(sr_data_option.name, typed) != 0)
+        return;
+    while ((slash = strchr(typed, '/')) != NULL) {
+        int at = (int)(slash - typed);
+
+        memmove(slash, slash + 1, strlen(slash));
+        if (cl_data_textinput_start > at)
+            cl_data_textinput_start--;
+        if (cl_data_textinput_end > at)
+            cl_data_textinput_end--;
+    }
+    strcpy(sr_data_option.name, typed);
+}
+
+/* Give the typed name the form that the server gives it (see player_names.c): no slash and no space at the ends. An empty name brings the old
+ * one back. A new name goes to config.txt at once, so a crash does not lose it. */
+static void options_keep_name(const char *old)
+{
+    char *name = sr_data_option.name;
+    size_t start = 0, length = strlen(name), i;
+
+    for (i = 0; i < length; i++)
+        if (name[i] == '/')
+            name[i] = ' ';
+    while (name[start] == ' ')
+        start++;
+    while (length > start && name[length - 1] == ' ')
+        length--;
+    memmove(name, name + start, length - start);
+    name[length - start] = 0;
+    if (name[0] == 0)
+        strcpy(name, old);
+    if (strcmp(name, old) != 0)
+        loadsaveoptions(1);
+}
+#endif
+
 /* The options menu: the screen mode, the fullscreen option, the network and sound options and
  * the driver texts. Back leaves it. Apply also keeps the options and changes the window. */
 void __cdecl optionsmenu(void)
 {
     const char *gl[3], *al[3];
-    int mode, start_mode, fullscreen, page = 0;
+    int mode, start_mode, fullscreen, page = 0, open_keys = 0;
 #ifdef SR_CLIENT_NATIVE
-    char old_master[MASTER_OVERRIDE_SIZE];
+    char old_master[MASTER_OVERRIDE_SIZE], old_name[sizeof sr_data_option.name];
 
     strcpy(old_master, sr_master_override);
+    strcpy(old_name, sr_data_option.name);
 #endif
 
     gl[0] = (const char *)glGetString(GL_VENDOR);
@@ -610,8 +672,16 @@ void __cdecl optionsmenu(void)
     options_input_names();
     resetmenuitems();
     while (cl_data_menu_items[0].pressed == 0 && cl_data_menu_items[1].pressed == 0 && cl_data_audio_menu_back == 0) {
-        options_items(&fullscreen, &page, &mode);
+        options_items(&fullscreen, &page, &mode, &open_keys);
         menu_input();
+#ifdef SR_CLIENT_NATIVE
+        options_drop_slashes();
+        if (open_keys) {
+            open_keys = 0;
+            bindingsmenu();
+            continue;
+        }
+#endif
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         glClear(GL_CLEAR_BITS);
         setuptextdisplay();
@@ -634,6 +704,9 @@ void __cdecl optionsmenu(void)
             getmasterserverip();
 #endif
     }
+#ifdef SR_CLIENT_NATIVE
+    options_keep_name(old_name);
+#endif
     resetmenuitems();
 }
 

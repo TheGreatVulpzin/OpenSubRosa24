@@ -10,6 +10,7 @@
 uint32_t __cdecl SDL_GetMouseState(int *, int *);
 uint32_t __cdecl SDL_GetRelativeMouseState(int *, int *);
 const uint8_t * __cdecl SDL_GetKeyboardState(int *);
+int __cdecl SDL_GetKeyFromScancode(int);
 void __cdecl SDL_PumpEvents(void);
 int __cdecl SDL_GetNumDisplayModes(int);
 int __cdecl SDL_GetDisplayMode(int, int, void *);
