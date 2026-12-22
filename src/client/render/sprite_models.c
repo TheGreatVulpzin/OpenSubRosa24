@@ -20,6 +20,7 @@
 #include "textures/opengl.h"
 #include "vectors.h"
 #include "collide.h"
+#include "setup/world_lock.h"
 
 #define g_sprites cl_data_sprite_models
 #define g_count sr_data_numofsprite_models
@@ -73,7 +74,7 @@ static float float_from_bits(unsigned bits)
 /* Start a piece. The kind is 0 for a shell casing and 1 for debris. The speed may be 0. The
  * rotation is three rows of 3 floats. The spin turns about a mix of two rows, at a random rate.
  * The result is the number of the piece, or -1 when all places are used. */
-int __cdecl createsprite_model(int kind, const vec3 *pos, const vec3 *vel, const vec3 *rot)
+static int __cdecl createsprite_model_impl(int kind, const vec3 *pos, const vec3 *vel, const vec3 *rot)
 {
     SpriteModel *piece;
     int index;
@@ -101,8 +102,14 @@ int __cdecl createsprite_model(int kind, const vec3 *pos, const vec3 *vel, const
     return index;
 }
 
+int __cdecl createsprite_model(int kind, const vec3 *pos, const vec3 *vel, const vec3 *rot)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    { int result_ = createsprite_model_impl(kind, pos, vel, rot); world_lock_leave(WORLD_LOCK_FX); return result_; }
+}
+
 /* Free a piece: the last piece takes its place. */
-void __cdecl deletesprite_model(int index)
+static void __cdecl deletesprite_model_impl(int index)
 {
     if (-1 < index && index < g_count) {
         g_count = g_count - 1;
@@ -111,8 +118,15 @@ void __cdecl deletesprite_model(int index)
     }
 }
 
+void __cdecl deletesprite_model(int index)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    deletesprite_model_impl(index);
+    world_lock_leave(WORLD_LOCK_FX);
+}
+
 /* Count down the life of every piece. A piece with no life left is freed. */
-void __cdecl sprite_modeltimetolive(void)
+static void __cdecl sprite_modeltimetolive_impl(void)
 {
     int index = 0;
 
@@ -124,6 +138,13 @@ void __cdecl sprite_modeltimetolive(void)
         else
             ++index;
     }
+}
+
+void __cdecl sprite_modeltimetolive(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    sprite_modeltimetolive_impl();
+    world_lock_leave(WORLD_LOCK_FX);
 }
 
 /* Add the corners of a landed piece to a list of vertices. Each corner takes its place from the
@@ -157,7 +178,7 @@ static void add_corners(const SpriteModel *piece, int model, SpriteVertex *list,
 }
 
 /* Move every piece for one tick. */
-void __cdecl sprite_model_simulation(void)
+static void __cdecl sprite_model_simulation_impl(void)
 {
     int index;
 
@@ -224,6 +245,13 @@ void __cdecl sprite_model_simulation(void)
     }
 }
 
+void __cdecl sprite_model_simulation(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    sprite_model_simulation_impl();
+    world_lock_leave(WORLD_LOCK_FX);
+}
+
 static void select_texture_unit(uint32_t unit)
 {
     cl_glActiveTextureARB(unit);
@@ -269,10 +297,17 @@ static void draw_list(const SpriteVertex *list, int count, int texture, int mode
 }
 
 /* Draw the landed shell casings and the landed pieces of debris. */
-void __cdecl renderspritemodels(int mode)
+static void __cdecl renderspritemodels_impl(int mode)
 {
     debug_addataint("numofshellverts", g_shell_count);
     draw_list(g_shell_verts, g_shell_count, g_texturelist.plain_orange, mode);
     debug_addataint("numofdebrisverts", g_debris_count);
     draw_list(g_debris_verts, g_debris_count, g_texturelist.material[3], mode);
+}
+
+void __cdecl renderspritemodels(int mode)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    renderspritemodels_impl(mode);
+    world_lock_leave(WORLD_LOCK_FX);
 }

@@ -42,6 +42,7 @@
 #define FLOOR_BITS 7
 #define CITY_SCALAR_BITS 6
 #define NUM_WHEELS 4
+#define NUM_SEATS (sizeof sr_data_objecttype[0].seats / sizeof sr_data_objecttype[0].seats[0])
 #define CITYOBJECT_ELEVATOR 2
 
 /* Read rows 1 and 2 of an orientation. Row 0 is their cross product. */
@@ -77,28 +78,51 @@ static void place_bone(Human *hm, int b)
     scaleaddvectors(&bone->pos, &bone->pos, &bone->rot[2], offset.z);
 }
 
+/* The count of a list. A packet that ends before it has no list. */
+static int read_count(void)
+{
+    uint32_t count = 0;
+
+    pbitread(&count, COUNT_BITS);
+    return (int)count;
+}
+
 /* The humans: the vehicle, the seat, the health, the bleeding flag and the bones. Bone 0 has
  * a place and an orientation, the other bones have joint angles. A record with the kind bit set
- * carries nothing more. */
+ * carries nothing more. Each list stops at the first record that the packet does not hold. */
 static void read_humans(ObjectPacket *op)
 {
     int i, b;
 
-    pbitread((uint32_t *)&op->num_humans, COUNT_BITS);
+    op->num_humans = read_count();
     for (i = 0; i < op->num_humans; i++) {
-        uint32_t id = 0, kind = 0;
+        uint32_t id = 0, kind = 0, vehicle = 0, seat = 0, health = 0, bleeding = 0;
         Human *hm;
 
         pbitread(&id, ID_BITS);
         pbitread(&kind, HUMAN_KIND_BITS);
+        /* The server sends the index, and the field has more numbers than the table. The rest of the packet has no sure place
+         * after a bad index, so the reader stops. */
+        if (packet_failed() || id >= SR_MAX_HUMAN) {
+            op->num_humans = i;
+            return;
+        }
         if (kind != 0)
             continue;
+        pbitreadnego(&vehicle, VEHICLE_BITS);
+        pbitread(&seat, SEAT_BITS);
+        pbitread(&health, HEALTH_BITS);
+        pbitread(&bleeding, BLEEDING_BITS);
+        if (packet_failed()) {
+            op->num_humans = i;
+            return;
+        }
         hm = &sr_data_human[id];
-        pbitreadnego((uint32_t *)&hm->vehicle_id, VEHICLE_BITS);
-        pbitread((uint32_t *)&hm->vehicle_seat, SEAT_BITS);
-        pbitread((uint32_t *)&hm->health, HEALTH_BITS);
-        hm->health -= HEALTH_BIAS;
-        pbitread((uint32_t *)&hm->bleeding, BLEEDING_BITS);
+        hm->vehicle_id = (int)vehicle;
+        /* The seat has 4 bits, and a vehicle has fewer seats. */
+        hm->vehicle_seat = seat < NUM_SEATS ? (int)seat : 0;
+        hm->health = (int)health - HEALTH_BIAS;
+        hm->bleeding = (int)bleeding;
         hm->net_tick_prev = hm->net_tick;
         hm->net_pos_prev = hm->net_pos;
         hm->net_tick = sr_data_game.ticks;
@@ -127,13 +151,17 @@ static void read_objects(ObjectPacket *op)
 {
     int i, k;
 
-    pbitread((uint32_t *)&op->num_objects, COUNT_BITS);
+    op->num_objects = read_count();
     for (i = 0; i < op->num_objects; i++) {
         uint32_t id = 0, mode = 0;
         Object *ob;
 
         pbitread(&id, ID_BITS);
         pbitread(&mode, OBJECT_MODE_BITS);
+        if (packet_failed()) {
+            op->num_objects = i;
+            return;
+        }
         ob = &sr_data_object[id];
         ob->net_tick_prev = ob->net_tick;
         ob->net_pos_prev = ob->net_pos;
@@ -163,12 +191,16 @@ static void read_items(ObjectPacket *op)
 {
     int i;
 
-    pbitread((uint32_t *)&op->num_items, COUNT_BITS);
+    op->num_items = read_count();
     for (i = 0; i < op->num_items; i++) {
         uint32_t id = 0, cash = 0;
         Item *it;
 
         pbitread(&id, ID_BITS);
+        if (packet_failed()) {
+            op->num_items = i;
+            return;
+        }
         it = &sr_data_item[id];
         unpackposition(&it->pos);
         read_orientation(it->rot, ROT_BITS);
@@ -186,12 +218,16 @@ static void read_cityobjects(ObjectPacket *op)
 {
     int i;
 
-    pbitread((uint32_t *)&op->num_cityobjects, COUNT_BITS);
+    op->num_cityobjects = read_count();
     for (i = 0; i < op->num_cityobjects; i++) {
         uint32_t id = 0;
         CityObjectRec *rec;
 
         pbitread(&id, ID_BITS);
+        if (packet_failed()) {
+            op->num_cityobjects = i;
+            return;
+        }
         rec = &sr_data_cityobject[id];
         rec->active = 1;
         rec->type = CITYOBJECT_ELEVATOR;

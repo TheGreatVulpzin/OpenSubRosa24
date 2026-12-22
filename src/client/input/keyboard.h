@@ -26,6 +26,7 @@ enum {
 };
 
 void checkkeyboard(void);
+void checkkeyboard_held(void);
 
 /* Return nonzero for a key press with no press in the transition buffer. */
 static INPUT_INLINE int input_pressed(int key)

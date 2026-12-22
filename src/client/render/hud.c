@@ -3,6 +3,7 @@
 #include "render/hud.h"
 
 #include "client.h"
+#include "input/bindings.h"
 #include "render/draw2d.h"
 #include "render/indicators.h"
 #include "render/map.h"
@@ -10,6 +11,7 @@
 #include "sr_runtime.h"
 #include "textures/opengl.h"
 #include "vectors.h"
+#include "render/world_view.h"
 
 #define GL_LINES 0x0001
 
@@ -47,6 +49,8 @@ enum {
     LABEL_FLAGS = 8,
     HELP_FLAGS = 1,
     HAND_FLAGS = 0x29,
+    /* The name of an item type is plain text, never a format. */
+    PLAIN_FLAG = 0x40,
     PACK_NUMBER_FLAGS = 0x20,
     PACK_NAME_FLAGS = 0x28
 };
@@ -108,7 +112,7 @@ static void draw_labels(int player, const Human *human)
     if (g_voice_mode == VOICE_YELL)
         drawtext("Yell", 4.0f, 612.0f, 24.0f, LABEL_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f);
     if (entry->menu != 0)
-        drawtext("Press Tab for Menu", 4.0f, 24.0f, 24.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+        drawtext("Press /s for Menu", 4.0f, 24.0f, 24.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f, binding_name(ACTION_MENU));
 }
 
 /* The items of the two hands. The hand that the keyboard selects is white and larger. */
@@ -128,15 +132,15 @@ static void draw_hands(const Player *player)
             int magazine = (int)code >> 8;
             float x;
 
-            if (hand == 0 && g_keyboard[KEY_LEFT_SHIFT] == 0) {
+            if (hand == 0 && !action_held(ACTION_OTHER_HAND)) {
                 red = green = blue = 1.0f;
                 size = 18.0f;
-            } else if (hand == 1 && g_keyboard[KEY_LEFT_SHIFT] != 0) {
+            } else if (hand == 1 && action_held(ACTION_OTHER_HAND)) {
                 red = green = blue = 1.0f;
                 size = 18.0f;
             }
             x = (float)(576.0 - (float)hand * 128.0);
-            drawtext(type->name, (float)(x + 8.0), 588.0f, size, HAND_FLAGS, red, green, blue, 1.0f);
+            drawtext(type->name, (float)(x + 8.0), 588.0f, size, HAND_FLAGS | PLAIN_FLAG, red, green, blue, 1.0f);
             if (type->ammo < 1) {
                 if (0 < magazine) {
                     if (magazine == 1)
@@ -170,7 +174,7 @@ static void draw_pack(const Player *player)
         drawtext("/i", x, 596.0f, 12.0f, PACK_NUMBER_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f, slot - 1);
         for (index = 0; index < player->hud_inventory[slot].count; ++index) {
             drawtext(sr_itemtypes[player->hud_inventory[slot].items[index] & 0xff].name, (float)(x + 8.0), row,
-                     16.0f, PACK_NAME_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f);
+                     16.0f, PACK_NAME_FLAGS | PLAIN_FLAG, 1.0f, 1.0f, 1.0f, 1.0f);
             row = (float)(row + 16.0);
         }
         x = (float)(x + 128.0);

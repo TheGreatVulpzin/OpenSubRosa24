@@ -6,10 +6,12 @@
 #include <string.h>
 
 #include "client.h"
+#include "input/bindings.h"
 #include "render/draw2d.h"
 #include "render/player_info.h"
 #include "render/text.h"
 #include "sr_runtime.h"
+#include "render/world_view.h"
 
 #define g_view_player cl_data_audio_camera.player
 #define g_game_state sr_data_game.state
@@ -234,7 +236,11 @@ static void draw_missions(int view)
     int shown = 0;
     int index;
 
+#ifdef SR_CLIENT_NATIVE
+    drawtext("Press /s to toggle info", 512.0f, 0.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, binding_name(ACTION_INFO));
+#else
     drawtext("Press C to toggle info", 512.0f, 0.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
+#endif
     g_fontnum = 1;
     if (sr_data_debugit != 0) {
         if (g_keyboard[KEY_DEBUG_FIRST_TEAM] != 0)

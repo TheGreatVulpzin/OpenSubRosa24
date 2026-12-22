@@ -9,6 +9,7 @@
 #include "render/view.h"
 
 #include "client.h"
+#include "setup/ab_switch.h"
 #include "setup/timers.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
@@ -66,8 +67,9 @@ void __cdecl rendermodelshadow(int model, const void *placement, const vec3 rota
     light.x = dotproduct((const vec3 *)g_light_position, &rotation[0]);
     light.y = dotproduct((const vec3 *)g_light_position, &rotation[1]);
     light.z = dotproduct((const vec3 *)g_light_position, &rotation[2]);
-    g_count = 0;
-    for (triangle = 0; triangle < record->num_tris; ++triangle) {
+    if (!ab_skip(AB_MSBUILD))
+        g_count = 0;
+    for (triangle = 0; triangle < record->num_tris && !ab_skip(AB_MSBUILD); ++triangle) {
         const MeshTri *indexes = &record->tris[triangle];
         const MeshTri *neighbors = &record->tri_neighbors[triangle];
         const char *verts = (const char *)record->render_verts;
@@ -99,7 +101,8 @@ void __cdecl rendermodelshadow(int model, const void *placement, const vec3 rota
     glPushMatrix();
     setupobjectrender(placement, rotation);
     glVertexPointer(3, GL_FLOAT, sizeof(vec3), g_list);
-    glDrawArrays(GL_TRIANGLES, 0, g_count);
+    if (!ab_skip(AB_MSDRAW))
+        glDrawArrays(GL_TRIANGLES, 0, g_count);
     glPopMatrix();
     stoptimer(g_timerlist.rendermodelshadow);
 }

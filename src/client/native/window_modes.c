@@ -384,6 +384,15 @@ void cl_window_mouse(int *x, int *y)
         *y = cl_data_render_height - 1;
 }
 
+/* A motion in window pixels to a motion in pixels of the frame of the game. */
+void cl_window_motion(double *dx, double *dy)
+{
+    if (!scaled)
+        return;
+    *dx = *dx * cl_data_render_width / dest_width;
+    *dy = *dy * cl_data_render_height / dest_height;
+}
+
 /* A position in the frame of the game to a position in the window (the test uses it to click). */
 void cl_window_to_window(int x, int y, int *window_x, int *window_y)
 {

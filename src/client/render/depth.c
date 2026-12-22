@@ -13,6 +13,8 @@
 #include "render/sectors.h"
 #include "render/shadow.h"
 #include "render/sprite_models.h"
+#include "setup/ab_switch.h"
+#include "setup/frame_log_gpu.h"
 #include "setup/timers.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
@@ -93,8 +95,10 @@ void __cdecl renderframedepth(void)
 {
     const ClientRenderOptions *options = (const ClientRenderOptions *)&sr_data_option;
     int debug_shadows = sr_data_debugit && !cl_data_audio_input_blocked && cl_data_keyboard[14];
+    int occlusion = options->ambient_occlusion;
     int i;
     starttimer(sr_data_timerlist.renderdepth);
+    frame_log_gpu_stage(GPU_STAGE_DEPTH);
     if (options->framebuffer)
         depth_attachment(sr_data_texturelist.sky);
     glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
@@ -107,9 +111,11 @@ void __cdecl renderframedepth(void)
     render_sectorlist(1);
     glEnableClientState(ARRAY_POSITION);
     for (i = 0; i < cl_data_sector_count; ++i)
-        render_sector_interior(cl_data_sector_list[i], 1);
+        if (!ab_skip(AB_INTERIORDEPTH))
+            render_sector_interior(cl_data_sector_list[i], 1);
     glDisableClientState(ARRAY_POSITION);
-    renderlandscape(1);
+    if (!ab_skip(AB_LANDSCAPEDEPTH))
+        renderlandscape(1);
     rendermodellist(1);
     for (i = 0; i < sr_data_numofsprite_models; ++i) {
         const SpriteModel *piece = &cl_data_sprite_models[i];
@@ -125,7 +131,7 @@ void __cdecl renderframedepth(void)
     renderspritemodels(1);
     rendertrackmodel(1);
     depth_program(-1);
-    if (!options->framebuffer)
+    if (!options->framebuffer && !ab_skip(AB_DEPTHCOPY))
         depth_copy(sr_data_texturelist.sky);
     if (options->framebuffer)
         depth_attachment(sr_data_texturelist.shadow_map);
@@ -140,16 +146,22 @@ void __cdecl renderframedepth(void)
         glColor4f(0.0f, 1.0f, 0.0f, 0.125f);
     }
     depth_program(PROGRAM_SHADOW);
-    render_areasectorshadow();
+    frame_log_gpu_stage(GPU_STAGE_SECTORSHADOW);
+    if (!ab_skip(AB_SECTORSHADOW) && !shadow_option_off(AB_SECTORSHADOW))
+        render_areasectorshadow();
     glEnableClientState(ARRAY_POSITION);
+    frame_log_gpu_stage(GPU_STAGE_INTERIORSHADOW);
     for (i = 0; i < cl_data_sector_count; ++i)
-        render_sector_interior_shadow2(cl_data_sector_list[i]);
-    if (!sr_data_debug.world_view)
+        if (!ab_skip(AB_INTERIORSHADOW) && !shadow_option_off(AB_INTERIORSHADOW))
+            render_sector_interior_shadow2(cl_data_sector_list[i]);
+    frame_log_gpu_stage(GPU_STAGE_MODELSHADOW);
+    if (!sr_data_debug.world_view && !ab_skip(AB_MODELSHADOW) && !shadow_option_off(AB_MODELSHADOW))
         for (i = 0; i < cl_data_frame_model_count; ++i) {
             const FrameEntry *entry = &cl_data_frame_models[i];
             if (entry->flags & 1)
                 rendermodelshadow(entry->model, &entry->pos, entry->rot);
         }
+    frame_log_gpu_stage(GPU_STAGE_SHADOWMASK);
     glDisableClientState(ARRAY_POSITION);
     depth_program(-1);
     disabletwosidedstencil();
@@ -176,15 +188,17 @@ void __cdecl renderframedepth(void)
     glMatrixMode(GL_TEXTURE);
     glLoadIdentity();
     glDisable(GL_TEXTURE_2D);
-    glBegin(GL_QUADS);
-    glColor3f(1.0f, 1.0f, 1.0f);
-    depth_quad();
-    glEnd();
+    if (!ab_skip(AB_MASKQUADS)) {
+        glBegin(GL_QUADS);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        depth_quad();
+        glEnd();
+    }
     glDisable(STENCIL_TEST);
     glEnable(GL_TEXTURE_2D);
     glColorMask(0, 1, 0, 0);
     depth_texture(sr_data_texturelist.sky);
-    if (!options->ambient_occlusion)
+    if (!occlusion)
         glDisable(GL_TEXTURE_2D);
     else {
         depth_program(PROGRAM_OCCLUSION);
@@ -192,11 +206,13 @@ void __cdecl renderframedepth(void)
         glEnable(GL_TEXTURE_2D);
         depth_texture(sr_data_texturelist.random_vectors);
     }
-    glBegin(GL_QUADS);
-    glColor3f(0.5f, 0.5f, 0.5f);
-    depth_quad();
-    glEnd();
-    if (!options->ambient_occlusion)
+    if (!ab_skip(AB_MASKQUADS)) {
+        glBegin(GL_QUADS);
+        glColor3f(0.5f, 0.5f, 0.5f);
+        depth_quad();
+        glEnd();
+    }
+    if (!occlusion)
         glEnable(GL_TEXTURE_2D);
     else {
         glDisable(GL_TEXTURE_2D);
@@ -209,11 +225,11 @@ void __cdecl renderframedepth(void)
     glDepthMask(1);
     glEnable(CULL_FACE);
     glFrontFace(FRONT_CW);
-    if (!options->framebuffer)
+    if (!options->framebuffer && !ab_skip(AB_DEPTHCOPY))
         depth_copy(sr_data_texturelist.shadow_map);
     else
         depth_attachment(sr_data_texturelist.frame_aux);
-    if (options->ambient_occlusion) {
+    if (occlusion) {
         float step[2];
         glColorMask(0, 1, 0, 0);
         glDepthMask(0);
@@ -221,10 +237,12 @@ void __cdecl renderframedepth(void)
         glDisable(GL_BLEND);
         step[0] = (float)(1.125 / (float)cl_data_render_width);
         step[1] = 0.0f;
-        blur_quad(step);
+        if (!ab_skip(AB_BLUR))
+            blur_quad(step);
         step[0] = 0.0f;
         step[1] = (float)(1.125 / (float)cl_data_render_height);
-        blur_quad(step);
+        if (!ab_skip(AB_BLUR))
+            blur_quad(step);
         glColorMask(1, 1, 1, 0);
         glDepthMask(1);
         glEnable(GL_DEPTH_TEST);

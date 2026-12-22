@@ -3,6 +3,7 @@
  * Wheel events select zoom or spectator distance with gradual interpolation.
  */
 #include "input/camera.h"
+#include "input/bindings.h"
 #include "input/keyboard.h"
 #include "sr_math.h"
 #include "sr_runtime.h"
@@ -20,22 +21,22 @@
 #define SPECTATOR_SLOW_SCALE 0.25
 #define CAMERA_ZOOM_INCREMENT 0.125
 
-/* Translate the camera in key order. Each coordinate write rounds to float. */
-static void camera_translate(InputCamera *camera, float speed)
+/* Translate the camera in the order of the keys, which are the four directions of the caller. Each coordinate write rounds to float. */
+static void camera_translate(InputCamera *camera, float speed, int forward, int back, int left, int right)
 {
-    if (cl_data_keyboard[KEY_W]) {
+    if (forward) {
         camera->pos.x = (float)(x87_sin(camera->yaw) * speed + camera->pos.x);
         camera->pos.z = (float)(camera->pos.z - x87_cos(camera->yaw) * speed);
     }
-    if (cl_data_keyboard[KEY_S]) {
+    if (back) {
         camera->pos.x = (float)(camera->pos.x - x87_sin(camera->yaw) * speed);
         camera->pos.z = (float)(x87_cos(camera->yaw) * speed + camera->pos.z);
     }
-    if (cl_data_keyboard[KEY_A]) {
+    if (left) {
         camera->pos.x = (float)(camera->pos.x - x87_cos(camera->yaw) * speed);
         camera->pos.z = (float)(camera->pos.z - x87_sin(camera->yaw) * speed);
     }
-    if (cl_data_keyboard[KEY_D]) {
+    if (right) {
         camera->pos.x = (float)(x87_cos(camera->yaw) * speed + camera->pos.x);
         camera->pos.z = (float)(x87_sin(camera->yaw) * speed + camera->pos.z);
     }
@@ -54,7 +55,7 @@ void movecamera(int camera_index)
     float sensitivity;
     if (cl_data_keyboard[KEY_CONTROL])
         speed = (float)((double)speed * FREE_CAMERA_SLOW_SCALE);
-    camera_translate(camera, speed);
+    camera_translate(camera, speed, cl_data_keyboard[KEY_W], cl_data_keyboard[KEY_S], cl_data_keyboard[KEY_A], cl_data_keyboard[KEY_D]);
     sensitivity = (float)(1.0 - camera->zoom);
     if (mouse->right) {
         camera->yaw = (float)((double)(float)mouse->dx * sensitivity / CAMERA_MOUSE_SCALE + camera->yaw);
@@ -77,7 +78,7 @@ void movecamera2(int camera_index)
     float speed = cl_data_keyboard[KEY_SHIFT] ? SPECTATOR_FAST_SPEED : SPECTATOR_SPEED;
     if (cl_data_keyboard[KEY_CONTROL])
         speed = (float)((double)speed * SPECTATOR_SLOW_SCALE);
-    camera_translate(camera, speed);
+    camera_translate(camera, speed, action_held(ACTION_FORWARD), action_held(ACTION_BACK), action_held(ACTION_LEFT), action_held(ACTION_RIGHT));
     camera->yaw = (float)((double)(float)mouse->dx / CAMERA_MOUSE_SCALE + camera->yaw);
     if (!sr_data_option.invertmouse)
         camera->pitch = (float)((double)(float)mouse->dy / CAMERA_MOUSE_SCALE + camera->pitch);

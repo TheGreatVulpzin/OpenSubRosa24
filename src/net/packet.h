@@ -18,6 +18,10 @@ int cs_pwrite(const void *data, int size, int count);
 int cs_pread(void *dst, int size, int count);
 int packet_complete(uint8_t type);
 int recvpacket(void);
+/* True after a read that asked for more bits than the packet has. Every later read of the packet fails too. */
+int packet_failed(void);
+/* True when the last packet came from this address (host byte order). */
+int packet_is_from(uint32_t ip, uint16_t port);
 void sendpacket(uint32_t ip, uint16_t port);
 void packangle(const float *angle, uint32_t bits);
 void packposition(const vec3 *pos);

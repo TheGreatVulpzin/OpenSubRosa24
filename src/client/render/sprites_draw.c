@@ -10,6 +10,7 @@
 #include "textures/opengl.h"
 #include "util.h"
 #include "vectors.h"
+#include "setup/world_lock.h"
 
 enum { ARRAY_POSITION = 0x8074, ARRAY_NORMAL = 0x8075, ARRAY_TEXCOORD = 0x8078,
        CULL_FACE = 0xb44, LINE_SMOOTH = 0xb20, LINES = 1,
@@ -61,7 +62,7 @@ static void glass_normal(vec3 *normal, const vec3 *position)
 }
 
 /* Draw particles, the faces and edges of glass and the short light traces. */
-void __cdecl rendersprites(void)
+static void __cdecl rendersprites_impl(void)
 {
     int index;
     float red = (float)(cl_data_light_ambient[0] * 0.25);
@@ -190,4 +191,11 @@ void __cdecl rendersprites(void)
     glEnable(CULL_FACE);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(1);
+}
+
+void __cdecl rendersprites(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    rendersprites_impl();
+    world_lock_leave(WORLD_LOCK_FX);
 }

@@ -45,6 +45,8 @@ void cl_window_swap(void *window);
 /* A mouse position in the window to a position in the frame of the game, and the other way. */
 void cl_window_mouse(int *x, int *y);
 void cl_window_to_window(int x, int y, int *window_x, int *window_y);
+/* A motion in window pixels to a motion in pixels of the frame of the game. */
+void cl_window_motion(double *dx, double *dy);
 #endif
 
 #endif /* CL_NATIVE_WINDOW_MODES_H */

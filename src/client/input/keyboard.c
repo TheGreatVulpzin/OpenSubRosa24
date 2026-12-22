@@ -17,3 +17,9 @@ void checkkeyboard(void)
     if (cl_data_keyboard[KEY_RIGHT_SHIFT])
         cl_data_keyboard[KEY_SHIFT] = 1;
 }
+
+/* A poll with no change in the keys: the keys now are the keys before. A tick after the first of a frame uses this, so it calls no SDL. */
+void checkkeyboard_held(void)
+{
+    memcpy(cl_data_prevkeyboard, cl_data_keyboard, KEY_COPY_COUNT);
+}

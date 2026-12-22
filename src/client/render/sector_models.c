@@ -11,6 +11,7 @@
 #include "client.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
+#include "render/lists.h"
 #include "render/sector_model.h"
 
 enum { SECTOR_LIMIT = 8192, MESH_WORDS = 1024, WORD_BITS = 32,
@@ -78,6 +79,8 @@ void area_resetsector(int sector)
     if ((unsigned)sector < SECTOR_LIMIT && sr_data_area_sector.records[sector].used) {
         BlockSector *block = &sr_data_area_sector.records[sector];
         int slot;
+        sector_shadow_invalidate();
+        interior_shadow_invalidate(sector);
         area_buildsectormodel(sector);
         area_submitsectormodel(sector);
         for (slot = 0; slot < 4; ++slot)

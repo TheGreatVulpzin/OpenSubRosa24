@@ -12,6 +12,7 @@
 #include "textures/opengl.h"
 #include "vectors.h"
 #include "view.h"
+#include "render/world_view.h"
 
 enum { ARRAY_POSITION = 0x8074, ARRAY_NORMAL = 0x8075, ARRAY_TEXCOORD = 0x8078,
        TEXTURE0 = 0x84c0, TEXTURE1 = 0x84c1, TEXTURE2 = 0x84c2,

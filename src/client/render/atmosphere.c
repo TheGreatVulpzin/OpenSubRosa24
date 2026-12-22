@@ -3,6 +3,7 @@
 
 #include "client.h"
 #include "gl_slots.h"
+#include "setup/ab_switch.h"
 #include "setup/timers.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
@@ -54,6 +55,8 @@ void __cdecl renderframeatmosphere(float scale)
 {
     ProgramObject *program = &g_programs[PROGRAM_ATMOSPHERE];
 
+    if (ab_skip(AB_ATMOSPHERE))
+        return;
     starttimer(g_timerlist.renderatmosphere);
     glColorMask(1, 1, 1, 0);
     glDepthMask(0);

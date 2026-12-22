@@ -2,7 +2,12 @@
  * parts with windows and the shadow volumes. */
 #include "render/sectors.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 #include "client.h"
+#include "render/lists.h"
+#include "setup/ab_switch.h"
 #include "setup/timers.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
@@ -87,6 +92,8 @@ void __cdecl render_sector_alpha(int sector, int mode)
 {
     int slot;
 
+    if (ab_skip(AB_WINDOWS))
+        return;
     starttimer(g_timerlist.renderinteriorwindows);
     glColor3f(1.0f, 1.0f, 1.0f);
     for (slot = 0; slot < SLOTS_PER_SECTOR; ++slot) {
@@ -150,16 +157,78 @@ static void add_shadow_triangle(const InteriorMesh *mesh, int triangle, const fl
     push_triangle(&corner[5], &corner[4], &corner[3]);
 }
 
+/* The volumes of a sector depend only on its interiors and on the light, and both stay the same for many frames, so each sector keeps its list.
+ * An entry is good while the light has the same bits, the four interior numbers are the same and the generation of the sector is the same
+ * (interior_shadow_invalidate is called when the sector or its interiors are built again). The cache has a budget, and a sector that does not
+ * fit is built in each frame, as before. */
+enum { CACHE_SECTORS = 0x2000, CACHE_BUDGET = 64 * 1024 * 1024 };
+
+typedef struct ShadowCache {
+    unsigned epoch;
+    unsigned generation;
+    float light[3];
+    int interior[SLOTS_PER_SECTOR];
+    int count;
+    int capacity; /* in vertices */
+    vec3 *vertices;
+    int valid;
+} ShadowCache;
+
+static ShadowCache g_cache[CACHE_SECTORS];
+static unsigned g_sector_generation[CACHE_SECTORS];
+static unsigned g_epoch = 1;
+static int g_cache_bytes;
+static int g_hits, g_misses;
+
+void interior_shadow_invalidate(int sector)
+{
+    if (sector >= 0 && sector < CACHE_SECTORS)
+        g_sector_generation[sector]++;
+}
+
+void interior_shadow_invalidate_all(void)
+{
+    g_epoch++;
+}
+
+int interior_shadow_hits(void)
+{
+    return g_hits;
+}
+
+int interior_shadow_misses(void)
+{
+    return g_misses;
+}
+
 /* Draw the shadow volumes of the interiors of a sector as triangles. */
 void __cdecl render_sector_interior_shadow2(int sector)
 {
     const float *light = cl_data_light_position;
+    ShadowCache *cache = sector >= 0 && sector < CACHE_SECTORS ? &g_cache[sector] : NULL;
+    const vec3 *draw_from = cl_data_shadow_list;
     int slot;
     int triangle;
+    int hit = 0;
 
     starttimer(g_timerlist.renderinteriorshadow);
-    cl_data_shadow_count = 0;
-    for (slot = 0; slot < SLOTS_PER_SECTOR; ++slot) {
+    if (cache != NULL && cache->valid && cache->epoch == g_epoch && cache->generation == g_sector_generation[sector] && shadow_light_same(cache->light, light) &&
+        !ab_skip(AB_NOCACHEIS) && !ab_skip(AB_ISBUILD)) {
+        hit = 1;
+        for (slot = 0; slot < SLOTS_PER_SECTOR; ++slot)
+            if (cache->interior[slot] != sector_interior(sector, slot))
+                hit = 0;
+    }
+    if (hit) {
+        g_hits++;
+        draw_from = cache->vertices;
+        cl_data_shadow_count = cache->count;
+    } else {
+        g_misses++;
+    }
+    if (!ab_skip(AB_ISBUILD) && !hit)
+        cl_data_shadow_count = 0;
+    for (slot = 0; slot < SLOTS_PER_SECTOR && !ab_skip(AB_ISBUILD) && !hit; ++slot) {
         int interior = sector_interior(sector, slot);
         const InteriorMesh *mesh;
 
@@ -174,7 +243,33 @@ void __cdecl render_sector_interior_shadow2(int sector)
             add_shadow_triangle(mesh, triangle, light);
         }
     }
-    glVertexPointer(3, GL_FLOAT, sizeof(vec3), cl_data_shadow_list);
-    glDrawArrays(GL_TRIANGLES, 0, cl_data_shadow_count);
+    if (!hit && cache != NULL && !ab_skip(AB_ISBUILD)) {
+        const int bytes = cl_data_shadow_count * (int)sizeof(vec3);
+
+        /* Keep the list for the next frame, if the budget has room. A list that does not fit makes the entry invalid. */
+        cache->valid = 0;
+        if (cl_data_shadow_count > cache->capacity && g_cache_bytes + bytes - cache->capacity * (int)sizeof(vec3) <= CACHE_BUDGET) {
+            vec3 *grown = (vec3 *)realloc(cache->vertices, (size_t)bytes);
+
+            if (grown != NULL) {
+                g_cache_bytes += bytes - cache->capacity * (int)sizeof(vec3);
+                cache->vertices = grown;
+                cache->capacity = cl_data_shadow_count;
+            }
+        }
+        if (cl_data_shadow_count <= cache->capacity) {
+            memcpy(cache->vertices, cl_data_shadow_list, (size_t)bytes);
+            cache->count = cl_data_shadow_count;
+            cache->epoch = g_epoch;
+            cache->generation = g_sector_generation[sector];
+            memcpy(cache->light, light, sizeof cache->light);
+            for (slot = 0; slot < SLOTS_PER_SECTOR; ++slot)
+                cache->interior[slot] = sector_interior(sector, slot);
+            cache->valid = 1;
+        }
+    }
+    glVertexPointer(3, GL_FLOAT, sizeof(vec3), draw_from);
+    if (!ab_skip(AB_ISDRAW))
+        glDrawArrays(GL_TRIANGLES, 0, cl_data_shadow_count);
     stoptimer(g_timerlist.renderinteriorshadow);
 }

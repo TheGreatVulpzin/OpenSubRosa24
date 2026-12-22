@@ -26,6 +26,7 @@ static char clipboard_out[256];
 
 void __cdecl SDL_Delay(uint32_t ms) { (void)ms; }
 void __cdecl updateplayticket(void) {}
+void frame_log_window_event(int event, int data1, int data2) { (void)event; (void)data1; (void)data2; }
 int __cdecl SDL_PollEvent(void *event)
 {
     if (script_next >= script_count)

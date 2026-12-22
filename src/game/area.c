@@ -9,6 +9,16 @@
 
 #include <string.h>
 
+#include "sr_area_lock.h"
+
+void (*sr_area_lock_hook)(int enter);
+
+static void area_lock(int enter)
+{
+    if (sr_area_lock_hook != 0)
+        sr_area_lock_hook(enter);
+}
+
 #define g_area_block sr_data_area_block
 
 /* The index of a block in its sector, or of a sector in its chunk. */
@@ -122,14 +132,21 @@ int area_getnextsector(void)
     return -1;
 }
 
-void area_marksector(uint32_t area, int x, int y, int z)
+static void area_marksector_impl(uint32_t area, int x, int y, int z)
 {
     int s, cell;
     if (area < NUM_AREAS && (s = area_blocksector(area, x, y, z, &cell)) != -1)
         g_sectors[s].dirty = 1;
 }
 
-int area_createchunk(uint32_t area, int cx, int cy, int cz)
+void area_marksector(uint32_t area, int x, int y, int z)
+{
+    area_lock(1);
+    area_marksector_impl(area, x, y, z);
+    area_lock(0);
+}
+
+static int area_createchunk_impl(uint32_t area, int cx, int cy, int cz)
 {
     Area *a;
     int c, i;
@@ -148,7 +165,13 @@ int area_createchunk(uint32_t area, int cx, int cy, int cz)
     return c;
 }
 
-int area_createsector(uint32_t area, uint32_t chunk, int sx, int sy, int sz)
+int area_createchunk(uint32_t area, int cx, int cy, int cz)
+{
+    area_lock(1);
+    { int result_ = area_createchunk_impl(area, cx, cy, cz); area_lock(0); return result_; }
+}
+
+static int area_createsector_impl(uint32_t area, uint32_t chunk, int sx, int sy, int sz)
 {
     Area *a;
     BlockSector *sector;
@@ -177,6 +200,12 @@ int area_createsector(uint32_t area, uint32_t chunk, int sx, int sy, int sz)
         sector->interior_models[i] = -1;
     sector->unused_584c = 0;
     return s;
+}
+
+int area_createsector(uint32_t area, uint32_t chunk, int sx, int sy, int sz)
+{
+    area_lock(1);
+    { int result_ = area_createsector_impl(area, chunk, sx, sy, sz); area_lock(0); return result_; }
 }
 
 static int area_cellsector(uint32_t area, int x, int y, int z, int *cell)
@@ -208,7 +237,7 @@ static void interior_release(int sector, int y)
     }
 }
 
-void area_setblock(uint32_t area, int x, int y, int z, uint32_t word)
+static void area_setblock_impl(uint32_t area, int x, int y, int z, uint32_t word)
 {
     int s, cell;
     if (area < NUM_AREAS && (s = area_cellsector(area, x, y, z, &cell)) != -1) {
@@ -217,7 +246,14 @@ void area_setblock(uint32_t area, int x, int y, int z, uint32_t word)
     }
 }
 
-void area_setblockcolor(uint32_t area, int x, int y, int z, uint32_t color)
+void area_setblock(uint32_t area, int x, int y, int z, uint32_t word)
+{
+    area_lock(1);
+    area_setblock_impl(area, x, y, z, word);
+    area_lock(0);
+}
+
+static void area_setblockcolor_impl(uint32_t area, int x, int y, int z, uint32_t color)
 {
     int s, cell;
     if (area < NUM_AREAS && (s = area_cellsector(area, x, y, z, &cell)) != -1) {
@@ -226,7 +262,14 @@ void area_setblockcolor(uint32_t area, int x, int y, int z, uint32_t color)
     }
 }
 
-void area_interior_setblock(uint32_t area, int x, int y, int z, uint32_t word)
+void area_setblockcolor(uint32_t area, int x, int y, int z, uint32_t color)
+{
+    area_lock(1);
+    area_setblockcolor_impl(area, x, y, z, color);
+    area_lock(0);
+}
+
+static void area_interior_setblock_impl(uint32_t area, int x, int y, int z, uint32_t word)
 {
     int s, cell;
     if (area < NUM_AREAS && (s = area_blocksector(area, x, y, z, &cell)) != -1) {
@@ -236,13 +279,27 @@ void area_interior_setblock(uint32_t area, int x, int y, int z, uint32_t word)
     }
 }
 
-void area_interior_setobject(uint32_t area, int x, int y, int z, uint32_t object)
+void area_interior_setblock(uint32_t area, int x, int y, int z, uint32_t word)
+{
+    area_lock(1);
+    area_interior_setblock_impl(area, x, y, z, word);
+    area_lock(0);
+}
+
+static void area_interior_setobject_impl(uint32_t area, int x, int y, int z, uint32_t object)
 {
     int s, cell;
     if (area < NUM_AREAS && (s = area_blocksector(area, x, y, z, &cell)) != -1) {
         g_sectors[s].cityobjects[cell] = object;
         interior_release(s, y);
     }
+}
+
+void area_interior_setobject(uint32_t area, int x, int y, int z, uint32_t object)
+{
+    area_lock(1);
+    area_interior_setobject_impl(area, x, y, z, object);
+    area_lock(0);
 }
 
 static const struct {
@@ -266,7 +323,7 @@ static void area_exposeneighbour(uint32_t area, int x, int y, int z, uint32_t fa
     }
 }
 
-void area_deleteblock(uint32_t area, int x, int y, int z)
+static void area_deleteblock_impl(uint32_t area, int x, int y, int z)
 {
     int s, cell;
     BlockSector *sector;
@@ -286,6 +343,13 @@ void area_deleteblock(uint32_t area, int x, int y, int z)
     sector->dirty = 1;
 }
 
+void area_deleteblock(uint32_t area, int x, int y, int z)
+{
+    area_lock(1);
+    area_deleteblock_impl(area, x, y, z);
+    area_lock(0);
+}
+
 int area_breakblock(uint32_t area, int x, int y, int z, uint32_t word, int face,
                     const vec3 *pos, const vec3 *vel)
 {
@@ -297,7 +361,7 @@ int area_breakblock(uint32_t area, int x, int y, int z, uint32_t word, int face,
     return 1;
 }
 
-void area_createblock(uint32_t area, int x, int y, int z, uint32_t word, const uint16_t tex[8])
+static void area_createblock_impl(uint32_t area, int x, int y, int z, uint32_t word, const uint16_t tex[8])
 {
     int s, cell, i, dx, dy, dz;
     BlockSector *sector;
@@ -341,7 +405,14 @@ void area_createblock(uint32_t area, int x, int y, int z, uint32_t word, const u
     }
 }
 
-void area_interior_createblock(uint32_t area, int x, int y, int z, uint32_t word, const uint16_t tex[8])
+void area_createblock(uint32_t area, int x, int y, int z, uint32_t word, const uint16_t tex[8])
+{
+    area_lock(1);
+    area_createblock_impl(area, x, y, z, word, tex);
+    area_lock(0);
+}
+
+static void area_interior_createblock_impl(uint32_t area, int x, int y, int z, uint32_t word, const uint16_t tex[8])
 {
     int s, cell, i, dx, dy, dz;
     if (area >= NUM_AREAS || (s = area_blocksector(area, x, y, z, &cell)) == -1)
@@ -365,7 +436,14 @@ void area_interior_createblock(uint32_t area, int x, int y, int z, uint32_t word
     area_marksector(area, x, y, z);
 }
 
-void createarea(uint32_t area, const vec3 *origin, int size_x, int size_y, int size_z, float block_size)
+void area_interior_createblock(uint32_t area, int x, int y, int z, uint32_t word, const uint16_t tex[8])
+{
+    area_lock(1);
+    area_interior_createblock_impl(area, x, y, z, word, tex);
+    area_lock(0);
+}
+
+static void createarea_impl(uint32_t area, const vec3 *origin, int size_x, int size_y, int size_z, float block_size)
 {
     Area *a;
     int *index;
@@ -402,4 +480,11 @@ void createarea(uint32_t area, const vec3 *origin, int size_x, int size_y, int s
     a->box_max.y = (float)((double)size_y * 8.0 * 8.0 * (double)block_size + (double)origin->y);
     a->box_max.z = (float)((double)size_z * 8.0 * 8.0 * (double)block_size + (double)origin->z);
     a->unused_0064 = 0;
+}
+
+void createarea(uint32_t area, const vec3 *origin, int size_x, int size_y, int size_z, float block_size)
+{
+    area_lock(1);
+    createarea_impl(area, origin, size_x, size_y, size_z, block_size);
+    area_lock(0);
 }

@@ -8,6 +8,7 @@
 #include "render/text.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
+#include "render/world_view.h"
 
 /* Draw one integer row and advance by the text height. */
 static void debug_integer_row(const char *format, float x, float *y, float height, int value)
@@ -59,7 +60,7 @@ void __cdecl displaydebuginfo(void)
         y = 64.0f;
         for (i = 0; i < 256; ++i) {
             if (sr_data_player[i].active && !sr_data_player[i].is_bot) {
-                drawtext(sr_data_player[i].name, 512.0f, y, 16.0f, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+                drawtext(sr_data_player[i].name, 512.0f, y, 16.0f, 0x40, 1.0f, 1.0f, 1.0f, 1.0f);
                 y = (float)(y + 16.0);
             }
         }

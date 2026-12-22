@@ -14,6 +14,7 @@
 #include "packet.h"
 #include "render/sector_models.h"
 #include "account_actions.h"
+#include "input/input_frame.h"
 #include "input/key_events.h"
 #include "debug/debug.h"
 #include "editor/building_loop.h"
@@ -31,7 +32,15 @@
 #include "render/messages.h"
 #include "render/text.h"
 #include "render/view.h"
+#define WORLD_VIEW_KEEP_NAMES
+#include "render/world_view.h"
+#include "setup/frame_log.h"
+#include "setup/frame_log_gpu.h"
+#include "setup/ab_switch.h"
+#include "setup/process_priority.h"
 #include "setup/simulation.h"
+#include "setup/tick_thread.h"
+#include "setup/world_lock.h"
 #include "sr_math.h"
 #include "sr_runtime.h"
 #include "textures/opengl.h"
@@ -49,16 +58,16 @@
 #include "sr_server.h"
 
 #define g_game sr_data_game
-#define g_human sr_data_human
-#define g_player sr_data_player
+#define g_human sr_view_human
+#define g_player sr_view_player
 #define g_debugit sr_data_debugit
 #define g_view cl_data_audio_camera.player
 #define g_keys cl_data_keyboard
 
 #define NUM_PLAYERS 256
-#define NUM_HUMANS 512
+#define NUM_HUMANS SR_MAX_HUMAN
 #define NUM_SECTORS 0x2000
-#define NUM_OBJECTS 1024
+#define NUM_OBJECTS SR_MAX_OBJECT
 #define NUM_CHANNELS 8
 #define NUM_FRAMES 64
 #define FRAME_RING 32
@@ -235,13 +244,25 @@ static void frame_textures(void)
             area_resetsector(i);
 }
 
+/* The width of the view at a distance of 1, on each side: the tangent of half of the angle of the option, less the zoom. At 90 degrees with no
+ * zoom it is 1. */
+static float camera_projection(float zoom)
+{
+    float wide = 1.0f;
+#ifdef SR_CLIENT_NATIVE
+    if (cl_fov != FOV_DEFAULT)
+        wide = (float)tan((double)(cl_fov < FOV_MIN ? FOV_MIN : cl_fov > FOV_MAX ? FOV_MAX : cl_fov) * (3.14159265358979 / 360.0));
+#endif
+    return (float)((1.0 - zoom) * wide);
+}
+
 /* Turn the camera from a yaw and a pitch, at a distance behind its place. */
 static void camera_from_angles(const InputCamera *from, int back)
 {
     vec3 *rot = cl_data_audio_camera.rot;
 
     cl_data_audio_camera.pos = from->pos;
-    cl_data_audio_camera.projection = 1.0f;
+    cl_data_audio_camera.projection = camera_projection(0.0f);
     resetorientation(rot);
     rotateorientation(rot, &rot[1], from->yaw);
     rotateorientation(rot, rot, from->pitch);
@@ -264,7 +285,7 @@ static void frame_camera_free(void)
         resetorientation(cl_data_audio_camera.rot);
         rotateorientation(cl_data_audio_camera.rot, &cl_data_audio_camera.rot[1], ((InputCamera *)sr_data_camera)[0].yaw);
         rotateorientation(cl_data_audio_camera.rot, cl_data_audio_camera.rot, ((InputCamera *)sr_data_camera)[0].pitch);
-        cl_data_audio_camera.projection = 1.0f;
+        cl_data_audio_camera.projection = camera_projection(0.0f);
         zerovector((unsigned int *)&cl_data_audio_camera.vel);
         return;
     }
@@ -297,7 +318,7 @@ static void frame_camera_look(const Human *human, int index)
         angle = angulardistance((float)(human->pitch + human->arm_pitch), angle);
         rotateorientation(rot, rot, (float)(angle * 0.75 * weight));
     } else {
-        const vec3 *vehicle = sr_data_object[human->vehicle_id].rot;
+        const vec3 *vehicle = sr_view_object[human->vehicle_id].rot;
         float side = dotproduct(&rot[2], &vehicle[0]);
         float up = dotproduct(&rot[2], &vehicle[1]);
         float ahead = dotproduct(&rot[2], &vehicle[2]);
@@ -332,7 +353,7 @@ static void frame_camera_head(int index)
     rotateorientation(rot, &rot[1], human->axis);
     rotateorientation(rot, rot, (float)(human->pitch * 0.5));
     rotateorientation(rot, rot, (float)(human->pitch * 0.5));
-    cl_data_audio_camera.projection = (float)(1.0 - g_player[g_view].zoom);
+    cl_data_audio_camera.projection = camera_projection(g_player[g_view].zoom);
     rot[0] = head->rot[0];
     rot[1] = head->rot[1];
     rot[2] = head->rot[2];
@@ -426,7 +447,8 @@ static void frame_spectator_texts(void)
 
         if (team == -1)
             team = NO_TEAM_COLOR;
-        drawtext(g_player[owner].name, 512.0f, 528.0f, 20.0f, 0x21, sr_data_teamcolor[team * 3],
+        /* 0x40: the name is plain text. A name with a code such as "/s" would read an argument that is not there. */
+        drawtext(g_player[owner].name, 512.0f, 528.0f, 20.0f, 0x61, sr_data_teamcolor[team * 3],
                  sr_data_teamcolor[team * 3 + 1], sr_data_teamcolor[team * 3 + 2], 1.0f);
     }
     drawtext("Press Space to switch player", 512.0f, 548.0f, 16.0f, 0x21, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -475,7 +497,7 @@ static void frame_display(void)
     int voice_shown = g_view != -1 && sr_data_speex.voice_ring[g_view].voice_off == 0;
 
     setuptextdisplay();
-    if (sr_data_option.frame_overlay != 0)
+    if (sr_data_option.frame_overlay != 0 && !ab_skip(AB_OVERLAY))
         frame_overlay();
     if (sr_data_game.hide_hud == 0 && g_game.state != 0 && g_view != -1)
         drawhud(g_view);
@@ -514,8 +536,8 @@ static void frame_display(void)
                        0, 1.0f, 1.0f, 1.0f, 1.0f);
         glEnable(GL_BLEND);
     }
-    if (cl_data_input_cursor != 0)
-        drawmousecursor(cl_data_input_mouse.x, cl_data_input_mouse.y, 16, 1.0f, 1.0f, 1.0f, 1.0f);
+    if (*sr_view_cursor != 0)
+        drawmousecursor(sr_view_mouse->x, sr_view_mouse->y, 16, 1.0f, 1.0f, 1.0f, 1.0f);
     if (g_debugit != 0)
         frame_debug_values();
 }
@@ -543,11 +565,10 @@ static void frame_timing(void)
 
 /* Run the ticks of the frame: wait up to 20 ms for the first tick, then 4 more. A joined game
  * then runs up to 50 more ticks until the server sent its state. */
-static void frame_ticks(void)
+static void frame_ticks_run(void)
 {
     int i;
 
-    sr_data_area_sector.client_connected = 0;
     for (i = 0; checksimulation(1) == 0 && i < FIRST_WAIT_STEPS; i++)
         SDL_Delay(1);
     for (i = 0; i < EXTRA_TICKS; i++)
@@ -558,6 +579,62 @@ static void frame_ticks(void)
         checksimulation(1);
         SDL_Delay(1);
     }
+}
+
+/* The ticks of a frame in the thread. They run for as long as the draw takes, each one when its time has come, so the game keeps its rate of
+ * ticks. A burst after the draw would run only the ticks that are due at the start of the frame, and the game would run slow. When the draw
+ * ends, the ticks that are due now run too. */
+static void frame_ticks_run_async(void)
+{
+    int i;
+
+    while (!tick_thread_should_stop()) {
+        if (checksimulation(1) == 0)
+            tick_thread_sleep(1);
+    }
+    for (i = 0; i < EXTRA_TICKS; i++)
+        checksimulation(1);
+    if (sr_data_server.active != 0)
+        return;
+    for (i = 0; sr_data_area_sector.client_connected == 0 && i < CATCH_UP_STEPS; i++) {
+        checksimulation(1);
+        SDL_Delay(1);
+    }
+}
+
+/* The input of the frame is polled here, on the main thread. The ticks then run on their own thread with SR_TICK_THREAD=1, and the main
+ * thread waits for them. */
+static void frame_ticks(void)
+{
+    sr_data_area_sector.client_connected = 0;
+    input_frame_sample();
+    tick_thread_run(frame_ticks_run);
+}
+
+/* With SR_TICK_ASYNC=1 the ticks of the frame start here, at the start of the frame, and run while the main thread draws. The main thread
+ * holds the sectors lock until the draw ends, so a tick that edits a block waits for it. */
+static void frame_ticks_begin(void)
+{
+    world_lock_enter(WORLD_LOCK_SECTORS);
+    sr_data_area_sector.client_connected = 0;
+    input_frame_sample();
+    tick_thread_start(frame_ticks_run_async);
+}
+
+/* The end of the draw: free the sectors and wait for the ticks. */
+static void frame_ticks_end(void)
+{
+    world_lock_leave(WORLD_LOCK_SECTORS);
+    tick_thread_finish();
+}
+
+/* The sound and the voice use the state that the ticks write, so with the ticks in the thread they run after it ends. */
+static void frame_audio(void)
+{
+    if (sr_data_server.active != 0)
+        frame_voice();
+    soundsimulation(&cl_data_audio_camera.pos, cl_data_audio_camera.rot, &cl_data_audio_camera.vel);
+    getaudioinput(g_view == -1 ? 0 : g_view);
 }
 
 /* Run a menu or an editor from the game, with the relative mouse off. */
@@ -635,24 +712,60 @@ static void game_end(void)
 /* Run a game until the link is lost or the window closes. */
 void __cdecl gameloop(void)
 {
+    int async;
+
+    process_priority_apply();
     game_start();
     while (g_game.link_state < LINK_LOST && cl_data_audio_menu_back == 0) {
         sr_data_debug.frame_start = SDL_GetTicks();
+        world_view_take();
+        async = tick_thread_async();
+        if (async)
+            frame_ticks_begin();
+        frame_log_gpu_begin();
+        frame_log_cpu_stage(CPU_STAGE_TEXTURES);
         frame_textures();
+        frame_log_cpu_stage(CPU_STAGE_SHADOWBUILD);
         render_buildareasectorshadow();
+        frame_log_cpu_stage(CPU_STAGE_CAMERA);
         frame_camera();
+        frame_log_cpu_stage(CPU_STAGE_FRAMELIST);
         renderframe();
-        if (sr_data_server.active != 0)
-            frame_voice();
-        soundsimulation(&cl_data_audio_camera.pos, cl_data_audio_camera.rot, &cl_data_audio_camera.vel);
-        getaudioinput(g_view == -1 ? 0 : g_view);
-        sr_data_area_sector.client_connected = 0;
-        frame_display();
+        frame_log_cpu_stage(CPU_STAGE_SOUND);
+        if (!async) {
+            frame_audio();
+            sr_data_area_sector.client_connected = 0;
+        }
+        frame_log_cpu_stage(CPU_STAGE_DISPLAY);
+        frame_log_gpu_stage(GPU_STAGE_DISPLAY);
+        if (!ab_skip(AB_DISPLAY))
+            frame_display();
+        /* The last stage ends here, before the ticks: the GPU is idle while the CPU runs them, and the idle time must not count. */
+        frame_log_gpu_end();
+        frame_log_cpu_stage(CPU_STAGE_FLUSH);
         glFlush();
         frame_timing();
-        frame_ticks();
+        frame_log_mark(0);
+        frame_log_cpu_stage(CPU_STAGE_TICKS);
+        if (async) {
+            frame_ticks_end();
+            world_view_release();
+            input_frame_after_ticks();
+            frame_audio();
+        } else {
+            world_view_release();
+            frame_ticks();
+            input_frame_after_ticks();
+        }
+        frame_log_mark(1);
+        frame_log_cpu_stage(CPU_STAGE_FINISH);
         glFinish();
+        frame_log_mark(2);
+        frame_log_cpu_stage(CPU_STAGE_SWAP);
         SDL_GL_SwapWindow(cl_data_audio_window);
+        frame_log_end_of_frame();
+        frame_log_cpu_stage(CPU_STAGE_MENUS);
+        ab_frame();
         frame_menus();
     }
     game_end();

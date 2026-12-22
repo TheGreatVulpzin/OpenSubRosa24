@@ -67,7 +67,7 @@ void objecttimetolive(void)
 {
   int i, k, h;
 
-  for (i = 0; i < 1024; i++) {
+  for (i = 0; i < SR_MAX_OBJECT; i++) {
     Object *o = &sr_objects[i];
 
     if (!o->active)
@@ -78,7 +78,7 @@ void objecttimetolive(void)
       continue;
     for (k = 0; k < o->num_particles; k++)
       sr_particles[o->particles[k]].time_to_live = 0;
-    for (h = 0; h < 512; h++) {
+    for (h = 0; h < SR_MAX_HUMAN; h++) {
       if (sr_humans[h].active && sr_humans[h].vehicle_id == i)
         sr_humans[h].vehicle_id = -1;
     }
@@ -548,18 +548,26 @@ static void object_move(Object *o, int obj)
 {
   int hit = 0;
 
-  if (o->state == 1)
+  if (o->state == 1) {
+    sr_zone_begin(objcar);
     objectsimulation_car(obj);
+    sr_zone_end(objcar);
+  }
   if (o->state == 2)
     objectsimulation_heli(obj);
   if (o->type == 12)
     locomotive(o, obj);
+  sr_zone_begin(objwheels);
   wheel_bodies_move(o, obj);
   wheels_move(o, obj);
+  sr_zone_end(objwheels);
   if (o->state == 3)
     objecttrainsimulation(obj);
-  if (o->state != 3)
+  if (o->state != 3) {
+    sr_zone_begin(objlevel);
     hit = level_contacts(o, obj);
+    sr_zone_end(objlevel);
+  }
   if (!hit)
     o->pos_prev = o->pos;
 }
@@ -569,7 +577,7 @@ static void object_contacts(Object *a, int ia)
 {
   int j, k;
 
-  for (j = 0; j < 1024; j++) {
+  for (j = 0; j < SR_MAX_OBJECT; j++) {
     Object *b = &sr_objects[j];
 
     if (j == ia || !b->active || b->state == 3 || a->linked_object == j || b->linked_object == ia)
@@ -622,17 +630,23 @@ void objectsimulation(void)
   sr_timer_name(objectsim, "objectsim");
   sr_timer_start(objectsim);
   g_train_near = 0;
-  for (i = 0; i < 1024; i++) {
+  sr_zone_begin(objupdate);
+  for (i = 0; i < SR_MAX_OBJECT; i++) {
     if (sr_objects[i].active)
       object_update(&sr_objects[i], i);
   }
-  for (i = 0; i < 1024; i++) {
+  sr_zone_end(objupdate);
+  sr_zone_begin(objmove);
+  for (i = 0; i < SR_MAX_OBJECT; i++) {
     if (sr_objects[i].active)
       object_move(&sr_objects[i], i);
   }
-  for (i = 0; i < 1024; i++) {
+  sr_zone_end(objmove);
+  sr_zone_begin(objcontacts);
+  for (i = 0; i < SR_MAX_OBJECT; i++) {
     if (sr_objects[i].active && sr_objects[i].state != 3)
       object_contacts(&sr_objects[i], i);
   }
+  sr_zone_end(objcontacts);
   sr_timer_stop(objectsim);
 }

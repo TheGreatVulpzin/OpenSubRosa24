@@ -2,6 +2,7 @@
 #include "render/map.h"
 
 #include "client.h"
+#include "input/bindings.h"
 #include "render/draw2d.h"
 #include "render/indicators.h"
 #include "render/text.h"
@@ -12,6 +13,7 @@
 #include "vectors.h"
 #include "textures/upload.h"
 #include "render/sectorlist.h"
+#include "render/world_view.h"
 
 #define g_textures cl_data_texture
 #define g_texturelist sr_data_texturelist
@@ -222,5 +224,9 @@ void __cdecl drawmap(int player)
                             (float)((sr_data_human[player].pos.z - 128.0) * 0.25 + 0.0), 4.0f, 1.0f, 1.0f, 1.0f,
                             0.75f, sr_data_human[player].axis);
     setuptextdisplay();
+#ifdef SR_CLIENT_NATIVE
+    drawtext("Press /s to toggle info", 512.0f, 0.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, binding_name(ACTION_INFO));
+#else
     drawtext("Press C to toggle info", 512.0f, 0.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
+#endif
 }

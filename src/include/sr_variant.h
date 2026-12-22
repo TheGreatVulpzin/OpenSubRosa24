@@ -51,6 +51,9 @@
 #define sr_physics_timers 1
 #define sr_timer_name(field, name) nametimer(g_timerlist.field, (name))
 #define sr_timer_start(field) starttimer(g_timerlist.field)
+/* A numbered zone of the frame log. The server has none. */
+#define sr_zone_begin(zone) ((void)0)
+#define sr_zone_end(zone) ((void)0)
 #define sr_timer_stop(field) stoptimer(g_timerlist.field)
 
 /* The reader of the objects of a state packet, and the update of a human. */
@@ -146,12 +149,40 @@ void resetgame_client_camera_counter(void);
 #define sr_triangle_edge(value) ((float)(value))
 #define sr_orientation_nonpositive(value) (!(0.0 < (value)))
 
-/* The client has no timers of its own for these sections. */
+/* The client has no timers of its own for these sections. With SR_FRAME_LOG the coarse sections of the bond solver feed zones of the
+ * frame log. A section with number -1 is too small to time: it runs once for each bond. */
 #define sr_timer_list_type TimerListClient
 #define sr_physics_timers 0
+void frame_log_zone_begin(int zone);
+void frame_log_zone_end(int zone);
+#define SR_ZONE_bondsim 20
+#define SR_ZONE_bondsetup 21
+#define SR_ZONE_bondsetupcopy 22
+#define SR_ZONE_bondsetuphuman 23
+#define SR_ZONE_bondloopcopy 24
+#define SR_ZONE_bondhuman 25
+#define SR_ZONE_bondwheelsim 26
+#define SR_ZONE_bondtest 27
+#define SR_ZONE_humansim (-1)
+#define SR_ZONE_objectsim (-1)
+#define SR_ZONE_packetbuild (-1)
+#define SR_ZONE_bondpartpart (-1)
+#define SR_ZONE_bondbodybody (-1)
+#define SR_ZONE_bondbodyrotbody (-1)
+#define SR_ZONE_bondwheelcollevel (-1)
+#define SR_ZONE_bondbodyitem (-1)
+#define SR_ZONE_bondbodylevel (-1)
 #define sr_timer_name(field, name) ((void)0)
-#define sr_timer_start(field) ((void)0)
-#define sr_timer_stop(field) ((void)0)
+#define sr_timer_start(field) frame_log_zone_begin(SR_ZONE_##field)
+#define SR_ZONE_objupdate 28
+#define SR_ZONE_objmove 29
+#define SR_ZONE_objcontacts 30
+#define SR_ZONE_objlevel 31
+#define SR_ZONE_objwheels 32
+#define SR_ZONE_objcar 33
+#define sr_zone_begin(zone) frame_log_zone_begin(SR_ZONE_##zone)
+#define sr_zone_end(zone) frame_log_zone_end(SR_ZONE_##zone)
+#define sr_timer_stop(field) frame_log_zone_end(SR_ZONE_##field)
 
 /* The reader of the objects of a state packet, and the update of a human. */
 void __cdecl cl_unpackobjectpacket(void);

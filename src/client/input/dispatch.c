@@ -3,9 +3,11 @@
  * Human health, seat and vehicle type select the movement controls.
  */
 #include "input/dispatch.h"
+#include "input/bindings.h"
 #include "input/keyboard.h"
 #include "input/mouse.h"
 #include "input/camera.h"
+#include "input/input_frame.h"
 #include "input/debug.h"
 #include "input/player_inputs.h"
 #include "menu/items.h"
@@ -89,8 +91,8 @@ static void input_menu(int *connection)
 static void player_menu_state(Player *player)
 {
     if (!cl_data_audio_input_blocked) {
-        if (input_pressed(KEY_C)) sr_game.map_shown ^= 1;
-        if (input_pressed(KEY_TAB))
+        if (action_pressed(ACTION_INFO)) sr_game.map_shown ^= 1;
+        if (action_pressed(ACTION_MENU))
             cl_data_input_cursor = !cl_data_input_cursor && player->menu != 0;
     }
     if (sr_game.gametype == GAME_WORLD) {
@@ -110,13 +112,13 @@ static void player_menu_state(Player *player)
 static void chat_input(void)
 {
     if (!cl_data_input_chat) {
-        if (input_pressed(KEY_RETURN)) {
+        if (chat_key_pressed()) {
             cl_data_input_chat_text[0] = '\0';
             cl_data_menu_items[0].pressed = 1;
         }
-        if (cl_data_keyboard[KEY_T]) cl_data_audio_voice_mode = 1;
-        if (cl_data_keyboard[KEY_Y]) cl_data_audio_voice_mode = 2;
-        if (cl_data_keyboard[KEY_U]) cl_data_audio_voice_mode = 0;
+        if (action_held(ACTION_TALK)) cl_data_audio_voice_mode = 1;
+        if (action_held(ACTION_YELL)) cl_data_audio_voice_mode = 2;
+        if (action_held(ACTION_WHISPER)) cl_data_audio_voice_mode = 0;
     }
     if (!cl_data_menu_items[0].pressed) {
         if (!cl_data_keyboard[KEY_RETURN]) {
@@ -182,6 +184,7 @@ void getinputs(int player_index)
     int connection = -1;
     int running;
     Player *player = player_index == -1 ? NULL : &sr_players[player_index];
+    input_frame_tick_begin();
     cl_data_menu_item_count = 0;
     input_menu(&connection);
     if (player) player_menu_state(player);
@@ -190,20 +193,16 @@ void getinputs(int player_index)
     sr_data_game.relative_mouse = running;
     if (!sr_game.link_state && player && cl_data_input_cursor)
         playermenu(player_index);
-    checksystemmessages();
-    checkkeyboard();
-    if (!cl_data_input_cursor) checkmouserelative();
-    else checkmouse();
+    input_frame_poll();
     checkmenuitems();
     if (!sr_game.link_state && !running) cl_data_input_cursor = 0;
     if (!cl_data_input_cursor) {
-        if (!cl_data_input_mouse.left) cl_data_input_fire_blocked = 0;
+        if (!fire_held()) cl_data_input_fire_blocked = 0;
     } else {
         cl_data_input_fire_blocked = 1;
     }
     if (!cl_data_input_cursor && cl_data_input_cursor_previous) {
-        checkmouserelative();
-        checkmouserelative();
+        input_frame_flush_mouse();
     }
     cl_data_input_cursor_previous = cl_data_input_cursor;
     if (sr_server && connection != -1) {
@@ -230,8 +229,8 @@ void getinputs(int player_index)
         if (sr_game.gametype == GAME_ROUND && !cl_data_input_cursor) movecamera2(1);
         if (!cl_data_input_cursor && !cl_data_audio_input_blocked) {
             for (key = 0; key < SPECTATOR_SLOT_KEYS; key++)
-                if (cl_data_keyboard[KEY_1 + key]) player->input_buttons |= INPUT_SLOT_1 << key;
-            if (cl_data_keyboard[KEY_R]) player->input_buttons |= INPUT_RELOAD;
+                if (slot_held(key)) player->input_buttons |= INPUT_SLOT_1 << key;
+            if (action_held(ACTION_RELOAD)) player->input_buttons |= INPUT_RELOAD;
         }
     }
     if (player->input_mode == CONTROL_HUMAN) getinputs_human(player_index);

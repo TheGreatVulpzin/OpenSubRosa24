@@ -7,6 +7,7 @@
 #include "render/text.h"
 #include "sr_runtime.h"
 #include "util.h"
+#include "render/world_view.h"
 
 #define g_game_state sr_data_game.state
 #define g_score_count cl_data_score_count

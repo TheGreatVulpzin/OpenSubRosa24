@@ -7,6 +7,7 @@
 #define SR_SMOKE_DRIVER
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,9 +25,9 @@ enum {
     MENU_WIDTH = 1024, MENU_HEIGHT = 640, MAX_ITEMS = 256, KEY_COUNT = 512,
     EDITOR_FRAMES = 120, INPUT_FRAMES = 2, MENU_MS = 5000,
     START_MS = 180000, STEP_MS = 120000, FRAME_MS = 180000,
-    EVENT_QUIT = 0x100, EVENT_KEY_DOWN = 0x300, EVENT_KEY_UP = 0x301,
+    EVENT_QUIT = 0x100, EVENT_KEY_DOWN = 0x300, EVENT_KEY_UP = 0x301, EVENT_TEXT = 0x303,
     EVENT_MOTION = 0x400, EVENT_BUTTON_DOWN = 0x401, EVENT_BUTTON_UP = 0x402,
-    KEY_A = 4, KEY_E = 8, KEY_K = 14, KEY_M = 16, KEY_S = 22, KEY_W = 26, KEY_R = 21, KEY_1 = 30, KEY_7 = 36,
+    KEY_A = 4, KEY_E = 8, KEY_I = 12, KEY_J = 13, KEY_K = 14, KEY_M = 16, KEY_S = 22, KEY_W = 26, KEY_R = 21, KEY_1 = 30, KEY_7 = 36,
     KEY_RETURN = 40, KEY_ESCAPE = 41, KEY_TAB = 43, KEY_SPACE = 44, KEY_0 = 39, KEY_SEMICOLON = 51, KEY_PERIOD = 55,
     KEY_F1 = 58, KEY_INSERT = 73, KEY_HOME = 74, KEY_END = 77, KEY_SHIFT = 225, KEY_F = 9,
     MAX_DIMENSION = 8192,
@@ -40,6 +41,7 @@ typedef union SmokeEvent {
     struct { uint32_t type, time, window, which, state; int x, y, dx, dy; } motion;
     struct { uint32_t type, time, window, which; uint8_t button, state, clicks, pad; int x, y; } button;
     struct { uint32_t type, time, window; uint8_t state, repeat, pad[2]; int scan, key; uint16_t mod; } key;
+    struct { uint32_t type, time, window; char text[32]; } text;
     uint8_t bytes[56];
 } SmokeEvent;
 
@@ -90,6 +92,8 @@ static void (__cdecl *drawable_size)(void *, int *, int *);
 static int fail(const char *reason);
 #ifdef SR_CLIENT_NATIVE
 void cl_window_to_window(int x, int y, int *window_x, int *window_y);
+int input_frame_enabled(void);
+extern int cl_fov;
 #endif
 static uint32_t (__cdecl *window_id)(void *);
 static uint8_t keys[KEY_COUNT];
@@ -477,6 +481,16 @@ static int click(const char *text)
             text, x, y, item->x, item->y, item->width, item->height);
     InterlockedExchange(&mouse_x, x);
     InterlockedExchange(&mouse_y, y);
+#ifdef SR_CLIENT_NATIVE
+    /* In a game with the input of the frame the cursor follows the relative motion, not the position. */
+    if (cl_data_input_cursor && input_frame_enabled()) {
+        int from_x = cl_data_input_mouse.x * view.width / MENU_WIDTH, from_y = cl_data_input_mouse.y * view.height / MENU_HEIGHT;
+
+        cl_window_to_window(from_x, from_y, &from_x, &from_y);
+        InterlockedExchange(&relative_x, x - from_x);
+        InterlockedExchange(&relative_y, y - from_y);
+    }
+#endif
 
     event.motion.type = EVENT_MOTION;
     event.motion.window = window_id(view.window);
@@ -500,6 +514,17 @@ static int click(const char *text)
     event.button.state = 0;
     if (!push(&event) || !index) return 0;
     return wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse release");
+}
+
+/* Send a text event as the system does for the letters of a key. The text is UTF-8, at most 31 bytes. */
+static int push_text(const char *text)
+{
+    SmokeEvent event = {0};
+
+    event.text.type = EVENT_TEXT;
+    event.text.window = window_id(snapshot().window);
+    strncpy(event.text.text, text, sizeof event.text.text - 1);
+    return push(&event);
 }
 
 static int key_hold(int scan, DWORD milliseconds)
@@ -638,6 +663,8 @@ static DWORD WINAPI smoke_worker(void *unused)
         else if (!strcmp(scenario, "level")) ok = level();
         else if (!strcmp(scenario, "windowmodes")) ok = windowmodes();
         else if (!strcmp(scenario, "masterip")) ok = masterip();
+        else if (!strcmp(scenario, "playername")) ok = playername();
+        else if (!strcmp(scenario, "keys")) ok = bound_keys();
         else if (!strcmp(scenario, "joinflood")) ok = joinflood();
         else if (!strcmp(scenario, "lanscan")) ok = lanscan();
         else if (!strcmp(scenario, "badfiles")) ok = badfiles();
@@ -662,7 +689,7 @@ int client_smoke_start(void)
 {
     scenario = getenv("SR_SMOKE");
     if (!scenario) return 1;
-    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld") && strcmp(scenario, "windowmodes") && strcmp(scenario, "masterip") && strcmp(scenario, "joinflood") && strcmp(scenario, "lanscan") && strcmp(scenario, "badfiles") && strcmp(scenario, "fuzzfiles"))
+    if (strcmp(scenario, "play") && strcmp(scenario, "crash") && strcmp(scenario, "menus") && strcmp(scenario, "buildings") && strcmp(scenario, "level") && strcmp(scenario, "model") && strcmp(scenario, "rejoin") && strcmp(scenario, "rejoinbuy") && strcmp(scenario, "rejoinworld") && strcmp(scenario, "windowmodes") && strcmp(scenario, "masterip") && strcmp(scenario, "playername") && strcmp(scenario, "keys") && strcmp(scenario, "joinflood") && strcmp(scenario, "lanscan") && strcmp(scenario, "badfiles") && strcmp(scenario, "fuzzfiles"))
         return fail("unknown scenario");
     {
         const char *directory = getenv("SR_SMOKE_OUTPUT");
