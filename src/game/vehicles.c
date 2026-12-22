@@ -191,8 +191,9 @@ static void engine_wheels(int obj, Object *o)
 void objectenginesimulation2(void)
 {
   int n, i;
+  const int count = bond_list_objects();
 
-  for (n = 0; n < bond_num_active_objects; n++) {
+  for (n = 0; n < count; n++) {
     Object *o;
 
     i = bond_active_objects[n];

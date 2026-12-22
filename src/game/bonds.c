@@ -20,20 +20,36 @@
 
 /* The slots in use for the passes of one tick (see bonds.h). Items and humans have a list of their own. */
 int bond_active_objects[SR_MAX_OBJECT];
-int bond_num_active_objects;
+static int num_active_objects;
+static int lists_in_use; /* bondsimulation2 runs, so the lists are of this tick */
 static int active_items[SR_MAX_ITEM];
 static int num_active_items;
 static int active_humans[SR_MAX_HUMAN];
 static int num_active_humans;
 
+static void list_objects(void)
+{
+  int i;
+
+  num_active_objects = 0;
+  for (i = 0; i < SR_MAX_OBJECT; i++)
+    if (sr_objects[i].active)
+      bond_active_objects[num_active_objects++] = i;
+}
+
+int bond_list_objects(void)
+{
+  if (!lists_in_use)
+    list_objects();
+  return num_active_objects;
+}
+
 static void build_active_lists(void)
 {
   int i;
 
-  bond_num_active_objects = num_active_items = num_active_humans = 0;
-  for (i = 0; i < SR_MAX_OBJECT; i++)
-    if (sr_objects[i].active)
-      bond_active_objects[bond_num_active_objects++] = i;
+  list_objects();
+  num_active_items = num_active_humans = 0;
   for (i = 0; i < SR_MAX_ITEM; i++)
     if (sr_items[i].active != 0)
       active_items[num_active_items++] = i;
@@ -390,7 +406,7 @@ static void loop_clear(int pass)
     it->dw.y = 0.0f;
     it->dw.z = 0.0f;
   }
-  for (m = 0; m < bond_num_active_objects; m++) {
+  for (m = 0; m < num_active_objects; m++) {
     Object *o = &sr_objects[bond_active_objects[m]];
     for (k = 0; k < o->num_wheel_bodies; k++) {
       WheelBody *w = &o->wheel_bodies[k];
@@ -1105,7 +1121,7 @@ static void apply_wheelbodies(void)
   float f;
   int i, m;
 
-  for (m = 0; m < bond_num_active_objects; m++) {
+  for (m = 0; m < num_active_objects; m++) {
     o = &sr_objects[bond_active_objects[m]];
     for (i = 0; i < o->num_wheel_bodies; i++) {
       wb = &o->wheel_bodies[i];
@@ -1325,6 +1341,7 @@ void bondsimulation2(void)
   setup_copy();
   build_active_lists();
   build_pass_lists();
+  lists_in_use = 1;
   if (bond_tick_hook != NULL)
     bond_tick_hook();
   for (pass = 0; pass < 32; pass++) {
@@ -1367,6 +1384,7 @@ void bondsimulation2(void)
     if (bond_pass_probe != NULL)
       probe_pass(pass);
   }
+  lists_in_use = 0;
   sr_timer_start(bondsetupcopy);
   copy_back();
   sr_timer_stop(bondsetupcopy);

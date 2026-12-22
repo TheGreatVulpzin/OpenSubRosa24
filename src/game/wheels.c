@@ -305,8 +305,9 @@ static void wheel_body(Object *o, int obj, int k)
 void objectwheelsimulation2(void)
 {
   int n, i, k;
+  const int count = bond_list_objects();
 
-  for (n = 0; n < bond_num_active_objects; n++) {
+  for (n = 0; n < count; n++) {
     Object *o;
 
     i = bond_active_objects[n];

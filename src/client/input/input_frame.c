@@ -47,7 +47,9 @@ static void place_cursor(void)
     double dx = cl_data_input_mouse.dx;
     double dy = cl_data_input_mouse.dy;
 
+#ifdef SR_CLIENT_NATIVE
     cl_window_motion(&dx, &dy);
+#endif
     cursor_x += dx * INPUT_WIDTH / cl_data_render_width;
     cursor_y += dy * INPUT_HEIGHT / cl_data_render_height;
     if (cursor_x < 0.0)

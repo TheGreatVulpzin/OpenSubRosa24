@@ -7,9 +7,9 @@
 void bondsimulation2(void);
 
 /* The slots in use, from the lowest number up. bondsimulation2 fills the lists once for each tick, so the 32 solver passes do not read the
- * empty slots of the pools. The lists are valid only while bondsimulation2 runs. */
+ * empty slots of the pools. bond_list_objects gives the number of the objects in use. Outside bondsimulation2 it fills the list first. */
 extern int bond_active_objects[];
-extern int bond_num_active_objects;
+int bond_list_objects(void);
 
 /* A test hook, NULL in normal play. When it is set, bondsimulation2 calls it after each pass with the largest velocity change of that pass (one
  * number for the particles and one for the bones of the humans). It tells how many of the 32 passes still change anything. */

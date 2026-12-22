@@ -9,8 +9,9 @@
 #include "setup/frame_log.h"
 #include "system_libs.h"
 
-/* The calls of the timer query are loaded here by name, so this file needs no header of an extension loader (the adopted client has none). */
-#ifdef _WIN32
+/* The calls of the timer query are loaded here by name, so this file needs no header of an extension loader. A build with no OpenGL library
+ * has no timer query. */
+#if defined(_WIN32) && defined(SR_CLIENT_NATIVE)
 void *__stdcall wglGetProcAddress(const char *name);
 #define LOAD_GL(name) wglGetProcAddress(name)
 #else
