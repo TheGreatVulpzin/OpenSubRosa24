@@ -12,11 +12,14 @@
 
 #include "system_libs.h"
 #include "client.h"
+#include "setup/frame_log.h"
 #include "setup/game.h"
 #include "sr_runtime.h"
 
 #define EVENT_QUIT 0x100
+#define EVENT_WINDOW 0x200
 #define EVENT_KEY_DOWN 0x300
+#define EVENT_MOUSE_DOWN 0x401
 #define EVENT_WHEEL 0x403
 #define MAX_KEY_EVENTS 0x400
 #define SHIFT_MODS 3       /* the left and the right shift */
@@ -182,6 +185,14 @@ static int poll_event(SdlEvent *event)
 #define poll_event SDL_PollEvent
 #endif
 
+/* The buttons of the mouse that went down in the events of the frame, as an SDL button mask (left 1, middle 2, right 4). */
+static unsigned frame_mouse_downs;
+
+unsigned input_frame_mouse_downs(void)
+{
+    return frame_mouse_downs;
+}
+
 /* Read the events of this frame. The wheel steps add to the mouse, the key presses go into
  * the key list and a quit request sets the back flag of the menus. */
 void __cdecl checksystemmessages(void)
@@ -192,6 +203,7 @@ void __cdecl checksystemmessages(void)
         SDL_Delay(MESSAGE_DELAY_MS);
     cl_data_key_event_count = 0;
     cl_data_key_event_next = 0;
+    frame_mouse_downs = 0;
     while (poll_event(&event) != 0) {
         if (event.type == EVENT_WHEEL) {
             if (event.key < 0)
@@ -206,9 +218,21 @@ void __cdecl checksystemmessages(void)
             key->key = event.key;
             key->mod = event.mod;
         }
+        if (event.type == EVENT_WINDOW)
+            frame_log_window_event(event.pad_04[8], event.scancode, event.key);
+        if (event.type == EVENT_MOUSE_DOWN && (event.scancode & 0xff) >= 1 && (event.scancode & 0xff) <= 3)
+            frame_mouse_downs |= 1u << ((event.scancode & 0xff) - 1);
         if (event.type == EVENT_QUIT)
             cl_data_audio_menu_back = 1;
     }
+    updateplayticket();
+}
+
+/* A poll with no new event: the key list is empty. A tick after the first of a frame uses this, so it calls no SDL. */
+void __cdecl checksystemmessages_held(void)
+{
+    cl_data_key_event_count = 0;
+    cl_data_key_event_next = 0;
     updateplayticket();
 }
 

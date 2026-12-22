@@ -5,6 +5,7 @@
 #include "client.h"
 #include "render/text.h"
 #include "sr_runtime.h"
+#include "render/world_view.h"
 
 #define g_view_player cl_data_audio_camera.player
 

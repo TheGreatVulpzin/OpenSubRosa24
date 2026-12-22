@@ -1,6 +1,7 @@
 /* The interior models of the client. A new area clears the list of interior models and frees
  * the buffers of each model. The shared area code calls this function through sr_area_reset_interiors. */
 #include "client.h"
+#include "render/lists.h"
 #include "sr_os.h"
 #include "sr_runtime.h"
 
@@ -14,6 +15,8 @@ void area_reset_interiors(void)
     SrInteriorStore *store = &sr_data_interior;
     int i, k;
 
+    sector_shadow_invalidate();
+    interior_shadow_invalidate_all();
     store->count = 0;
     for (i = 0; i < NUM_INTERIOR_MODELS; i++) {
         SrInteriorModel *model = &store->records[i];

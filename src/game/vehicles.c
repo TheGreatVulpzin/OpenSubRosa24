@@ -12,6 +12,7 @@
 #include <math.h>
 #include <stdint.h>
 
+#include "bonds.h"
 #include "events.h"
 #include "objects.h"
 #include "sr_math.h"
@@ -189,13 +190,13 @@ static void engine_wheels(int obj, Object *o)
 /* The engine of every vehicle, once for each solver pass. */
 void objectenginesimulation2(void)
 {
-  int i;
+  int n, i;
 
-  for (i = 0; i < 1024; i++) {
-    Object *o = &sr_objects[i];
+  for (n = 0; n < bond_num_active_objects; n++) {
+    Object *o;
 
-    if (!o->active)
-      continue;
+    i = bond_active_objects[n];
+    o = &sr_objects[i];
     if (o->type == 1)
       engine_bodies(i, o);
     else
@@ -298,7 +299,7 @@ void objectsimulation_heli(int obj)
   int h;
   float f, a0;
 
-  for (h = 0; h < 512; h++) {
+  for (h = 0; h < SR_MAX_HUMAN; h++) {
     const Human *hu = &sr_humans[h];
     if (hu->active && hu->vehicle_id == obj && hu->vehicle_seat == 0)
       driver = 1;
@@ -471,12 +472,12 @@ void objectsimulation_car(int obj)
     o->rpm_net = 100;
   if (o->rpm_net > 0x1fff)
     o->rpm_net = 0x1fff;
-  for (h = 0; h < 512; h++) {
+  for (h = 0; h < SR_MAX_HUMAN; h++) {
     const Human *hu = &sr_humans[h];
     if (hu->active && hu->vehicle_id == obj && hu->vehicle_seat == 0)
       break;
   }
-  if (h == 512)
+  if (h == SR_MAX_HUMAN)
     o->rpm_net = 0;
   o->gear_prev = o->gear;
   if (!(in[3] <= 0.0))

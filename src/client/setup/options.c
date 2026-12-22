@@ -9,6 +9,9 @@
 #include "parser.h"
 #include "native/window_modes.h"
 #include "server.h"
+#include "setup/ab_switch.h"
+#include "setup/bond_islands.h"
+#include "setup/tick_thread.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -60,6 +63,9 @@ void __cdecl loadsaveoptions(int save)
         option->voiceboost = VOICE_GAIN_PERCENT;
         option->help = 1;
         option->occlusion = 1;
+#ifdef SR_CLIENT_NATIVE
+        cl_multithreading = 1;
+#endif
         loadtextfile("config.txt");
     } else {
         config->colordepth = cl_data_screen_bits;
@@ -87,6 +93,11 @@ void __cdecl loadsaveoptions(int save)
     option_int(&cl_window_inset, "inset=", save, file);
     option_int(&cl_window_layered, "layered=", save, file);
     option_int(&sr_data_option.swap_interval, "vsync=", save, file);
+    option_int(&cl_multithreading, "multithreading=", save, file);
+    option_int(&cl_solver_threads, "solverthreads=", save, file);
+    option_int(&cl_shadow_models, "shadowmodels=", save, file);
+    option_int(&cl_shadow_buildings, "shadowbuildings=", save, file);
+    option_int(&cl_shadow_interiors, "shadowinteriors=", save, file);
     option_string(sr_master_override, "masterserverip=", MASTER_OVERRIDE_SIZE - 1, save, file);
 #endif
     INT_SETTING(config, joystick, "joystick");

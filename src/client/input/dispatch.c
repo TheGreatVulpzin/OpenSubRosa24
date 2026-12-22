@@ -6,6 +6,7 @@
 #include "input/keyboard.h"
 #include "input/mouse.h"
 #include "input/camera.h"
+#include "input/input_frame.h"
 #include "input/debug.h"
 #include "input/player_inputs.h"
 #include "menu/items.h"
@@ -182,6 +183,7 @@ void getinputs(int player_index)
     int connection = -1;
     int running;
     Player *player = player_index == -1 ? NULL : &sr_players[player_index];
+    input_frame_tick_begin();
     cl_data_menu_item_count = 0;
     input_menu(&connection);
     if (player) player_menu_state(player);
@@ -190,10 +192,7 @@ void getinputs(int player_index)
     sr_data_game.relative_mouse = running;
     if (!sr_game.link_state && player && cl_data_input_cursor)
         playermenu(player_index);
-    checksystemmessages();
-    checkkeyboard();
-    if (!cl_data_input_cursor) checkmouserelative();
-    else checkmouse();
+    input_frame_poll();
     checkmenuitems();
     if (!sr_game.link_state && !running) cl_data_input_cursor = 0;
     if (!cl_data_input_cursor) {
@@ -202,8 +201,7 @@ void getinputs(int player_index)
         cl_data_input_fire_blocked = 1;
     }
     if (!cl_data_input_cursor && cl_data_input_cursor_previous) {
-        checkmouserelative();
-        checkmouserelative();
+        input_frame_flush_mouse();
     }
     cl_data_input_cursor_previous = cl_data_input_cursor;
     if (sr_server && connection != -1) {

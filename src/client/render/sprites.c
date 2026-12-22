@@ -17,6 +17,7 @@
 #include "../../common/random.h"
 #include "../../game/collide.h"
 #include "../../common/intersect.h"
+#include "setup/world_lock.h"
 
 /* Game functions of other files. */
 typedef int(__cdecl *LevelIntersectFn)(const vec3 *, const vec3 *, int);
@@ -25,7 +26,7 @@ typedef void(__cdecl *RandomVectorFn)(vec3 *, float, float);
 typedef float(__cdecl *PointDistanceFn)(const vec3 *, const vec3 *, const vec3 *);
 
 enum { SPRITE_LIMIT = 16384, DECAL_LIMIT = 16000, WINDOW_GRID = 8,
-       MAX_ITEMS = 1024, HEAD_BONE = 2, LEFT_HAND_BUTTON = 0x10,
+       MAX_ITEMS = SR_MAX_ITEM, HEAD_BONE = 2, LEFT_HAND_BUTTON = 0x10,
        LIFE_FOREVER = 0xffff, TRIANGLE_MOVING_LIFE = 0xe808 };
 #define SLIDE_KEEP 0.699999988079071
 #define NORMAL_AXIS_LIMIT 0.7070000171661377
@@ -135,7 +136,7 @@ static void simulate_triangle(ClientSprite *sprite, LevelIntersectFn intersect)
 }
 
 /* Move each particle for one tick. Surface hits stop stains and upward facing glass. */
-void __cdecl spritesimulation(void)
+static void __cdecl spritesimulation_impl(void)
 {
     int index;
     LevelIntersectFn intersect = lineintersectlevel;
@@ -186,6 +187,13 @@ void __cdecl spritesimulation(void)
         surface_rows(sprite->rot);
         land_sprite(sprite);
     }
+}
+
+void __cdecl spritesimulation(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    spritesimulation_impl();
+    world_lock_leave(WORLD_LOCK_FX);
 }
 
 /* Split the last window with a matching face into a nine by nine grid of shards. */

@@ -18,6 +18,8 @@
 #include "textures/upload.h"
 #include "vectors.h"
 #include "render/text.h"
+#define WORLD_VIEW_KEEP_NAMES
+#include "render/world_view.h"
 
 #define MENU_TEXTURE 0x3de
 #define MENU_TEXTURE_SIZE 0x20
@@ -322,7 +324,7 @@ void __cdecl drawmenutextfield(int index, const char *text, float x, float y, fl
                                float size, uint32_t flags, float red, float green, float blue, float alpha)
 {
     const Font *font = &cl_data_fonts[cl_data_fontnum];
-    int wrap = cl_data_menu_items[index].kind == KIND_TEXT_2;
+    int wrap = sr_view_menu_items[index].kind == KIND_TEXT_2;
     int i = 0, line = 0;
     float advance = 0.0f, line_y = 0.0f;
 
@@ -467,8 +469,8 @@ void __cdecl drawmenuitems(void)
 {
     int i, k;
 
-    for (i = 0; i < cl_data_menu_item_count; i++) {
-        const MenuItem *item = &cl_data_menu_items[i];
+    for (i = 0; i < *sr_view_menu_count; i++) {
+        const MenuItem *item = &sr_view_menu_items[i];
 
         if (item->hidden != 0)
             continue;
@@ -498,8 +500,8 @@ void __cdecl drawmenuitems(void)
                             item->color[1], item->color[2], item->color[3]);
         }
     }
-    for (i = 0; i < cl_data_menu_item_count; i++) {
-        const MenuItem *item = &cl_data_menu_items[i];
+    for (i = 0; i < *sr_view_menu_count; i++) {
+        const MenuItem *item = &sr_view_menu_items[i];
 
         if (item->hover != 0 && item->links[0] == -1)
             drawmenubutton2(item->x, item->y, item->width, item->height, 1, 0, item->color[0], item->color[1],

@@ -20,6 +20,7 @@
 #include "render/draw2d.h"
 #include "render/text.h"
 #include "setup/simulation.h"
+#include "render/world_view.h"
 
 enum { ICON_CHANNELS = 8, ICON_FRAME_SAMPLES = 160, ICON_FRAMES = 64,
        ICON_HEAD_BONE = 2, ICON_CENTER = 5, MENU_KEYS = 323,

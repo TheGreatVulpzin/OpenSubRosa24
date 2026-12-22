@@ -10,6 +10,7 @@
 #include "render/player_info.h"
 #include "render/text.h"
 #include "sr_runtime.h"
+#include "render/world_view.h"
 
 #define g_view_player cl_data_audio_camera.player
 #define g_game_state sr_data_game.state

@@ -9,11 +9,14 @@
 #include "textures/opengl.h"
 #include "vectors.h"
 #include "../../game/collide.h"
+#define WORLD_VIEW_KEEP_NAMES
+#include "render/world_view.h"
+#include "setup/world_lock.h"
 
 /* Game functions of other files. */
 typedef int(__cdecl *LevelIntersectFn)(const vec3 *, const vec3 *, int);
 
-enum { MAX_OBJECTS = 1024, MAX_ITEMS = 1024, TIREMARK_MASK = 0x3fff,
+enum { MAX_OBJECTS = SR_MAX_OBJECT, MAX_ITEMS = SR_MAX_ITEM, TIREMARK_MASK = 0x3fff,
        DEPTH_LEQUAL = 0x203, CHECKPOINTS_OFFSET = 0x25978, FLASH_MESH = 0 };
 
 /* Test x and z against the inclusive low edges and exclusive high edges. */
@@ -27,7 +30,7 @@ int pointinsidecheckpoint(const vec3 *position, int checkpoint)
 
 
 /* Add a tire strip when slip exceeds 1/32. Save the wheel state for the next tick. */
-void __cdecl tiremark_simulation(void)
+static void __cdecl tiremark_simulation_impl(void)
 {
     int object;
     int wheel;
@@ -74,8 +77,15 @@ void __cdecl tiremark_simulation(void)
     }
 }
 
+void __cdecl tiremark_simulation(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    tiremark_simulation_impl();
+    world_lock_leave(WORLD_LOCK_FX);
+}
+
 /* Draw the tire ring with one alpha for each corner. */
-void __cdecl tiremark_render(void)
+static void __cdecl tiremark_render_impl(void)
 {
     uint32_t strip;
     int corner;
@@ -98,6 +108,13 @@ void __cdecl tiremark_render(void)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
+void __cdecl tiremark_render(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    tiremark_render_impl();
+    world_lock_leave(WORLD_LOCK_FX);
+}
+
 /* Draw the flash while an active item's countdown is positive. */
 void __cdecl rendermuzzleflashes(void)
 {
@@ -110,7 +127,7 @@ void __cdecl rendermuzzleflashes(void)
     glBegin(GL_TRIANGLES);
     glColor4f(1, 0.75f, 0.125f, 0.5f);
     for (item = 0; item < MAX_ITEMS; ++item) {
-        const Item *gun = &sr_data_item[item];
+        const Item *gun = &sr_view_item[item];
         float size;
         int triangle;
         int corner;
@@ -158,7 +175,7 @@ void __cdecl rendercheckpoints(void)
             continue;
         if (sr_data_game.round_ticks < 1)
             glColor3f(0.5f, 0, 0);
-        else if (index < sr_data_player[player].round_points)
+        else if (index < sr_view_player[player].round_points)
             glColor3f(0, 0.5f, 0);
         else
             glColor3f(0.75f, 0.75f, 0.75f);

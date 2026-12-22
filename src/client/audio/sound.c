@@ -10,6 +10,7 @@
 #include "vectors.h"
 #include <string.h>
 #include "audio/speex.h"
+#include "render/world_view.h"
 
 enum { AUDIO_VOICES = 8, AUDIO_OBJECTS = 8, AUDIO_FRAMES = 64,
        AUDIO_FRAME_SAMPLES = 160, AUDIO_BUFFER_FRAMES = 4, AUDIO_SAMPLE_RATE = 8000,

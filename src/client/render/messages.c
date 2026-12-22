@@ -13,6 +13,7 @@
 #include "sr_math.h"
 #include "sr_runtime.h"
 #include "vectors.h"
+#include "render/world_view.h"
 
 #define g_chat cl_data_chatmessage
 #define g_chat_head cl_data_chat_head
@@ -22,8 +23,8 @@
 
 enum {
     NUM_RING = 256,
-    NUM_HUMANS = 512,
-    NUM_ITEMS = 1024,
+    NUM_HUMANS = SR_MAX_HUMAN,
+    NUM_ITEMS = SR_MAX_ITEM,
     KIND_HUMAN = 1,
     KIND_ITEM = 2,
     NO_TARGET = -1,

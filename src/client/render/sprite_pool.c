@@ -10,6 +10,7 @@
 #include "render/sprites.h"
 #include "sr_runtime.h"
 #include "vectors.h"
+#include "setup/world_lock.h"
 
 enum { SPRITE_LIMIT = 0x4000, LIFE_FOREVER = 0xffff, SPARK_LIFE = 0x3c, TRACE_LIFE = 3 };
 
@@ -21,7 +22,7 @@ enum { SPRITE_LIMIT = 0x4000, LIFE_FOREVER = 0xffff, SPARK_LIFE = 0x3c, TRACE_LI
 
 /* Add a particle and return its index, or -1 when the list is full. A mark (kind 0) needs a
  * normal in vel: the particle gets a frame around it and moves 1/64 off the surface. */
-int __cdecl createsprite(int kind, const vec3 *pos, const vec3 *vel, float size)
+static int __cdecl createsprite_impl(int kind, const vec3 *pos, const vec3 *vel, float size)
 {
     static const vec3 unit_x = {1.0f, 0.0f, 0.0f};
     static const vec3 unit_y = {0.0f, 1.0f, 0.0f};
@@ -79,8 +80,14 @@ int __cdecl createsprite(int kind, const vec3 *pos, const vec3 *vel, float size)
     return index;
 }
 
+int __cdecl createsprite(int kind, const vec3 *pos, const vec3 *vel, float size)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    { int result_ = createsprite_impl(kind, pos, vel, size); world_lock_leave(WORLD_LOCK_FX); return result_; }
+}
+
 /* Remove a particle. The last particle takes its place. An index outside the list changes nothing. */
-void __cdecl deletesprite(int index)
+static void __cdecl deletesprite_impl(int index)
 {
     if (index > -1 && index < sr_data_numofsprites) {
         sr_data_numofsprites--;
@@ -89,9 +96,16 @@ void __cdecl deletesprite(int index)
     }
 }
 
+void __cdecl deletesprite(int index)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    deletesprite_impl(index);
+    world_lock_leave(WORLD_LOCK_FX);
+}
+
 /* Count the life of every particle down by one tick. A life of 0xffff does not change. A particle
  * with no life left is removed. */
-void __cdecl spritetimetolive(void)
+static void __cdecl spritetimetolive_impl(void)
 {
     int index = 0;
 
@@ -103,6 +117,13 @@ void __cdecl spritetimetolive(void)
         else
             index++;
     }
+}
+
+void __cdecl spritetimetolive(void)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    spritetimetolive_impl();
+    world_lock_leave(WORLD_LOCK_FX);
 }
 
 /* The corners of the face of a block, in the world: the face has 4 corners that index the corner
@@ -127,7 +148,7 @@ static void block_face_corners(int area, int x, int y, int z, const AreaBlock *b
  * has two corners of the face and the point apex, starts at rest, falls with the speed of impulse
  * and lives 60000 ticks. A block word that is not a special block, or a block with no mesh, gives
  * nothing. */
-void __cdecl createwindowsprites_block(int area, int x, int y, int z, uint32_t word, int face, const vec3 *apex,
+static void __cdecl createwindowsprites_block_impl(int area, int x, int y, int z, uint32_t word, int face, const vec3 *apex,
                                        const float *impulse)
 {
     const AreaBlock *block;
@@ -164,4 +185,11 @@ void __cdecl createwindowsprites_block(int area, int x, int y, int z, uint32_t w
         piece->spin.z = (float)vectordistance(&piece->rot[0], &piece->rot[2]);
         sr_data_numofsprites++;
     }
+}
+
+void __cdecl createwindowsprites_block(int area, int x, int y, int z, uint32_t word, int face, const vec3 *apex, const float *impulse)
+{
+    world_lock_enter(WORLD_LOCK_FX);
+    createwindowsprites_block_impl(area, x, y, z, word, face, apex, impulse);
+    world_lock_leave(WORLD_LOCK_FX);
 }

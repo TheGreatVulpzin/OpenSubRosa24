@@ -12,6 +12,7 @@
  */
 #include <stdint.h>
 
+#include "bonds.h"
 #include "collide.h"
 #include "objects.h"
 #include "sr_math.h"
@@ -303,13 +304,13 @@ static void wheel_body(Object *o, int obj, int k)
 /* The wheels of every object, once for each solver pass. */
 void objectwheelsimulation2(void)
 {
-  int i, k;
+  int n, i, k;
 
-  for (i = 0; i < 1024; i++) {
-    Object *o = &sr_objects[i];
+  for (n = 0; n < bond_num_active_objects; n++) {
+    Object *o;
 
-    if (!o->active)
-      continue;
+    i = bond_active_objects[n];
+    o = &sr_objects[i];
     o->engine_accel = 0.0f;
     for (k = 0; k < o->num_wheels; k++) {
       Wheel *w = &o->wheels[k];

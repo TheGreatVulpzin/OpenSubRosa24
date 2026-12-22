@@ -24,6 +24,7 @@
 #include "image/fonts.h"
 #include "render/draw2d.h"
 #include "render/text.h"
+#include "render/world_view.h"
 
 #define g_textures cl_data_texture
 #define g_texturelist sr_data_texturelist

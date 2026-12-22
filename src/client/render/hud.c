@@ -10,6 +10,7 @@
 #include "sr_runtime.h"
 #include "textures/opengl.h"
 #include "vectors.h"
+#include "render/world_view.h"
 
 #define GL_LINES 0x0001
 
@@ -47,6 +48,8 @@ enum {
     LABEL_FLAGS = 8,
     HELP_FLAGS = 1,
     HAND_FLAGS = 0x29,
+    /* The name of an item type is plain text, never a format. */
+    PLAIN_FLAG = 0x40,
     PACK_NUMBER_FLAGS = 0x20,
     PACK_NAME_FLAGS = 0x28
 };
@@ -136,7 +139,7 @@ static void draw_hands(const Player *player)
                 size = 18.0f;
             }
             x = (float)(576.0 - (float)hand * 128.0);
-            drawtext(type->name, (float)(x + 8.0), 588.0f, size, HAND_FLAGS, red, green, blue, 1.0f);
+            drawtext(type->name, (float)(x + 8.0), 588.0f, size, HAND_FLAGS | PLAIN_FLAG, red, green, blue, 1.0f);
             if (type->ammo < 1) {
                 if (0 < magazine) {
                     if (magazine == 1)
@@ -170,7 +173,7 @@ static void draw_pack(const Player *player)
         drawtext("/i", x, 596.0f, 12.0f, PACK_NUMBER_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f, slot - 1);
         for (index = 0; index < player->hud_inventory[slot].count; ++index) {
             drawtext(sr_itemtypes[player->hud_inventory[slot].items[index] & 0xff].name, (float)(x + 8.0), row,
-                     16.0f, PACK_NAME_FLAGS, 1.0f, 1.0f, 1.0f, 1.0f);
+                     16.0f, PACK_NAME_FLAGS | PLAIN_FLAG, 1.0f, 1.0f, 1.0f, 1.0f);
             row = (float)(row + 16.0);
         }
         x = (float)(x + 128.0);

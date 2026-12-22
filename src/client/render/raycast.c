@@ -3,9 +3,12 @@
  */
 #include "render/raycast.h"
 
+#include <stdlib.h>
+
 #include "area.h"
 #include "client.h"
 #include "render/raycast_sector.h"
+#include "setup/frame_log.h"
 #include "setup/timers.h"
 #include "sr_runtime.h"
 #include "vectors.h"
@@ -67,13 +70,66 @@ static int mark_block(int step, int x, int y, int z)
     return step;
 }
 
+/* The rays next to each other cross the same blocks: at 10 blocks from the camera about 13 rays share a block. The marks of a block depend only on the
+ * block and on the step class of the ray (the steps before 2, before 4, before 0x10, and the rest), so a block that a ray already marked with the same
+ * or a wider set of marks needs no second lookup. The table lives for one call of render_raycast2. The result is the same as with no table, with
+ * SR_RAY_CACHE=0 the table is off, to compare the two. */
+enum { MARK_SLOT = 1, MARK_ALL = 2, MARK_ABOVE = 4, MARK_SIDES = 8 };
+#define CACHE_SIZE 8192
+typedef struct {
+    int x, y, z;
+    unsigned stamp;
+    unsigned char done, ended;
+} BlockMemo;
+static BlockMemo g_memo[CACHE_SIZE];
+static unsigned g_memo_stamp;
+static int g_memo_on = -1;
+
+static int marks_of_step(int step)
+{
+    if (step < 2)
+        return MARK_SLOT | MARK_ABOVE | MARK_SIDES;
+    if (step < 4)
+        return MARK_SLOT | MARK_SIDES;
+    return step < 0x10 ? MARK_SLOT : MARK_ALL;
+}
+
+static int step_after_block(int step, int x, int y, int z)
+{
+    BlockMemo *m;
+    int need = marks_of_step(step), have;
+    int result;
+
+    if (g_memo_on == 0)
+        return mark_block(step, x, y, z);
+    m = &g_memo[((unsigned)x * 73856093u ^ (unsigned)y * 19349663u ^ (unsigned)z * 83492791u) & (CACHE_SIZE - 1)];
+    if (m->stamp == g_memo_stamp && m->x == x && m->y == y && m->z == z) {
+        have = m->done;
+        /* All four interior slots include the one slot. */
+        if (have & MARK_ALL)
+            need &= ~MARK_SLOT;
+        if ((need & ~have) == 0)
+            return m->ended ? RAY_END : step;
+        result = mark_block(step, x, y, z);
+        m->done = (unsigned char)(m->done | marks_of_step(step));
+        return result;
+    }
+    result = mark_block(step, x, y, z);
+    m->x = x;
+    m->y = y;
+    m->z = z;
+    m->stamp = g_memo_stamp;
+    m->done = (unsigned char)marks_of_step(step);
+    m->ended = result == RAY_END;
+    return result;
+}
+
 /* Cast the rays of the view and mark the sectors that they cross. Each ray starts at the camera in
  * steps of 1/256 of a block, and it goes on for 48 steps. */
-void __cdecl render_raycast2(void)
+static int cast_rays(void)
 {
-    int row, column;
+    int row, column, steps = 0;
 
-    starttimer(sr_data_timerlist.raycast);
     for (row = 0; row < RAY_ROWS; row++) {
         for (column = 0; column < RAY_COLUMNS; column++) {
             vec3 dir, step;
@@ -98,12 +154,87 @@ void __cdecl render_raycast2(void)
             step_y = step.y * scale;
             step_z = step.z * scale;
             for (i = 0; i < RAY_STEPS; i++) {
-                i = mark_block(i, px >> 8, py >> 8, pz >> 8);
+                i = step_after_block(i, px >> 8, py >> 8, pz >> 8);
+                steps++;
                 px += (int)(long long)step_x;
                 py += (int)(long long)step_y;
                 pz += (int)(long long)step_z;
             }
         }
     }
+    return steps;
+}
+
+#define SECTOR_RECORDS 0x2000
+#define SECTOR_FLAGS 5
+
+/* The marks of all sectors (near_camera and the four interior slots), to compare two casts. */
+static void read_marks(int (*marks)[SECTOR_FLAGS])
+{
+    int i, k;
+
+    for (i = 0; i < SECTOR_RECORDS; i++) {
+        marks[i][0] = g_sectors[i].near_camera;
+        for (k = 0; k < 4; k++)
+            marks[i][k + 1] = g_sectors[i].interior_used[k];
+    }
+}
+
+static void write_marks(int (*marks)[SECTOR_FLAGS])
+{
+    int i, k;
+
+    for (i = 0; i < SECTOR_RECORDS; i++) {
+        g_sectors[i].near_camera = marks[i][0];
+        for (k = 0; k < 4; k++)
+            g_sectors[i].interior_used[k] = marks[i][k + 1];
+    }
+}
+
+/* SR_RAY_CACHE=2: cast the rays twice from the same state, without the table and with it, and count the sectors whose marks differ. A check for
+ * any camera, with no need for two runs that must be the same. The time of the timer is the time of both casts. */
+static int check_rays(int *different)
+{
+    static int before[SECTOR_RECORDS][SECTOR_FLAGS], reference[SECTOR_RECORDS][SECTOR_FLAGS], result[SECTOR_RECORDS][SECTOR_FLAGS];
+    int steps, i, k;
+
+    *different = 0;
+    read_marks(before);
+    g_memo_on = 0;
+    cast_rays();
+    read_marks(reference);
+    write_marks(before);
+    g_memo_on = 1;
+    g_memo_stamp++;
+    steps = cast_rays();
+    read_marks(result);
+    for (i = 0; i < SECTOR_RECORDS; i++)
+        for (k = 0; k < SECTOR_FLAGS; k++)
+            if (reference[i][k] != result[i][k]) {
+                (*different)++;
+                break;
+            }
+    return steps;
+}
+
+void __cdecl render_raycast2(void)
+{
+    static int mode = -1;
+    int steps, different = 0;
+
+    if (mode < 0) {
+        const char *text = getenv("SR_RAY_CACHE");
+
+        mode = text == NULL ? 1 : atoi(text);
+    }
+    starttimer(sr_data_timerlist.raycast);
+    if (mode == 2) {
+        steps = check_rays(&different);
+    } else {
+        g_memo_on = mode != 0;
+        g_memo_stamp++;
+        steps = cast_rays();
+    }
     stoptimer(sr_data_timerlist.raycast);
+    frame_log_note_rays(steps, different);
 }

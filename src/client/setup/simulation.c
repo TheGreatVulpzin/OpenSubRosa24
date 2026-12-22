@@ -7,6 +7,7 @@
  * receives the state of the server. A host runs the server tick itself.
  */
 #include "setup/simulation.h"
+#include "setup/frame_log.h"
 #include "setup/physics.h"
 #include "setup/events.h"
 
@@ -26,6 +27,7 @@
 #include "server.h"
 #include "setup/interpolation.h"
 #include "setup/send.h"
+#include "setup/tick_thread.h"
 
 #include "system_libs.h"
 
@@ -165,19 +167,31 @@ static void host_tick(void)
 
     if (g_debugit != 0 && key_pressed(KEY_V))
         g_human[1].health = 100;
+    frame_log_zone_begin(6);
     if (g_state == STATE_RUNNING) {
         for (i = 0; i < NUM_PLAYERS; i++) {
             if (g_player[i].active != 0 && g_player[i].is_bot != 0)
                 playerai(i);
         }
     }
+    frame_log_zone_end(6);
+    frame_log_zone_begin(7);
     servercycle();
     serverrecv();
+    frame_log_zone_end(7);
+    frame_log_zone_begin(8);
     playersimulation();
+    frame_log_zone_end(8);
+    frame_log_zone_begin(9);
     if (SIMULATING(g_state))
         physicssimulation();
+    frame_log_zone_end(9);
+    frame_log_zone_begin(10);
     logicsimulation();
+    frame_log_zone_end(10);
+    frame_log_zone_begin(11);
     serversend();
+    frame_log_zone_end(11);
     sr_data_game.ticks++;
 }
 
@@ -259,7 +273,8 @@ static void update_light_angles(void)
         if (g_keyboard[KEY_RIGHT_BRACKET] != 0)
             sr_data_game.start_angle_b = (float)(sr_data_game.start_angle_b + 0.024543692606171875);
     }
-    if (g_keyboard[KEY_LEFT_BRACKET] != 0 || g_keyboard[KEY_RIGHT_BRACKET] != 0)
+    /* The thread of the ticks has no OpenGL context: the loop builds the volumes at the start of the next frame (the cache sees the light change). */
+    if ((g_keyboard[KEY_LEFT_BRACKET] != 0 || g_keyboard[KEY_RIGHT_BRACKET] != 0) && !tick_thread_active())
         render_buildareasectorshadow();
 }
 
@@ -269,6 +284,7 @@ static void simulate(void)
     g_debug.num_lines = 0;
     sr_data_debug.sphere_count = 0;
     if (g_server.active == 0) {
+        frame_log_zone_begin(0);
         clientsend();
         clientrecv();
         apply_view_aim();
@@ -276,13 +292,19 @@ static void simulate(void)
         itemsimulationclient();
         if (g_area.client_game_id != g_game.round_number)
             resetgame();
+        frame_log_zone_end(0);
     } else {
+        frame_log_zone_begin(1);
         host_tick();
+        frame_log_zone_end(1);
     }
     sr_data_area_sector.sim_ticks++;
+    frame_log_zone_begin(2);
     if (SIMULATING(g_state))
         bulletsimulation();
     client_eventsimulation();
+    frame_log_zone_end(2);
+    frame_log_zone_begin(3);
     if (SIMULATING(g_state)) {
         spritesimulation();
         sprite_model_simulation();
@@ -293,7 +315,10 @@ static void simulate(void)
             set_traffic_lights();
         selectnearitem();
     }
+    frame_log_zone_end(3);
+    frame_log_zone_begin(4);
     update_effects();
+    frame_log_zone_end(4);
 }
 
 /* Keep the time of this tick in the ring of the last 32, and the mean of the ring. */
