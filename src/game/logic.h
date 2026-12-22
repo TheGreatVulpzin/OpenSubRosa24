@@ -43,6 +43,7 @@ void ai_assessthreats(int player, int human);
 void playerai(int player);
 
 /* Each team occupies 0x117c bytes in the game state. */
+#define TEAM_RECORDS 32
 #define TEAM_FIELD(field, team) \
     ((void *)((uint8_t *)&sr_game.field + (team) * 0x117c))
 

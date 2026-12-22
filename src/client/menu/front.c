@@ -128,7 +128,7 @@ static int read_connect_replies(void)
 
     while (recvpacket() > 0) {
         cs_pread(&kind, 1, 1);
-        if (kind == CONNECT_REPLY) {
+        if (kind == CONNECT_REPLY && packet_is_from((uint32_t)sr_data_server.address, (uint16_t)sr_data_server.port)) {
             cs_pread(&sr_data_area_sector.client_game_id, 4, 1);
             pbitread((uint32_t *)&sr_data_game.gametype, 4);
             pbitread((uint32_t *)&sr_data_game.round_mode, 4);

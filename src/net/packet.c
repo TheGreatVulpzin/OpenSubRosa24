@@ -150,6 +150,12 @@ int cs_pread(void *dst, int size, int count)
     return 1;
 }
 
+/* A failed read puts the cursor at the end of the buffer. A whole packet never ends there: a datagram is shorter. */
+int packet_failed(void)
+{
+    return sr_bsdsocket.recv_pos >= BUFFER_SIZE;
+}
+
 typedef struct PacketReader {
     const uint8_t *buf;
     unsigned at, end;
@@ -252,6 +258,15 @@ int recvpacket(void)
         bs->recv_size = 0;
     }
     return bs->recv_size;
+}
+
+/* The address of the socket: the port at 2 and the IPv4 address at 4, both in network order. */
+int packet_is_from(uint32_t ip, uint16_t port)
+{
+    const uint8_t *addr = (const uint8_t *)sr_bsdsocket.addr;
+
+    return ((uint32_t)addr[4] << 24 | (uint32_t)addr[5] << 16 | (uint32_t)addr[6] << 8 | addr[7]) == ip &&
+           (uint16_t)(addr[2] << 8 | addr[3]) == port;
 }
 
 /* Send the send buffer to ip:port (host byte order) on the current socket. */
@@ -399,7 +414,7 @@ float decode_unit_scalar(uint32_t raw, uint32_t bits)
 /* Read a signed magnitude from the bit stream and scale it to the supplied range. */
 void unpackscalar(float *out, float range, uint32_t bits)
 {
-    uint32_t raw, half = (1u << (bits & 31)) >> 1;
+    uint32_t raw = 0, half = (1u << (bits & 31)) >> 1;
     pbitread(&raw, bits);
     *out = (float)((float)(raw & (half - 1)) / ((float)half / range));
     if ((raw & half) == half)
