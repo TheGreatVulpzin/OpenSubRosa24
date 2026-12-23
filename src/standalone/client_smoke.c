@@ -461,7 +461,8 @@ static int push(SmokeEvent *event)
     return push_event(event) == 1 || fail("SDL_PushEvent");
 }
 
-static int click(const char *text)
+/* Move the mouse to the middle of a button. The place in the window goes to at_x and at_y. */
+static int point_at(const char *text, int *at_x, int *at_y)
 {
     SmokeFrame view = snapshot();
     SmokeEvent event = {0};
@@ -497,10 +498,26 @@ static int click(const char *text)
     event.motion.x = x;
     event.motion.y = y;
     if (!push(&event)) return 0;
-    if (!wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse position")) return 0;
-    memset(&event, 0, sizeof event);
+    *at_x = x;
+    *at_y = y;
+    return wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse position");
+}
+
+static int hover(const char *text)
+{
+    int x, y;
+
+    return point_at(text, &x, &y);
+}
+
+static int click(const char *text)
+{
+    SmokeEvent event = {0};
+    int down, x, y;
+
+    if (!point_at(text, &x, &y)) return 0;
     event.button.type = EVENT_BUTTON_DOWN;
-    event.button.window = window_id(view.window);
+    event.button.window = window_id(snapshot().window);
     event.button.button = 1;
     event.button.state = 1;
     event.button.clicks = 1;
@@ -508,11 +525,11 @@ static int click(const char *text)
     event.button.y = y;
     InterlockedExchange(&buttons, 1);
     if (!push(&event)) { InterlockedExchange(&buttons, 0); return 0; }
-    index = wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse down");
+    down = wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse down");
     InterlockedExchange(&buttons, 0);
     event.button.type = EVENT_BUTTON_UP;
     event.button.state = 0;
-    if (!push(&event) || !index) return 0;
+    if (!push(&event) || !down) return 0;
     return wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse release");
 }
 
@@ -564,7 +581,8 @@ static int menus(void)
         {"Options", options_screen}, {"Voice Options", voice_screen}, {"Start", host_screen}, {"Join", join_screen}
     };
     unsigned i;
-    if (!wait_screen(main_screen, 3, 300, STEP_MS, "main menu") || !shot("main")) return 0;
+    if (!wait_screen(main_screen, 3, 300, STEP_MS, "main menu") || !shot("main") ||
+        !hover("GitHub") || !shot("main-github") || !hover("CrypticSea") || !shot("main-crypticsea")) return 0;
     for (i = 0; i < sizeof steps / sizeof steps[0]; i++) {
         if (!click(steps[i].button) || !wait_screen(steps[i].screen, 30, MENU_MS, STEP_MS, steps[i].button) ||
             !shot(steps[i].button) || !click("Back") || !wait_screen(main_screen, INPUT_FRAMES, 0, STEP_MS, "back to main")) return 0;

@@ -17,7 +17,7 @@ The executable must contain the current smoke driver. Older executables cannot p
 Select scenarios after the executable path: `menus play crash buildings level model`.
 The default runs all six scenarios. Use `--timeout <seconds>` to set a process limit.
 
-- `menus` opens Options, Voice Options, Start and Join. It captures each main screen.
+- `menus` opens Options, Voice Options, Start and Join. It captures each main screen, and the tooltips of the two link buttons.
 - `play` opens Start, disables network hosting and starts a local round.
   It selects a team and Ready, then waits up to 180 seconds for the player.
   It walks for two seconds, turns with relative mouse input and jumps.

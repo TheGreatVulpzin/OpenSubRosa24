@@ -61,7 +61,7 @@ Keep `config.txt`, `data/` and `user/`.
 ## Name and version in the game
 
 The product name is OpenSubRosa. The GitHub repository keeps the name OpenSubRosa24 until its owner renames it.
-The client shows the name and the version in the main menu (bottom of the screen) and in the window title.
+The client shows the name and the version in the main menu (the version is below the name) and in the window title.
 The default name of a new server is "OpenSubRosa Server".
 The settings folder of the client and the game folder of the server keep the name "Sub Rosa", so the settings of an old install stay.
 

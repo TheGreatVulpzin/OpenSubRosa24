@@ -99,7 +99,7 @@ static void assign_texture_ids(void)
     g_texturelist.plain_orange = next++;
     g_texturelist.map = next++;
     g_texturelist.mic = next++;
-    g_texturelist.twitter = next++;
+    g_texturelist.github = next++;
     g_texturelist.logo = next++;
     *texture_slot(0x110c) = next++;
     g_texturelist.random_vectors = next++;

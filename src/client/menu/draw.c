@@ -393,6 +393,19 @@ static void draw_label(const MenuItem *item)
              shade, shade, item->color[3]);
 }
 
+/* The info lines of an item. */
+static void draw_info(const MenuItem *item)
+{
+    int i;
+
+    for (i = 0; i < item->num_info; i++) {
+        const MenuInfo *info = &item->info[i];
+
+        drawtext(info->text, info->x, info->y, info->size, info->flags | TEXT_LABEL, info->color[0], info->color[1],
+                 info->color[2], info->color[3]);
+    }
+}
+
 /* The brightness of a box: (lit + 1) / 16. */
 static float box_light(const MenuItem *item)
 {
@@ -463,11 +476,11 @@ static void draw_toggle(const MenuItem *item)
 }
 
 /* Draw all items that are not hidden. An item with a bitmap shows only the bitmap, at half
- * brightness when the mouse is not over it. Then each plain item under the mouse gets a second
- * lit button at half alpha. */
+ * brightness when the mouse is not over it. Its info lines are a tooltip: they show only under
+ * the mouse. Then each plain item under the mouse gets a second lit button at half alpha. */
 void __cdecl drawmenuitems(void)
 {
-    int i, k;
+    int i;
 
     for (i = 0; i < *sr_view_menu_count; i++) {
         const MenuItem *item = &sr_view_menu_items[i];
@@ -482,6 +495,8 @@ void __cdecl drawmenuitems(void)
             else
                 drawbitmap(item->links[0], item->x, item->y, item->width, item->height, 0, item->color[0],
                            item->color[1], item->color[2], item->color[3]);
+            if (item->hover != 0)
+                draw_info(item);
         } else if (item->kind == KIND_TEXT || item->kind == KIND_TEXT_2) {
             draw_field(i, item);
         } else if (item->kind == KIND_SLIDER) {
@@ -490,12 +505,7 @@ void __cdecl drawmenuitems(void)
             draw_toggle(item);
         } else {
             draw_label(item);
-            for (k = 0; k < item->num_info; k++) {
-                const MenuInfo *info = &item->info[k];
-
-                drawtext(info->text, info->x, info->y, info->size, info->flags | TEXT_LABEL, info->color[0],
-                         info->color[1], info->color[2], info->color[3]);
-            }
+            draw_info(item);
             drawmenubutton2(item->x, item->y, item->width, item->height, item->lit, 0, item->color[0],
                             item->color[1], item->color[2], item->color[3]);
         }
