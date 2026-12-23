@@ -233,6 +233,35 @@ static int view_angles(const char *place)
     return 1;
 }
 
+#ifdef SR_CLIENT_NATIVE
+/* The voice menu and the key menu change the same key. A mouse button replaces the key, and a key replaces the button. The item with no text
+ * is the key of the voice menu. */
+static int voice_key_in_both_menus(void)
+{
+    SmokeFrame view;
+
+    sr_data_option.voicechat = 1;
+    sr_data_option.voiceholdtotalk = 1;
+    if (!click("Voice Options") || !wait_screen(voice_screen, 3, 0, STEP_MS, "voice menu") || !shot("voice-key") || !click("")) return 0;
+    InterlockedExchange(&buttons, 8);
+    if (!wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "voice button")) return 0;
+    InterlockedExchange(&buttons, 0);
+    if (!wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "voice button up") || !shot("voice-button")) return 0;
+    if (sr_data_option.voicemb != 8 || sr_data_option.voicekey != 0) return fail("the mouse button did not replace the voice key");
+    if (!click("") || !key_press(KEY_P)) return 0;
+    if (sr_data_option.voicemb != 0 || sr_data_option.voicekey != KEY_P) return fail("the voice key did not replace the mouse button");
+    sr_data_option.voicechat = 0;
+    if (!click("Back") || !wait_screen(main_screen, 10, 300, STEP_MS, "main after voice") || !click("Options") ||
+        !wait_screen(options_screen, 10, 300, STEP_MS, "options after voice") || !click("Key Bindings") ||
+        !wait_screen(keys_screen, 3, 0, STEP_MS, "key menu after voice")) return 0;
+    view = snapshot();
+    if (item_index(&view, "P") < 0 || !shot("keys-voice")) return fail("the key menu does not show the key of the voice menu");
+    if (!click("Back") || !wait_screen(options_screen, 3, 0, STEP_MS, "options after keys") || !click("Back")) return 0;
+    fprintf(stderr, "SMOKE ASSERT keys-voice PASS\n");
+    return wait_screen(main_screen, 10, 300, STEP_MS, "main after keys");
+}
+#endif
+
 /* The keys scenario: change keys in the menu, with a shared key, a mouse button, Escape and the reset. Then walk with the new key, and take a
  * captures with three angles of the view, in the building of the team and in the street of the demo. */
 static int bound_keys(void)
@@ -252,12 +281,13 @@ static int bound_keys(void)
     InterlockedExchange(&buttons, 8);
     if (!wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse button")) return 0;
     InterlockedExchange(&buttons, 0);
-    if (!wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse button up") || !shot("keys-changed") || !click("Back") ||
+    if (!wait_screen(NULL, INPUT_FRAMES, 0, FRAME_MS, "mouse button up") || !click("V") || !key_press(KEY_B) || !shot("keys-changed") || !click("Back") ||
         !wait_screen(options_screen, 3, 0, STEP_MS, "options again")) return 0;
     if (!config_has_line("bind_forward=14") || !config_has_line("bind_info=12") || !config_has_line("bind_right=7") ||
-        !config_has_line("bind_jump=1003") || !config_has_line("bind_chat=13")) return fail("the keys are not in config.txt");
+        !config_has_line("bind_jump=1003") || !config_has_line("bind_chat=13") ||
+        !config_has_line("voicekey=5") || !config_has_line("voicemb=0")) return fail("the keys are not in config.txt");
     fprintf(stderr, "SMOKE ASSERT keys-file PASS\n");
-    if (!click("Back") || !wait_screen(main_screen, 10, 300, STEP_MS, "back to main") || !click("Start") ||
+    if (!click("Back") || !wait_screen(main_screen, 10, 300, STEP_MS, "back to main") || !voice_key_in_both_menus() || !click("Start") ||
         !wait_screen(host_screen, 3, 100, STEP_MS, "host menu")) return 0;
     view = snapshot();
     if (view.net_on && !click("Host")) return 0;

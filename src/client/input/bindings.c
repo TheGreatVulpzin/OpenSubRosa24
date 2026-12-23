@@ -27,10 +27,10 @@
 #include "system_libs.h"
 #include "textures/opengl.h"
 
-enum { KEY_LIMIT = 323, NAME_SIZE = 24, ROWS = 13, FIRST_ACTION_ITEM = 2, NO_ACTION = -1, ITEM_KEY = 1, CLEAR_BITS = 0x4100 };
+enum { KEY_LIMIT = 323, NAME_SIZE = 24, ROWS = 14, MOUSE_MASK_BITS = 16, FIRST_ACTION_ITEM = 2, NO_ACTION = -1, ITEM_KEY = 1, CLEAR_BITS = 0x4100 };
 
 typedef struct Binding {
-    const char *key;   /* the key of config.txt */
+    const char *key;   /* the key of config.txt, or NULL when the voice options hold the code */
     const char *label; /* the text of the menu */
     int start;
     int code;
@@ -60,6 +60,7 @@ static Binding bindings[ACTION_COUNT] = {
     {"bind_menu=", "Open Shop/Base Menu", KEY_TAB, KEY_TAB},
     {"bind_info=", "Show Map/Info", KEY_C, KEY_C},
     {"bind_chat=", "Open Chat", KEY_RETURN, KEY_RETURN},
+    {NULL, "Push to Talk", KEY_V, KEY_V},
     {"bind_talk=", "Normal Voice Modifier", KEY_T, KEY_T},
     {"bind_yell=", "Yell Voice Modifier", KEY_Y, KEY_Y},
     {"bind_whisper=", "Whisper Voice Modifier", KEY_U, KEY_U},
@@ -80,14 +81,41 @@ static int code_down(const uint8_t *keys, const InputMouse *mouse, int code)
     return keys[code] != 0;
 }
 
+/* The voice options have a key and a mask of mouse buttons. The menu shows the lowest button when the mask has one. */
+static int voice_code(void)
+{
+    int bit;
+
+    for (bit = 0; bit < MOUSE_MASK_BITS; bit++)
+        if ((sr_data_option.voicemb >> bit) & 1)
+            return BIND_MOUSE + bit;
+    return sr_data_option.voicekey;
+}
+
+static int action_code(int action)
+{
+    return action == ACTION_VOICE ? voice_code() : bindings[action].code;
+}
+
+/* A new key or button for the voice replaces the two old ones. */
+void binding_set(int action, int code)
+{
+    if (action == ACTION_VOICE) {
+        sr_data_option.voicekey = code < BIND_MOUSE ? code : 0;
+        sr_data_option.voicemb = code < BIND_MOUSE ? 0 : 1 << (code - BIND_MOUSE);
+    } else {
+        bindings[action].code = code;
+    }
+}
+
 int binding_held(int action)
 {
-    return code_down(cl_data_keyboard, &cl_data_input_mouse, bindings[action].code);
+    return code_down(cl_data_keyboard, &cl_data_input_mouse, action_code(action));
 }
 
 int binding_pressed(int action)
 {
-    return binding_held(action) && !code_down(cl_data_prevkeyboard, &cl_data_input_mouse_previous, bindings[action].code);
+    return binding_held(action) && !code_down(cl_data_prevkeyboard, &cl_data_input_mouse_previous, action_code(action));
 }
 
 /* The key that opens the chat. A letter in the text field of a menu does not open it. */
@@ -101,10 +129,10 @@ void bindings_reset(void)
     int i;
 
     for (i = 0; i < ACTION_COUNT; i++)
-        bindings[i].code = bindings[i].start;
+        binding_set(i, bindings[i].start);
 }
 
-/* config.txt can hold any number: a code that is not a key gives the start value. */
+/* config.txt can hold any number: a code that is not a key gives the start value. The voice options read and write their own key. */
 void bindings_load_save(int save, void *file)
 {
     int i;
@@ -112,6 +140,8 @@ void bindings_load_save(int save, void *file)
     if (!save)
         bindings_reset();
     for (i = 0; i < ACTION_COUNT; i++) {
+        if (bindings[i].key == NULL)
+            continue;
         option_int(&bindings[i].code, bindings[i].key, save, file);
         if (!code_is_valid(bindings[i].code))
             bindings[i].code = bindings[i].start;
@@ -134,6 +164,10 @@ static void code_name(int code, char *name)
     };
     int sign, i;
 
+    if (code >= BIND_MOUSE + BIND_MOUSE_BUTTONS) {
+        sprintf(name, "Mouse %d", code - BIND_MOUSE + 1);
+        return;
+    }
     if (code >= BIND_MOUSE) {
         strcpy(name, buttons[code - BIND_MOUSE]);
         return;
@@ -165,7 +199,7 @@ const char *binding_name(int action)
     static unsigned next;
     char *name = names[next++ & 7];
 
-    code_name(bindings[action].code, name);
+    code_name(action_code(action), name);
     return name;
 }
 
@@ -197,7 +231,7 @@ static int code_is_shared(int action)
     int i;
 
     for (i = 0; i < ACTION_COUNT; i++)
-        if (i != action && bindings[i].code == bindings[action].code && !never_together(i, action))
+        if (i != action && action_code(i) == action_code(action) && !never_together(i, action))
             return 1;
     return 0;
 }
@@ -258,7 +292,7 @@ void bindingsmenu(void)
             int code = captured_code();
 
             if (code > 0)
-                bindings[waiting].code = code;
+                binding_set(waiting, code);
             if (code != 0) {
                 waiting = NO_ACTION;
                 settle = 1;
