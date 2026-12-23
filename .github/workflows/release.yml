@@ -127,8 +127,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_SUMMARY: ${{ inputs.summary }}
-          PACKAGE_CHECKSUM: ${{ steps.package.outputs.checksum }}
-          CLIENT_CHECKSUM: ${{ steps.client.outputs.checksum }}
         run: |
           $arguments = @('api', '--method', 'POST', "repos/$env:GH_REPO/releases/generate-notes",
             '-f', "tag_name=$env:RELEASE_TAG")
@@ -144,9 +142,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'GitHub release note generation failed.' }
           $changelog = Join-Path $env:RUNNER_TEMP 'changelog.md'
           [IO.File]::WriteAllText($changelog, (($response -join "`n") | ConvertFrom-Json).body, [Text.UTF8Encoding]::new($false))
-          $notes = @{ Version = $env:RELEASE_TAG; Checksum = $env:PACKAGE_CHECKSUM; ChangelogFile = $changelog; Summary = $env:RELEASE_SUMMARY }
-          if ($env:CLIENT_CHECKSUM) { $notes.ClientChecksum = $env:CLIENT_CHECKSUM }
-          & .\tools\release\make_release_notes.ps1 @notes
+          & .\tools\release\make_release_notes.ps1 -Version $env:RELEASE_TAG -ChangelogFile $changelog -Summary $env:RELEASE_SUMMARY
           if (-not (Test-Path -LiteralPath 'build/package/release-notes.md')) { throw 'The release body is missing.' }
       - name: Publish the release
         env:

@@ -89,10 +89,11 @@ add_executable(subvulpes-client-native EXCLUDE_FROM_ALL src/standalone/client_na
     src/platform/x87_math_client.c third_party/glee/GLee.c $<TARGET_OBJECTS:client_native>)
 target_include_directories(subvulpes-client-native PRIVATE src/include src/platform src/client src/client/native third_party/glee)
 target_compile_options(subvulpes-client-native PRIVATE /arch:IA32 /W3 /utf-8)
-target_compile_definitions(subvulpes-client-native PRIVATE _CRT_SECURE_NO_WARNINGS SR_CLIENT_NATIVE)
+target_compile_definitions(subvulpes-client-native PRIVATE _CRT_SECURE_NO_WARNINGS SR_CLIENT_NATIVE SR_GUI_SUBSYSTEM)
 set_source_files_properties(third_party/glee/GLee.c PROPERTIES COMPILE_OPTIONS "/W0")
 target_link_libraries(subvulpes-client-native PRIVATE opengl32 user32 gdi32 ws2_32 iphlpapi shell32 ${CL_SYSLIBS})
-target_link_options(subvulpes-client-native PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG)
+# The game for a player has no console window. The debug and smoke executables keep theirs: a developer reads their output.
+target_link_options(subvulpes-client-native PRIVATE /LARGEADDRESSAWARE /MAP /DEBUG /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)
 set_target_properties(subvulpes-client-native PROPERTIES OUTPUT_NAME opensubrosa_client_native)
 set_property(TARGET subvulpes-client-native PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 

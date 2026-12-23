@@ -15,6 +15,7 @@
 #include "sr_math.h"
 #include "render/view.h"
 #include <stdlib.h>
+#include "input/bindings.h"
 #include "input/keyboard.h"
 #include "input/mouse.h"
 #include "render/draw2d.h"
@@ -143,6 +144,16 @@ static void voice_waveform(void)
     glEnable(GL_TEXTURE_MODE);
 }
 
+#ifdef SR_CLIENT_NATIVE
+#define set_voice_key(key) binding_set(ACTION_VOICE, key)
+#define set_voice_button(bit) binding_set(ACTION_VOICE, BIND_MOUSE + (bit))
+#define voice_key_name() ((char *)binding_name(ACTION_VOICE))
+#else
+#define set_voice_key(key) (sr_data_option.voicekey = (key))
+#define set_voice_button(bit) (sr_data_option.voicemb = 1u << (bit))
+#define voice_key_name() (cl_data_audio_key_names + sr_data_option.voicekey * MENU_KEY_NAME_BYTES)
+#endif
+
 /* Store the last newly pressed key or mouse button. Escape ends key selection. */
 static void voice_bind_key(void)
 {
@@ -150,14 +161,14 @@ static void voice_bind_key(void)
     for (key = 1; key < MENU_KEYS; key++) {
         if (cl_data_audio_key_names[key * MENU_KEY_NAME_BYTES] &&
             cl_data_keyboard[key] && !cl_data_prevkeyboard[key]) {
-            sr_data_option.voicekey = key;
+            set_voice_key(key);
             cl_data_menu_items[1].pressed = 0;
         }
     }
     for (key = MENU_MOUSE_FIRST; key < MENU_MOUSE_END; key++) {
         unsigned mask = 1u << key;
         if ((cl_data_input_mouse.buttons & mask) == mask) {
-            sr_data_option.voicemb = mask;
+            set_voice_button(key);
             cl_data_menu_items[1].pressed = 0;
         }
     }
@@ -213,7 +224,7 @@ void voiceoptionsmenu(void)
             }
             if (sr_data_option.voiceholdtotalk)
                 drawtext(
-                    cl_data_audio_key_names + sr_data_option.voicekey * MENU_KEY_NAME_BYTES,
+                    voice_key_name(),
                     MENU_BIND_X, MENU_BIND_Y, MENU_HEIGHT, ICON_CENTER, 1.0f, 1.0f, 1.0f, 1.0f);
         }
         if (sr_data_debugit)

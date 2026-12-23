@@ -124,6 +124,11 @@ void __cdecl loadsaveoptions(int save)
     INT_SETTING(option, voiceholdtotalk, "voiceholdtotalk");
     INT_SETTING(option, voicekey, "voicekey");
     INT_SETTING(option, voicemb, "voicemb");
+#ifdef SR_CLIENT_NATIVE
+    /* The key is an index in the table of the keyboard. */
+    if (option->voicekey < 0 || option->voicekey >= (int)sizeof cl_data_keyboard)
+        option->voicekey = VOICE_KEY_V;
+#endif
     INT_SETTING(option, voicemin, "voicemin");
     INT_SETTING(option, voiceboost, "voiceboost");
     INT_SETTING(option, help, "help");

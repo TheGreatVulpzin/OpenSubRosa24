@@ -8,13 +8,13 @@
 /* A binding below this number is an SDL scancode. From it on, the binding is a mouse button: the number is the bit of the SDL button mask. */
 enum { BIND_MOUSE = 1000, BIND_MOUSE_BUTTONS = 5 };
 
-/* The slots 1 to 5 stay together and in order. */
+/* The slots 1 to 5 stay together and in order. The key of ACTION_VOICE is in the voice options, so the voice menu and the key menu change the same one. */
 typedef enum GameAction {
     ACTION_FORWARD, ACTION_BACK, ACTION_LEFT, ACTION_RIGHT, ACTION_JUMP, ACTION_CROUCH, ACTION_FIRE, ACTION_LOOK,
     ACTION_GEAR,
     ACTION_USE, ACTION_RELOAD, ACTION_SWAP, ACTION_DROP, ACTION_OTHER_HAND, ACTION_LEAVE,
     ACTION_SLOT_1, ACTION_SLOT_2, ACTION_SLOT_3, ACTION_SLOT_4, ACTION_SLOT_5,
-    ACTION_MENU, ACTION_INFO, ACTION_CHAT, ACTION_TALK, ACTION_YELL, ACTION_WHISPER,
+    ACTION_MENU, ACTION_INFO, ACTION_CHAT, ACTION_VOICE, ACTION_TALK, ACTION_YELL, ACTION_WHISPER,
     ACTION_COUNT
 } GameAction;
 
@@ -34,6 +34,8 @@ int binding_pressed(int action);
 int chat_key_pressed(void);
 /* The text of the key of an action, in letters that the fonts have. */
 const char *binding_name(int action);
+/* Give an action a key or a mouse button. */
+void binding_set(int action, int code);
 /* Set all actions to their start values, and read or write them in config.txt. */
 void bindings_reset(void);
 void bindings_load_save(int save, void *file);
