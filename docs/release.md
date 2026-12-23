@@ -79,7 +79,7 @@ copy the new executables by hand once. The new launcher updates itself from then
 ## Client package
 
 One tag `vX.Y.Z` makes one GitHub release with two zips: `OpenSubRosa-server-<tag>.zip` and `OpenSubRosa-client-<tag>.zip`
-(each with its `.sha256` file). The release title is `OpenSubRosa <tag>` and the notes list both downloads.
+(each with its `.sha256` file). The release title is `OpenSubRosa <tag>`.
 The client zip holds `opensubrosa_client.exe` (the native client), `LEIA-ME.txt`, `version.txt`, the folders `data`, `shader`, `sound`
 and `texture`, and the DLL files that the client loads (`SDL2.dll`, `OpenAL32.dll`, `wrap_oal.dll`, `libspeex.dll`, `libspeexdsp.dll`).
 
@@ -179,11 +179,11 @@ It checks SHA-256 and archive paths before extraction, then passes the data dire
 Only the release workflow requests `contents: write`. No new secret is needed.
 
 The release body uses `tools/release/release-notes.md`.
-The version comes from the tag. The checksum comes from the package `.sha256` file.
+It has the summary, one link to the Quick Start of the README, and the changes. The files and their `.sha256` files are in **Assets** on the page, so the
+body does not repeat them. The Quick Start says which zip to take and what to open: keep its heading, because the link uses it.
 GitHub's `generate-notes` API supplies changes since the nearest earlier version tag in the commit history.
 The data tag and development tags do not set that range. The first version release requests all changes.
 The formatter removes generated headings so all generated content stays inside **Changes**.
-The title is `OpenSubRosa Server {version}`.
 The release body starts with the summary.
 Tags that contain `-` create pre-releases and do not become the latest release.
 An existing release causes publication to fail. The workflow does not overwrite release assets.
@@ -193,7 +193,7 @@ An existing release causes publication to fail. The workflow does not overwrite 
 Save example GitHub notes in `build/package/changelog.md`, then run:
 
 ```powershell
-.\tools\release\make_release_notes.ps1 -Version v0.0.2-test -Checksum build/package/OpenSubRosa-server-v0.0.2-test.zip.sha256 -ChangelogFile build/package/changelog.md -Summary "Windows server package with game data and a ready-to-edit configuration."
+.\tools\release\make_release_notes.ps1 -Version v0.0.2-test -ChangelogFile build/package/changelog.md -Summary "Windows server package with game data and a ready-to-edit configuration."
 Get-Content build/package/release-notes.md
 ```
 
