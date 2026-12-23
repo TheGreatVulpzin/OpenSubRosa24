@@ -3527,7 +3527,7 @@ typedef union TextureList { struct {
     int plain_orange;                    /* +0x10f8 generatetexture: a texture of one orange color */
     int map;                             /* +0x10fc rendermap draws the city from above into this texture */
     int mic;                             /* +0x1100 setupclient loads mic.png */
-    int twitter;                         /* +0x1104 setupclient loads twitter01.png */
+    int github;                          /* +0x1104 setupclient draws the GitHub mark into it */
     int logo;                            /* +0x1108 setupclient draws a 32 by 16 pixel logo into it */
     int test_m16;                        /* +0x110c model_viewer loads test_m16.png into it */
     int random_vectors;                  /* +0x1110 the start code passes it to generatetexture_randomvec */
@@ -3559,7 +3559,7 @@ SR_STATIC_ASSERT(offsetof(TextureList, half_brown) == 0x10f4, "TextureList.half_
 SR_STATIC_ASSERT(offsetof(TextureList, plain_orange) == 0x10f8, "TextureList.plain_orange");
 SR_STATIC_ASSERT(offsetof(TextureList, map) == 0x10fc, "TextureList.map");
 SR_STATIC_ASSERT(offsetof(TextureList, mic) == 0x1100, "TextureList.mic");
-SR_STATIC_ASSERT(offsetof(TextureList, twitter) == 0x1104, "TextureList.twitter");
+SR_STATIC_ASSERT(offsetof(TextureList, github) == 0x1104, "TextureList.github");
 SR_STATIC_ASSERT(offsetof(TextureList, logo) == 0x1108, "TextureList.logo");
 SR_STATIC_ASSERT(offsetof(TextureList, test_m16) == 0x110c, "TextureList.test_m16");
 SR_STATIC_ASSERT(offsetof(TextureList, random_vectors) == 0x1110, "TextureList.random_vectors");

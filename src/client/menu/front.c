@@ -1128,8 +1128,11 @@ void __cdecl joinmenu(void)
 
 enum {
     MAIN_EXIT, MAIN_OPTIONS, MAIN_VOICE, MAIN_JOIN, MAIN_START, MAIN_DEMO_2, MAIN_DEMO, MAIN_EDITOR,
-    MAIN_TWITTER, MAIN_WEBSITE
+    MAIN_GITHUB, MAIN_WEBSITE
 };
+
+/* The page of the project, for the GitHub button. */
+#define PROJECT_PAGE "https://github.com/TheGreatVulpzin/OpenSubRosa24"
 
 #define KEY_O 0x12
 #define KEY_V 0x19
@@ -1245,6 +1248,7 @@ static int main_setup(void)
 }
 
 /* Make the items of one frame: a column of buttons from Exit up to Editor, then the two links.
+ * A link shows its info line only under the mouse, as a tooltip.
  * Without debugit the Editor item is empty, so the item numbers stay the same. */
 static void main_items(void)
 {
@@ -1268,10 +1272,12 @@ static void main_items(void)
         createmenubutton("Editor", 512.0f, y, 192.0f, 32.0f, 16.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
         setmenuitem(OPTION_KEY, KEY_E);
     }
-    createmenubutton("Twitter", 1020.0f, 636.0f, 96.0f, 96.0f, 16.0f, 10, 1.0f, 1.0f, 1.0f, 1.0f);
-    setmenuitem(OPTION_LINK, 0, sr_data_texturelist.twitter);
+    createmenubutton("GitHub", 1008.0f, 620.0f, 64.0f, 64.0f, 16.0f, 10, 1.0f, 1.0f, 1.0f, 1.0f);
+    setmenuitem(OPTION_LINK, 0, sr_data_texturelist.github);
+    setmenuiteminfo("Access our GitHub", 1008.0f, 548.0f, 14.0f, 10, 1.0f, 1.0f, 1.0f, 1.0f);
     createmenubutton("CrypticSea", 4.0f, 636.0f, 192.0f, 96.0f, 16.0f, 8, 1.0f, 1.0f, 1.0f, 1.0f);
     setmenuitem(OPTION_LINK, 0, sr_data_texturelist.logo);
+    setmenuiteminfo("Original Game and Assets by Cryptic Sea", 10.0f, 532.0f, 14.0f, 8, 1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 /* Pose human 0 for the menu model: bone 0 at the human place with no turn, and each other
@@ -1353,7 +1359,7 @@ static void main_scene(void)
 
 /* Run the item that the player pressed. Start (and the demos) begin a game on this machine:
  * Demo is game type 0, Demo 2 game type 2, Start opens the host screen with game type 3. A
- * link opens its web page and also leaves the menu. */
+ * link opens its web page, and the menu stays open. */
 static void main_actions(void)
 {
     const MenuItem *items = cl_data_menu_items;
@@ -1387,15 +1393,13 @@ static void main_actions(void)
         voiceoptionsmenu();
     if (items[MAIN_OPTIONS].pressed != 0)
         optionsmenu();
-    if (items[MAIN_TWITTER].pressed != 0) {
-        launchwebpage("www.twitter.com/crypticsea");
-        cl_data_menu_items[MAIN_EDITOR].pressed = 0;
-        cl_data_menu_items[MAIN_EXIT].pressed = 1;
+    if (items[MAIN_GITHUB].pressed != 0) {
+        cl_data_menu_items[MAIN_GITHUB].pressed = 0;
+        launchwebpage(PROJECT_PAGE);
     }
     if (items[MAIN_WEBSITE].pressed != 0) {
-        launchwebpage("www.crypticsea.com");
-        cl_data_menu_items[MAIN_TWITTER].pressed = 0;
-        cl_data_menu_items[MAIN_EXIT].pressed = 1;
+        cl_data_menu_items[MAIN_WEBSITE].pressed = 0;
+        launchwebpage("https://www.crypticsea.com");
     }
     if (sr_data_debugit != 0 && cl_data_audio_input_blocked == 0) {
         if (cl_data_keyboard[KEY_A] != 0)
@@ -1443,8 +1447,7 @@ void __cdecl mainmenu(void)
         getaudioinput(0);
         setuptextdisplay();
         drawtext("OpenSubRosa", 512.0f, 160.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
-        drawtext("ALPHA /i", 512.0f, 184.0f, 12.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, sr_data_currentversion);
-        drawtext("/s", 512.0f, 616.0f, 10.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, SR_VERSION_TEXT);
+        drawtext("/s", 512.0f, 184.0f, 12.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f, SR_VERSION_TEXT);
         if (sr_data_debugit != 0)
             drawtext("DEBUG", 512.0f, 196.0f, 20.0f, 1, 1.0f, 1.0f, 1.0f, 1.0f);
         menu_show(24);

@@ -124,7 +124,7 @@ void *sr_import_ordinal(const char *dll, unsigned ordinal)
     return fn;
 }
 
-/* The menu buttons that open a web page (Twitter, CrypticSea, the driver sites). */
+/* The menu buttons that open a web page (GitHub, CrypticSea, the driver sites). */
 #pragma comment(lib, "shell32.lib")
 void sr_open_url(const char *url)
 {

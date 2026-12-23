@@ -21,8 +21,9 @@ The calls run in a fixed order.
 2. `setupgame`.
 3. The models: bullets, items, wheels, one human, ammunition shapes, city objects, head, hair, foot and one sprite.
 4. The generated textures: one for each material, then the plain colors, the street signs, the panels and the landscape detail.
-5. The textures from files: the desert, the table of random vectors, the twitter and microphone pictures, seven cash bills and one picture for each file of the folder.
+5. The textures from files: the desert, the table of random vectors, the microphone picture, seven cash bills and one picture for each file of the folder.
 6. The logo texture: 32 by 16 pixels. A pixel is white where the bitmap is not zero.
+   The GitHub mark: 128 by 128 pixels, from the rows of `src/client/setup/github_mark.c`. The two are the link buttons of the main menu.
 7. The frame textures.
 8. The sounds: 30 files and 11 generated tones.
 

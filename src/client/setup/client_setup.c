@@ -28,6 +28,7 @@
 #include "render/frame_textures.h"
 #include "textures/cash_model.h"
 #include "setup/client_setup.h"
+#include "setup/github_mark.h"
 
 #define g_modellist sr_data_modellist
 #define g_texturelist sr_data_texturelist
@@ -159,7 +160,6 @@ static void load_file_textures(void)
 
     loadtexture(g_texturelist.desert, "texture/desert01.png", 1, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR);
     generatetexture_randomvec(g_texturelist.random_vectors);
-    loadtexture(g_texturelist.twitter, "texture/twitter01.png", 0, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_LINEAR, GL_LINEAR);
     loadtexture(g_texturelist.mic, "texture/mic.png", 0, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_LINEAR, GL_LINEAR);
     for (i = 0; i < NUM_BILL_TEXTURES; ++i)
         loadtexturesetalpha(g_texturelist.cash[i], bill_files[i], 0, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_LINEAR, GL_LINEAR, 0);
@@ -197,6 +197,36 @@ static void make_logo_texture(void)
             texture->levels[0][y * texture->width + x] =
                 g_logo[(LOGO_HEIGHT - 1 - y) * LOGO_WIDTH + x] == 0 ? 0u : 0xffffffffu;
     setuptexture(g_texturelist.logo);
+}
+
+/* The texture of the GitHub button. Every pixel is white, and only the alpha has the shape, so the edge has no dark
+ * line. The smaller levels keep the edge smooth in a small window. */
+static void make_github_texture(void)
+{
+    Texture *texture = &g_textures[g_texturelist.github];
+    int x, y;
+
+    texture->width = GITHUB_MARK_SIZE;
+    texture->height = GITHUB_MARK_SIZE;
+    texture->num_levels = 1;
+    texture->format = GL_RGBA;
+    texture->internal_format = GL_RGBA;
+    texture->spare = 0;
+    texture->wrap_s = GL_CLAMP_TO_EDGE;
+    texture->wrap_t = GL_CLAMP_TO_EDGE;
+    texture->mag_filter = GL_LINEAR;
+    texture->min_filter = GL_LINEAR_MIPMAP_LINEAR;
+    os_free(texture->levels[0]);
+    texture->levels[0] = os_malloc(GITHUB_MARK_SIZE * GITHUB_MARK_SIZE * 4);
+    for (y = 0; y < GITHUB_MARK_SIZE; ++y)
+        for (x = 0; x < GITHUB_MARK_SIZE; ++x) {
+            char digit = github_mark[GITHUB_MARK_SIZE - 1 - y][x];
+            uint32_t coverage = (uint32_t)(digit <= '9' ? digit - '0' : digit - 'a' + 10);
+
+            texture->levels[0][y * GITHUB_MARK_SIZE + x] = (coverage * 17) << 24 | 0xffffffu;
+        }
+    generatemipmap(g_texturelist.github);
+    setuptexture(g_texturelist.github);
 }
 
 static void load_sounds(void)
@@ -240,6 +270,7 @@ void __cdecl setupclient(void)
     make_generated_textures();
     load_file_textures();
     make_logo_texture();
+    make_github_texture();
     setupframetextures();
     load_sounds();
 }
