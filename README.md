@@ -1,5 +1,7 @@
 [Leia o README em português aqui! / Read the README in Portuguese here!](README.pt-BR.md)
 
+<!-- Logo: docs/images/logo.png -->
+
 # OpenSubRosa
 
 [![CI](https://github.com/TheGreatVulpzin/OpenSubRosa24/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGreatVulpzin/OpenSubRosa24/actions/workflows/ci.yml)
@@ -11,15 +13,24 @@
 ![Last commit](https://img.shields.io/github/last-commit/TheGreatVulpzin/OpenSubRosa24)
 ![Version: 0.24 forever](https://img.shields.io/badge/version-0.24%20forever-ff69b4)
 
-<!-- Screenshot or logo: docs/images/client-menu.png -->
-
 ### Sub Rosa Client and Server recompiled!!
 
-OpenSubRosa is a recompilation of Sub Rosa 0.24b/0.24d. The game was decompiled, rewritten in C (like the original). It provides QoL(Quality-Of-Life) changes, such as better screen scaling and more!
+OpenSubRosa is a fan recompilation of Sub Rosa 0.24b/0.24d. The game was decompiled and rewritten in C (like the original). It works like the original with some cool QoL (Quality-Of-Life) changes!
+
+![The Demo: guns, a car and money](docs/images/gameplay.gif)
 
 It also includes instrumentation tools for the recompilation work, such as the gate, the harness and the benchmark.
 
-The gate compared our code against every recorded call with the original game and gave the same result, bit for bit.
+The so-called gate compares our code with recorded calls from the original game. On the server, every call gave the same result, bit for bit. On the client, about 96% did.
+
+## What's Different?
+
+- **Multithreading:** The game now separates the rendering from the simulation pipeline, using more than one core. In our benchmark, a PC with 8 cores went from 48 to 81 FPS!
+- **More options:** Easily change your name, your keybindings, the field of view and the shadows!
+- **Better screen scaling:** Now with better window, fullscreen and borderless modes that don't mess up your Windows resolution anymore.
+- **Security:** More protection against bad servers and bad packets.
+
+![The options and the key bindings](docs/images/options.png)
 
 ## Quick Start
 
@@ -29,6 +40,8 @@ The gate compared our code against every recorded call with the original game an
 2. Extract the zip into a new folder.
 3. Open `opensubrosa_client.exe`.
 4. Click **Join** to enter a server, or test the game on **Demo** or **Demo 2**.
+
+You don't need the original game, the zip already has everything.
 
 For more features, try [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
@@ -43,7 +56,8 @@ For more features, try [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
 For plugins, better UI and admin tools, try [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
-For more info about playing the game or setting up a server, check our wiki [here](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki))!
+For more info about playing the game or setting up a server, check our wiki [here](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki)!
+
 ## Development
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki)
@@ -65,7 +79,11 @@ For more info about playing the game or setting up a server, check our wiki [her
 
 OpenSubRosa is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
 
-This license covers only the code written for this project. It does not cover Sub Rosa. The original assets and binaries belong to Cryptic Sea.
+## Disclaimer
+
+Sub Rosa was created by Cryptic Sea. OpenSubRosa and related projects are unofficial and fan-made, with code decompiled from the original game. Cryptic Sea does not endorse them or have anything to do with them.
+
+However, the downloads do include original game files. Those belong to Cryptic Sea, and our license doesn't cover them.
 
 ## AI Disclaimer
 
