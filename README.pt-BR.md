@@ -1,5 +1,7 @@
 [Read the README in English here! / Leia o README em inglês aqui!](README.md)
 
+<!-- Logo: docs/images/logo.png -->
+
 # OpenSubRosa
 
 [![CI](https://github.com/TheGreatVulpzin/OpenSubRosa24/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGreatVulpzin/OpenSubRosa24/actions/workflows/ci.yml)
@@ -11,15 +13,24 @@
 ![Last commit](https://img.shields.io/github/last-commit/TheGreatVulpzin/OpenSubRosa24)
 ![Version: 0.24 forever](https://img.shields.io/badge/version-0.24%20forever-ff69b4)
 
-<!-- Screenshot ou logo: docs/images/client-menu.png -->
-
 ### Client e Servidor de Sub Rosa recompilados!!
 
-OpenSubRosa é uma recompilação do Sub Rosa 0.24b/0.24d. O jogo foi descompilado e reescrito em C (como o original). Ele traz mudanças de QoL(Quality-Of-Life), como uma escala de tela melhor e muito mais!
+OpenSubRosa é uma recompilação de fã do Sub Rosa 0.24b/0.24d. O jogo foi descompilado e reescrito em C (como o original). Ele funciona como o original, com umas mudanças legais de QoL (Quality-Of-Life)!
+
+![O Demo: armas, um carro e dinheiro](docs/images/gameplay.gif)
 
 Também inclui ferramentas de instrumentação que foram usadas para o trabalho de recompilação, como o gate, o harness e o benchmark.
 
-O gate comparou nosso código com cada chamada gravada do jogo original e deu o mesmo resultado, bit a bit.
+Esse tal gate compara nosso código com chamadas gravadas do jogo original. No servidor, todas as chamadas deram o mesmo resultado, bit a bit. No client, cerca de 96% deram.
+
+## O Que Mudou?
+
+- **Multithreading:** O jogo agora separa a renderização da simulação, usando mais de um núcleo. No nosso benchmark, um PC com 8 núcleos foi de 48 para 81 FPS!
+- **Mais opções:** Mude mais facilmente o seu nome, as suas teclas, o campo de visão e as sombras!
+- **Escala de tela melhor:** Agora com modos de janela, tela cheia e sem borda melhores, que não ferram a resolução do seu Windows.
+- **Segurança:** Mais proteção contra servidores e pacotes maliciosos.
+
+![As opções e as teclas](docs/images/options.png)
 
 ## Início Rápido
 
@@ -29,6 +40,8 @@ O gate comparou nosso código com cada chamada gravada do jogo original e deu o 
 2. Extraia o zip em uma pasta nova.
 3. Abra `opensubrosa_client.exe`.
 4. Clique no **Join** para entrar em um servidor, ou teste o jogo no **Demo** ou no **Demo 2**.
+
+Você não precisa do jogo original, o zip já vem com tudo.
 
 Para mais recursos, experimente o [OverRosa](https://github.com/TheGreatVulpzin/OverRosa).
 
@@ -43,7 +56,8 @@ Para mais recursos, experimente o [OverRosa](https://github.com/TheGreatVulpzin/
 
 Para plugins, uma UI melhor e ferramentas de admin, experimente o [SubVulpes](https://github.com/TheGreatVulpzin/SubVulpes).
 
-Para mais informações sobre hospadagem e para jogar, cheque nossa Wiki [aqui](ttps://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)!
+Para mais informações sobre hospedagem e para jogar, cheque nossa Wiki [aqui](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)!
+
 ## Desenvolvimento
 
 - [Wiki](https://github.com/TheGreatVulpzin/OpenSubRosa24/wiki/Home-pt-BR)
@@ -65,8 +79,12 @@ Para mais informações sobre hospadagem e para jogar, cheque nossa Wiki [aqui](
 
 O OpenSubRosa está licenciado sob a GNU General Public License v3.0. Veja [LICENSE](LICENSE) para detalhes.
 
-Esta licença cobre apenas o código escrito para este projeto. Ela não cobre o Sub Rosa. Os assets e binários originais pertencem à Cryptic Sea.
+## Aviso
+
+O Sub Rosa foi criado pela Cryptic Sea. O OpenSubRosa e os projetos relacionados são não oficiais e feitos por fãs, com código descompilado do jogo original. A Cryptic Sea não endossa nem tem nada a ver com eles.
+
+Porém, os downloads incluem arquivos originais do jogo. Eles pertencem à Cryptic Sea, e nossa licença não cobre esses arquivos.
 
 ## Aviso de IA
 
-Este repositório foi criado com a ajuda de OpenAI Codex, Claude Code e DeepSeek Harness para o código, a descompilação e a instrumentação. Porém, tive que orientar muito a IA para fazer o que eu queria...
+Este repositório foi criado com a ajuda do OpenAI Codex, Claude Code e DeepSeek Harness para o código, a decompilação e a instrumentação. Maaaaasss, eu tive que orientar bastante a caçamba da IA para fazer o que eu queria da forma que queria...
