@@ -4,3 +4,6 @@
 *.dll binary
 *.exe binary
 *.png binary
+*.jpg binary
+*.glb binary
+*.blend binary
