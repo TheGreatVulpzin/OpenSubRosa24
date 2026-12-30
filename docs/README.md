@@ -18,6 +18,7 @@ Start here. Each row of the table names a system of the game, the folder with it
 | `instrumentation/` | The tools that compare the code with the original: the harness, the lifter, the recorder. |
 | `analysis/` | The names of the functions, fields and data. The source of `sr_types.h` and the client storage. |
 | `tools/` | Build scripts, generators and the launcher. |
+| `blender/` | The models of the game for Blender: humans with a rig, vehicles and items. `tools/blender_pack.py` makes it. See [its README](../blender/README.md). |
 
 ## Systems
 
